@@ -1,0 +1,926 @@
+[
+  {
+    "source": "journey",
+    "key": "journey/dns/dns-components/dns-components-recursive-role",
+    "objective": "207.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/dns/dns-components.md#L19",
+    "prompt": "recursive resolver は stub client のために何をしますか？\nA. キャッシュとほかの name server を使って、最終的な DNS 結果を取得する。\nB. パケット経路上の全ネットワークルーターを置き換える。\nC. キャッシュした全レコードの authoritative server になる。",
+    "answer": "A. キャッシュとほかの name server を使って、最終的な DNS 結果を取得する。",
+    "explanation": "A. クライアントは複数段階の検索作業を recursive service に委ねます。\nB. 名前解決と IP 転送は別の仕組みです。\nC. キャッシュ済みデータの権威は元の情報源にあり、resolver は zone の所有者ではありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/dns/dns-components/dns-components-authoritative-role",
+    "objective": "207.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/dns/dns-components.md#L30",
+    "prompt": "サーバーがある zone に対して authoritative になる条件は何ですか？\nA. 一度だけ公開 resolver 経由でその zone を問い合わせたこと。\nB. 関連する委任と設定の下で、その zone データを提供すること。\nC. 一度の ping に最速で応答したこと。",
+    "answer": "B. 関連する委任と設定の下で、その zone データを提供すること。",
+    "explanation": "A. 問い合わせやキャッシュによって権威が与えられることはありません。\nB. 権威は DNS の委任とサーバーに読み込まれた zone から生じ、キャッシュコピーの所有からは生じません。\nC. ICMP の応答時間は DNS の権威を定義しません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/dns/dns-components/dns-components-zone-meaning",
+    "objective": "207.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/dns/dns-components.md#L43",
+    "prompt": "DNS zone とは何ですか？\nA. 管理上サービスを提供する名前空間の一部分。\nB. すべてのクライアントに必須の単一テキストファイル。\nC. VLAN で識別される Ethernet ブロードキャストドメイン。",
+    "answer": "A. 管理上サービスを提供する名前空間の一部分。",
+    "explanation": "A. 保存先の実装にかかわらず、レコードと委任を含められます。\nB. 権威サーバーは複数の保存形式を使え、クライアントが全 zone を保持するわけでもありません。\nC. DNS zone とリンク層セグメントは独立した概念です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/dns/dns-components/dns-components-mx-type",
+    "objective": "207.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/dns/dns-components.md#L60",
+    "prompt": "mail exchanger の優先度とホスト名を公開するレコード型はどれですか？\nA. A\nB. NS\nC. MX",
+    "answer": "C. MX",
+    "explanation": "A. A レコードは IPv4 アドレスを保存します。\nB. NS レコードは authoritative name server を識別します。\nC. MX の RDATA には優先度と mail exchanger 名が含まれます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/dns/dns-components/dns-components-lower-ttl-timing",
+    "objective": "207.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/dns/dns-components.md#L71",
+    "prompt": "計画したアドレス変更より十分前に DNS TTL を下げるのはなぜですか？\nA. TTL がサーバーの Ethernet MTU を変更するから。\nB. 低い TTL によって新しいアプリケーションの正常性が保証されるから。\nC. 古い長い TTL で学習したレコードが、既存キャッシュから期限切れになる時間が必要だから。",
+    "answer": "C. 古い長い TTL で学習したレコードが、既存キャッシュから期限切れになる時間が必要だから。",
+    "explanation": "A. キャッシュ期間とリンク上のパケットサイズは無関係です。\nB. 影響するのはキャッシュ動作であり、サービスの正しさではありません。\nC. 権威データを変更しても、すでにキャッシュされたレコードの残り時間を遡って短縮することはできません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/dns/dns-process/dns-process-cache-first",
+    "objective": "207.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/dns/dns-process.md#L19",
+    "prompt": "recursive resolver が問い合わせ時に authoritative server へ一切接続しない場合があるのはなぜですか？\nA. DNS では、すべての問い合わせがまずローカルで失敗する必要があるから。\nB. まだ有効な回答をキャッシュしているから。\nC. authoritative server がクライアントからの Ethernet フレームしか受け付けないから。",
+    "answer": "B. まだ有効な回答をキャッシュしているから。",
+    "explanation": "A. resolver はキャッシュから直ちに回答できます。\nB. キャッシュにより、レコードの有効期間が切れるまで階層探索を繰り返さずに済みます。\nC. DNS はルーティングされたネットワークを越え、IP トランスポート上で動作します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/dns/dns-process/dns-process-root-response",
+    "objective": "207.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/dns/dns-process.md#L30",
+    "prompt": "キャッシュにない www.example.com の検索に、root server は通常何を返しますか？\nA. com top-level-domain server への referral。\nB. www.example.com でホストされる Web ページ。\nC. 宛先の Ethernet MAC アドレス。",
+    "answer": "A. com top-level-domain server への referral。",
+    "explanation": "A. root に全ホストの最終レコードを保存せず、階層に沿って責任を委任します。\nB. DNS が返すのはリソースレコードデータであり、アプリケーションの内容ではありません。\nC. MAC アドレスは DNS 階層ではなく、ローカルリンク上で解決します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/dns/dns-process/dns-process-glue-purpose",
+    "objective": "207.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/dns/dns-process.md#L41",
+    "prompt": "DNS glue はどの問題の解決に役立ちますか？\nA. DNS 解決後に HTTP ペイロードを暗号化すること。\nB. 最速の Ethernet スイッチポートを選ぶこと。\nC. 循環的な名前解決をせず、bailiwick 内のサーバーへ到達すること。",
+    "answer": "C. 循環的な名前解決をせず、bailiwick 内のサーバーへ到達すること。",
+    "explanation": "A. ペイロード暗号化は TLS などのアプリケーションセキュリティが扱います。\nB. glue は委任用のアドレスデータであり、リンク転送ポリシーではありません。\nC. 親側が、子 zone 内に名前を持つサーバーへ接続するために必要なアドレスデータを提供します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/dns/dns-process/dns-process-nxdomain-meaning",
+    "objective": "207.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/dns/dns-process.md#L52",
+    "prompt": "NXDOMAIN は何を報告しますか？\nA. authoritative な結果によれば、問い合わせたドメイン名が存在しない。\nB. 名前は存在し、常に空の A レコードを持つ。\nC. resolver が Ethernet フレームの最大サイズへ達した。",
+    "answer": "A. authoritative な結果によれば、問い合わせたドメイン名が存在しない。",
+    "explanation": "A. 名前は存在するが要求したレコード型だけがない場合とは異なります。\nB. 存在する名前に要求データがない場合、通常は NXDOMAIN ではなく no-data response になります。\nC. この status が扱うのは名前の存在です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/dns/dns-process/dns-process-dnssec-limit",
+    "objective": "207.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/dns/dns-process.md#L65",
+    "prompt": "DNSSEC の検証が提供しないものはどれですか？\nA. 署名済み DNS データの完全性と origin authentication。\nB. 署名された存在しないデータに対する authenticated denial。\nC. DNS の問い合わせと応答の機密性。",
+    "answer": "C. DNS の問い合わせと応答の機密性。",
+    "explanation": "A. これらは DNSSEC の中心的な目的です。\nB. 署名付き否定の仕組みによって、その検証を提供できます。\nC. 暗号化には DoT や DoH など、別の保護された DNS トランスポートが必要です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/dns/dns-setup/dns-setup-authoritative-role",
+    "objective": "207.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/dns/dns-setup.md#L24",
+    "prompt": "自身が提供する zone の決定的なレコードを公開する役割はどれですか？\nA. Authoritative DNS server。\nB. Ethernet switch。\nC. 任意のクライアント問い合わせへ答える recursive resolver。",
+    "answer": "A. Authoritative DNS server。",
+    "explanation": "A. 任意の名前を再帰的に探すのではなく、設定された zone の権威データから応答します。\nB. スイッチはリンク層フレームを転送し、DNS zone を公開しません。\nC. stub は recursive service へ問い合わせを送るもので、authoritative zone をホストしません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/dns/dns-setup/dns-setup-open-recursion",
+    "objective": "207.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/dns/dns-setup.md#L37",
+    "prompt": "recursive 問い合わせを許可済みクライアントへ制限するのはなぜですか？\nA. recursive DNS はどのレコードもキャッシュできないから。\nB. authoritative delegation により、全ユーザーが root になる必要があるから。\nC. open recursion が増幅攻撃やリソース消費に悪用されるから。",
+    "answer": "C. open recursion が増幅攻撃やリソース消費に悪用されるから。",
+    "explanation": "A. キャッシュは recursive resolver の中心的な機能です。\nB. DNS の委任は OS の権限を付与しません。\nC. アクセス制御によって、resolver が公開攻撃基盤として使われる危険を減らせます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/dns/dns-setup/dns-setup-zone-validation-limit",
+    "objective": "207.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/dns/dns-setup.md#L55",
+    "prompt": "zone の構文検査に成功しても証明できないものはどれですか？\nA. 委任とエンドツーエンドの authoritative answer が機能すること。\nB. checker が zone text を解析できること。\nC. ファイルにレコードの owner field があること。",
+    "answer": "A. 委任とエンドツーエンドの authoritative answer が機能すること。",
+    "explanation": "A. 親側のデータ、サービスの有効化、ネットワークポリシー、実行時の読み込みは別々です。\nB. それが checker から直接得られる証拠です。\nC. 有効なレコードを解析する際、構造的な要素はすでに検査されます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/dns/dns-setup/dns-setup-norecurse-test",
+    "objective": "207.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/dns/dns-setup.md#L74",
+    "prompt": "authoritative server へ +norecurse で問い合わせるのはなぜですか？\nA. recursion を要求せず、authoritative answer をテストするため。\nB. zone からすべてのレコードを削除するため。\nC. すべての応答を HTTP 経由にするため。",
+    "answer": "A. recursion を要求せず、authoritative answer をテストするため。",
+    "explanation": "A. zone service と recursive behavior を分離して確認できます。\nB. 問い合わせは authoritative data を編集しません。\nC. このオプションが制御するのは DNS の recursion-desired flag です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/dns/dns-setup/dns-setup-redundancy-verification",
+    "objective": "207.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/dns/dns-setup.md#L85",
+    "prompt": "authoritative DNS の冗長性テストには何を含めるべきですか？\nA. 各サーバーへの問い合わせと、別サーバー停止時の動作テスト。\nB. 全サーバーのホスト名が似ていることの確認だけ。\nC. 広告する全サーバーで一つのプロセスとディスクを共有すること。",
+    "answer": "A. 各サーバーへの問い合わせと、別サーバー停止時の動作テスト。",
+    "explanation": "A. 複数の NS レコードがあるだけでは、各独立サービスが到達可能で最新だとは証明できません。\nB. 名前からデータ同期や可用性は証明できません。\nC. 障害領域を共有すると冗長性が弱まります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/linux-hardening/linux-host-firewalls/linux-host-firewalls-match-trusted-network",
+    "objective": "212.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/linux-hardening/linux-host-firewalls.md#L27",
+    "prompt": "どの新規接続が保守用のルールに一致しますか？\nA. 198.51.100.8 から TCP ポート 22 への接続です。\nB. 192.0.2.44 から TCP ポート 443 への接続です。\nC. 192.0.2.44 から TCP ポート 22 への接続です。",
+    "answer": "C. 192.0.2.44 から TCP ポート 22 への接続です。",
+    "explanation": "A. ポートは一致しますが、送信元は管理用ネットワークの範囲外です。\nB. この接続は公開 Web 用のルールに一致します。\nC. 宛先ポートと送信元の範囲がともに一致します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/linux-hardening/linux-host-firewalls/linux-host-firewalls-allowed-but-failed",
+    "objective": "212.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/linux-hardening/linux-host-firewalls.md#L40",
+    "prompt": "ルールではポート 443 を許可していますが、ホスト上でそのポートを待ち受けるプログラムが動いていません。何を確認しますか？\nA. クライアントが保守用 SSH を使うべきかどうかです。\nB. 公開 Web サービスが想定したポートで待ち受けているかどうかです。\nC. リクエストが保守ネットワークから来たかどうかです。",
+    "answer": "B. 公開 Web サービスが想定したポートで待ち受けているかどうかです。",
+    "explanation": "A. SSH は別のサービスです。\nB. ファイアウォールで許可しても、サービスが待ち受けを開始するわけではありません。\nC. この例の公開 Web 用ルールは、すべての送信元を許可します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/linux-hardening/linux-host-firewalls/linux-host-firewalls-verification-pair",
+    "objective": "212.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/linux-hardening/linux-host-firewalls.md#L51",
+    "prompt": "想定した SSH の制限を確かめるには、どの二つのテストを行いますか？\nA. 許可を得て、保守ネットワークの内側と外側からポート 22 を確認します。\nB. 同じ許可済みマシンから SSH 接続を 2 回試します。\nC. ブラウザーから公開のトップページに 2 回アクセスします。",
+    "answer": "A. 許可を得て、保守ネットワークの内側と外側からポート 22 を確認します。",
+    "explanation": "A. これらの接続で、許可と拒否の両方を確認できます。\nB. 許可される場合を 2 回確認することになります。\nC. 確認できるのは公開用ポートへのアクセスです。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/linux-hardening/linux-ssh-access/linux-ssh-access-unexpected-key",
+    "objective": "212.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/linux-hardening/linux-ssh-access.md#L19",
+    "prompt": "クライアントがサーバーのホスト鍵が変わったと表示しました。まず何を確認しますか？\nA. 信頼できる情報源で、本来使われるはずの新しいホスト鍵を確認します。\nB. ログインできるまでいくつかのユーザー名を試します。\nC. 保存済みのホスト鍵をすべて削除して先に進みます。",
+    "answer": "A. 信頼できる情報源で、本来使われるはずの新しいホスト鍵を確認します。",
+    "explanation": "A. その接続を信頼する前に、サーバーの識別情報を検証できます。\nB. ユーザー名では、サーバーを識別できません。\nC. 変更の理由が分かる前に、記録済みの識別情報を失うことになります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/linux-hardening/linux-ssh-access/linux-ssh-access-distinguish-keys",
+    "objective": "212.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/linux-hardening/linux-ssh-access.md#L30",
+    "prompt": "サーバーが ops のユーザー鍵を検証するとき、誰の認証を行っていますか？\nA. 公開 Web ページの名前です。\nB. サーバーが自身の身元を証明しています。\nC. ops としてログインしようとするクライアントです。",
+    "answer": "C. ops としてログインしようとするクライアントです。",
+    "explanation": "A. Web コンテンツと SSH 認証は別の仕組みです。\nB. その確認では、クライアントがホスト鍵を使います。\nC. ユーザー認証では、クライアントが使おうとしているアカウントを確認します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/linux-hardening/linux-ssh-access/linux-ssh-access-test-new-login",
+    "objective": "212.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/linux-hardening/linux-ssh-access.md#L41",
+    "prompt": "ポリシー変更後も既存のセッションは開いたままです。保守担当者が引き続きログインできることを、どう確認しますか？\nA. ping の応答だけを確認します。\nB. 想定したアカウントと方法で、承認済みの新規 SSH セッションを開始します。\nC. 以前のセッションが何もしていない状態で残っていることを確認します。",
+    "answer": "B. 想定したアカウントと方法で、承認済みの新規 SSH セッションを開始します。",
+    "explanation": "A. ネットワークから応答があっても、SSH 認証が成功するかは分かりません。\nB. 今後のログインに適用されるポリシーを直接確認できます。\nC. そのセッションは以前の条件で認証されています。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-basics/dhcp-overview/dhcp-relay-purpose",
+    "objective": "210.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-basics/dhcp-overview.md#L21",
+    "prompt": "DHCP リレーによって何が可能になりますか？\nA. すべてのクライアントが方針なしで任意のアドレスを選ぶ。\nB. 別サブネットのクライアントが中央の DHCP サーバーへ到達する。\nC. Ethernet スイッチが全 IP ルーターを置き換える。",
+    "answer": "B. 別サブネットのクライアントが中央の DHCP サーバーへ到達する。",
+    "explanation": "A. サーバーは引き続きスコープとリース方針を適用します。\nB. リレーがルーティング境界を越えて DHCP 交換を転送し、クライアントネットワークを示します。\nC. DHCP のリレーはルーティングされたネットワーク境界をなくしません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-basics/dhcp-overview/dhcp-dora-order",
+    "objective": "210.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-basics/dhcp-overview.md#L39",
+    "prompt": "最初の DHCPv4 の通常の順序はどれですか？\nA. OFFER、DISCOVER、ACK、REQUEST。\nB. DISCOVER、OFFER、REQUEST、ACK。\nC. REQUEST、ACK、DISCOVER、OFFER。",
+    "answer": "B. DISCOVER、OFFER、REQUEST、ACK。",
+    "explanation": "A. クライアントが探索してからサーバーが提示し、要求してから確認応答します。\nB. 探索、提示、選択、確定という順序です。\nC. 新しいクライアントは通常、リース選択前に探索と提示が必要です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-basics/dhcp-overview/dhcp-lease-expiration",
+    "objective": "210.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-basics/dhcp-overview.md#L52",
+    "prompt": "正常に更新されなかった DHCP アドレスリースはどうなりますか？\nA. 恒久的なハードウェア MAC アドレスになる。\nB. 最終的に期限切れになり、クライアントは有効として扱うのをやめる。\nC. クライアントを権威 DNS ルートへ変換する。",
+    "answer": "B. 最終的に期限切れになり、クライアントは有効として扱うのをやめる。",
+    "explanation": "A. IP リースはリンク層の識別情報を変えません。\nB. リース方式により、サーバー方針の下でアドレスとオプションを回収・変更できます。\nC. DHCP リースは DNS 権限を付与しません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-config/dhclient/dhclient-second-client-risk",
+    "objective": "210.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-config/dhclient.md#L27",
+    "prompt": "すでに管理されているインターフェースで dhclient を起動すべきでないのはなぜですか？\nA. DHCP はループバックアドレスしか割り当てられないから。\nB. 二つのクライアントがアドレス、ルート、DNS、リースを巡って競合するから。\nC. DHCP 要求を送るたびにローカルディスクが再フォーマットされるから。",
+    "answer": "B. 二つのクライアントがアドレス、ルート、DNS、リースを巡って競合するから。",
+    "explanation": "A. DHCP は一般に、ループバックではないネットワーク設定を割り当てます。\nB. 通常、特定した一つの設定管理主体だけがインターフェースを整合させるべきです。\nC. このプロトコルが変更するのはネットワーク状態であり、ディスク形式ではありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-config/dhclient/dhclient-interface-operand",
+    "objective": "210.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-config/dhclient.md#L44",
+    "prompt": "手動要求で enp1s0 を指定するのはなぜですか？\nA. 目的のネットワークインターフェースだけを対象にするため。\nB. DHCP に TCP ポート 1 を選ぶため。\nC. リースを永続化するため。",
+    "answer": "A. 目的のネットワークインターフェースだけを対象にするため。",
+    "explanation": "A. 対象を指定しないクライアント実行は、意図した以上のインターフェースを検討する場合があります。\nB. DHCP は UDP を使い、インターフェース名はポートではありません。\nC. DHCP 設定は、期限のあるリース状態のままです。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-config/dhclient/dhclient-release-effect",
+    "objective": "210.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-config/dhclient.md#L55",
+    "prompt": "dhclient -r enp1s0 には、どのような運用上の危険がありますか？\nA. 変更せず現在のリースを表示するだけ。\nB. すべてのリースを無期限に更新する。\nC. 現在の DHCP 接続を失う可能性がある。",
+    "answer": "C. 現在の DHCP 接続を失う可能性がある。",
+    "explanation": "A. リースの解放は状態を変更する操作です。\nB. 解放と更新は反対の操作です。\nC. 解放処理はリース状態を手放すため、リモートアクセスが切断される場合があります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-config/dhclient/dhclient-verify-state",
+    "objective": "210.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-config/dhclient.md#L74",
+    "prompt": "リース取得後に検証すべきものはどれですか？\nA. アドレス、ルート、DNS、リース、アプリケーションの動作。\nB. アドレス文字列が表示されることだけ。\nC. デスクトップの背景だけ。",
+    "answer": "A. アドレス、ルート、DNS、リース、アプリケーションの動作。",
+    "explanation": "A. リースは相互に関連する複数の要素を設定するため、それらが連携して動く必要があります。\nB. ルート、DNS、有効期間、エンドツーエンドの動作が誤っている可能性は残ります。\nC. デスクトップの外観は DHCP 状態と無関係です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/network-monitoring-dns-logs/network-monitoring-dns-logs-lookup-name",
+    "objective": "207.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/network-monitoring-dns-logs.md#L26",
+    "prompt": "要求された名前について IPv4 アドレスが返されたのはどの行ですか？\nA. site.example の問い合わせです。\nB. preview.example の問い合わせです。\nC. クライアントが同じなので、両方の行です。",
+    "answer": "A. site.example の問い合わせです。",
+    "explanation": "A. この行の応答には IPv4 アドレスが含まれます。\nB. NXDOMAIN は、この問い合わせの範囲では、指定された名前が存在しないことを示しています。\nC. クライアントは同じですが、問い合わせの結果は異なります。",
+    "layout": {
+      "context": "DNS の記録には、時刻、クライアントアドレス、名前、要求されたレコード種別が含まれることがあります。`A` の問い合わせは IPv4 アドレスを要求します。\n\n```text\n09:21:00Z client=192.0.2.10 query=site.example type=A result=NOERROR answer=192.0.2.20\n09:21:03Z client=192.0.2.10 query=preview.example type=A result=NXDOMAIN\n```\n\n最初の結果には、`site.example` のアドレスが含まれます。二つ目は、この問い合わせで `preview.example` に一致する名前が見つからなかったことを示します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/network-monitoring-dns-logs/network-monitoring-dns-logs-no-answer",
+    "objective": "207.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/network-monitoring-dns-logs.md#L37",
+    "prompt": "DNS の行に NOERROR とありますが、応答にアドレスがありません。何を報告しますか？\nA. クライアントは確実に IPv4 アドレスを受け取りました。\nB. サイトがブラウザーからの接続を確実に拒否しました。\nC. プロトコルエラーはありませんでしたが、この行にアドレスは記録されていません。",
+    "answer": "C. プロトコルエラーはありませんでしたが、この行にアドレスは記録されていません。",
+    "explanation": "A. この例で返されたアドレスは、応答のフィールドで分かります。\nB. この行に記録されているのは DNS の結果です。\nC. 結果と応答のフィールドは、それぞれ異なる情報を示します。",
+    "layout": {
+      "context": "`NOERROR` は、DNS のやり取りでプロトコルエラーが報告されなかったことを示します。応答の内容を示すフィールドも確認します。`NOERROR` でも、要求された種類のアドレスレコードが返らない場合があります。名前解決の失敗は、クライアント側のタイムアウトなど別の結果として記録されることもあります。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/network-monitoring-dns-logs/network-monitoring-dns-logs-dns-vs-flow",
+    "objective": "207.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/network-monitoring-dns-logs.md#L48",
+    "prompt": "後でクライアントが返されたアドレスに接続したかを確認するには、どの記録が最適ですか？\nA. DNS の応答だけを別の方法で表示したものです。\nB. 接続先が分かる、該当する接続記録またはフロー記録です。\nC. 同じクライアントからの 2 回目の DNS 問い合わせです。",
+    "answer": "B. 接続先が分かる、該当する接続記録またはフロー記録です。",
+    "explanation": "A. DNS の応答には、クライアントが使えるアドレスが示されます。\nB. 名前解決とは別に、その後の通信を追えます。\nC. 名前解決が繰り返されたことは確認できますが、その後にアプリケーションが接続したかは確認できません。",
+    "layout": {
+      "context": "クライアントは名前を調べた後に接続することがあります。実際に接続したかを確かめるには、対応するフローや接続の記録を探し、通信相手と時刻を比較します。DNS の結果はキャッシュされる場合があるため、利用可能なログに新しい問い合わせがないまま接続することもあります。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-sharing/nfs-network-file-share/nfs-showmount-limit",
+    "objective": "209.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-sharing/nfs-network-file-share.md#L21",
+    "prompt": "NFSv4 サーバーに対して showmount -e の結果が不完全になり得るのはなぜですか？\nA. 公開されていない可能性のある旧式の export 一覧プロトコルへ問い合わせるから。\nB. ローカル CPU の温度しか表示しないから。\nC. 一覧にあるすべての export を恒久的に無効化するから。",
+    "answer": "A. 公開されていない可能性のある旧式の export 一覧プロトコルへ問い合わせるから。",
+    "explanation": "A. NFSv4 は、その独立した一覧サービスを提供しなくても動作できます。\nB. このコマンドが扱うのは NFS サーバーの export 情報です。\nC. 一覧取得は読み取り専用の検出要求です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-sharing/nfs-network-file-share/nfs-mount-operands",
+    "objective": "209.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-sharing/nfs-network-file-share.md#L43",
+    "prompt": "mount コマンド内の server.example.net:/srv/team は何ですか？\nA. リモート export を隠すローカルディレクトリ。\nB. インストールするクライアントパッケージ名。\nC. サーバーと、export されたリモートパス。",
+    "answer": "C. サーバーと、export されたリモートパス。",
+    "explanation": "A. 例のローカルマウントポイントは /mnt/team です。\nB. パッケージ名はディストリビューションごとに異なり、mount のコピー元オペランドではありません。\nC. ホストとコロンに続くパスが NFS のコピー元を識別します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-sharing/nfs-network-file-share/nfs-name-versus-id",
+    "objective": "209.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-sharing/nfs-network-file-share.md#L56",
+    "prompt": "表示名が同じ二人のユーザーでも、NFS 権限が異なる場合があるのはなぜですか？\nA. NFS 権限が数値 ID の対応付けに依存する場合があるから。\nB. NFS がすべてのファイルシステム権限を無視するから。\nC. マウントするたびにサーバーのアカウントデータベースを変更するから。",
+    "answer": "A. NFS 権限が数値 ID の対応付けに依存する場合があるから。",
+    "explanation": "A. 名前が一致するだけでは、クライアントとサーバーが同じ UID とグループを解決するとは限りません。\nB. ファイルシステムと export の権限は、引き続き認可の一部です。\nC. クライアントのマウントはサーバーの ID を書き換えません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-sharing/nfs-network-file-share/nfs-automount-benefit",
+    "objective": "209.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-sharing/nfs-network-file-share.md#L73",
+    "prompt": "NFS 共有をオンデマンドで automount する主な利点は何ですか？\nA. すべてのクライアントへ export の root アクセスを与える。\nB. 初期ブート時にサーバーが利用可能でなくてもよくなる。\nC. サーバーの全ファイルシステムをローカルディスクへコピーする。",
+    "answer": "B. 初期ブート時にサーバーが利用可能でなくてもよくなる。",
+    "explanation": "A. マウントのタイミングはサーバーの認可を上書きしません。\nB. 起動初期を必ず止めるのではなく、アクセス時に接続が開始されます。\nC. マウントはリモートアクセスを提示するもので、完全なローカルコピーではありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-sharing/nfs-network-file-share/nfs-safe-unmount",
+    "objective": "209.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-sharing/nfs-network-file-share.md#L91",
+    "prompt": "通常の NFS アンマウント前に行うべきことはどれですか？\nA. 共有を使うプロセスを調整し、重要な書き込みを終える。\nB. サーバー上の export ディレクトリを削除する。\nC. クライアントの全ネットワークインターフェースを無効にする。",
+    "answer": "A. 共有を使うプロセスを調整し、重要な書き込みを終える。",
+    "explanation": "A. 利用中のファイルシステムをアプリケーションから取り除くと、I/O を中断したり作業を未完了にしたりする可能性があります。\nB. クライアントのアンマウントに、サーバーデータの破壊は必要ありません。\nC. 正常な完了が難しくなる可能性があり、通常の手順ではありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-sharing/samba/samba-two-permission-layers",
+    "objective": "209.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-sharing/samba.md#L21",
+    "prompt": "Samba 共有を通じた書き込みを許可する必要があるものはどれですか？\nA. 共有に表示されるコメントだけ。\nB. Samba のルールとファイルシステム権限の両方。\nC. クライアントのデスクトップ壁紙設定だけ。",
+    "answer": "B. Samba のルールとファイルシステム権限の両方。",
+    "explanation": "A. コメントは説明文であり、アクセス権を与えません。\nB. 要求はプロトコル層のルールとローカルファイルシステムの認可をどちらも通過する必要があります。\nC. クライアントの外観設定はサーバー上のファイルを制御しません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-sharing/samba/samba-valid-users",
+    "objective": "209.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-sharing/samba.md#L48",
+    "prompt": "valid users = @teamshare は何を表しますか？\nA. すべての匿名ネットワークユーザーへ書き込み権を与える。\nB. サーバーが共有名を teamshare に変更しなければならない。\nC. 指定グループのメンバーだけが、この共有ルールで許可される。",
+    "answer": "C. 指定グループのメンバーだけが、この共有ルールで許可される。",
+    "explanation": "A. このルールはアクセスを制限するもので、ゲスト書き込みを有効にしません。\nB. 表示される共有名はセクション名 [team] のままです。\nC. Samba のユーザー一覧構文で、@ 形式はグループを指します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-sharing/samba/samba-password-database",
+    "objective": "209.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-sharing/samba.md#L65",
+    "prompt": "スタンドアロンサーバーで smbpasswd -a alice は通常何をしますか？\nA. Unix ユーザーのホームディレクトリを削除する。\nB. そのアカウントの Samba 認証情報を追加または初期化する。\nC. Alice として表示可能な全 SMB 共有をマウントする。",
+    "answer": "B. そのアカウントの Samba 認証情報を追加または初期化する。",
+    "explanation": "A. このコマンドは Samba 認証情報を管理し、ホームディレクトリを削除しません。\nB. SMB 認証データベースは、Unix ユーザーを作るだけとは別に管理されます。\nC. サーバーの認証情報登録とクライアントのマウントは別の操作です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-sharing/samba/samba-testparm-purpose",
+    "objective": "209.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-sharing/samba.md#L88",
+    "prompt": "Samba の変更適用前に testparm -s を実行するのはなぜですか？\nA. 全共有ファイルをバックアップサーバーへコピーするため。\nB. 有効な Samba 設定を検証して表示するため。\nC. すべてのクライアントへ管理者権限を与えるため。",
+    "answer": "B. 有効な Samba 設定を検証して表示するため。",
+    "explanation": "A. このツールは設定を解析・報告するもので、共有データをコピーしません。\nB. パーサー出力から、サービスへ影響する前に設定エラーと解釈済み設定を確認できます。\nC. 検証してもクライアントの認可は変更されません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-sharing/samba/samba-command-line-password",
+    "objective": "209.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-sharing/samba.md#L106",
+    "prompt": "mount コマンドへ password=... を直接書くべきでないのはなぜですか？\nA. 履歴やプロセス引数から秘密情報が露出する可能性があるから。\nB. SMB はどのようなパスワード認証にも対応しないから。\nC. そのオプションが共有を恒久的に読み取り専用にするから。",
+    "answer": "A. 履歴やプロセス引数から秘密情報が露出する可能性があるから。",
+    "explanation": "A. 保護された認証情報源なら偶発的な漏えいを減らせますが、それ自体にも慎重な権限設定が必要です。\nB. ほかの ID システムもありますが、パスワードによる SMB 認証は一般的です。\nC. 秘密情報の置き場所は書き込みポリシーを決めません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/security-logs/security-event-correlation/security-event-correlation-account-evidence",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/security-logs/security-event-correlation.md#L26",
+    "prompt": "チームの人が「Alex 本人が sudo を要求した」と言っています。今の記録だけで何が確かめられますか？\nA. Alex 本人が sudo を要求した。\nB. 二つの異なるアカウントに関する活動が記録されている。\nC. 二つのイベントは同じアカウントに関するものだ。",
+    "answer": "C. 二つのイベントは同じアカウントに関するものだ。",
+    "explanation": "A. アカウント名だけでは、それを使った人物を特定できません。\nB. account はどちらも alex です。source の違いは報告元のツールの違いです。\nC. どちらの記録にも alex とあります。誰が使ったかを知るには、さらに証拠が必要です。",
+    "layout": {
+      "context": "SSH を使うと別のマシンにログインできます。ログイン後は、`sudo` で別のアカウントとしてコマンドを実行する許可を求めることができます。次の二つは同じ日の模擬ログです。練習しやすいよう項目名がそろっています。本物のログでは項目名が異なったり、一部の項目がなかったりします。\n\n```text\nt=09:14:02Z      source=ssh   host=web-01 account=alex session=42 login=accepted\nt=11:15:10+02:00 source=sudo  host=web-01 account=alex session=42 decision=allowed\n```\n\n`source` はイベントを報告したツール、`host` はそれが起きたマシンを示します。どちらの記録も、アカウント `alex` の活動を示しています。そのアカウントを使った人物を特定するには、別の証拠が必要です。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/security-logs/security-event-correlation/security-event-correlation-time-order",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/security-logs/security-event-correlation.md#L39",
+    "prompt": "別の日に、ログインが 09:14Z、要求が 11:13+02:00 と記録されました。どちらが先ですか？\nA. 要求が 1 分先。\nB. ログインが 1 分先。\nC. ログインが 2 時間近く先。",
+    "answer": "A. 要求が 1 分先。",
+    "explanation": "A. 要求時刻から 2 時間引くと 09:13 UTC です。ログインは 09:14 UTC でした。\nB. 要求を換算すると 09:13 UTC になり、09:14 UTC のログインより 1 分早くなります。\nC. この答えは表示時刻をそのまま比べています。順序を決める前に、両方を UTC に換算します。",
+    "layout": {
+      "context": "`t` には記録時刻が入っています。一つ目の `Z` は比較の基準にできる UTC を示します。二つ目の `+02:00` は、表示時刻が UTC より 2 時間進んでいるという意味です。`11:15:10` から 2 時間引くと、UTC の `09:15:10` になります。\n\n`09:14:02` と `09:15:10` を比べると、先に記録されたのはログインです。時刻が近くても、それぞれ別のログインに関するイベントかもしれません。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/security-logs/security-event-correlation/security-event-correlation-host-scope",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/security-logs/security-event-correlation.md#L60",
+    "prompt": "三つ目の記録は、最初の SSH セッションとどう関係しますか？\nA. アカウントが同じで時刻も近いので、同じセッションの記録だ。\nB. ホストが違うので、別のセッションの記録だ。\nC. セッション番号が同じなので、同じセッションの記録だ。",
+    "answer": "B. ホストが違うので、別のセッションの記録だ。",
+    "explanation": "A. 別々のホストでも、同じアカウント名の活動を数秒差で記録することがあります。\nB. web-02 のセッション 42 はそのホストのものです。最初のログインは web-01 で行われました。\nC. この例のセッション番号はホストごとに使われます。ここではホスト名が異なります。",
+    "layout": {
+      "context": "**セッション**は、ログインからログアウトや切断までの活動期間です。この練習では、SSH の記録に受け入れられたログインにひも付くセッション ID が含まれます。二つの情報源は、同じホストの同じログインに対して共通の ID を使っています。最初の二つの記録にある `host=web-01` と `session=42` が、ログインと要求を一つのセッションに結び付けます。\n\nこの例で、セッション番号はそのホストの内側でだけ意味を持ちます。次の記録はアカウントとセッション番号が同じで、時刻も数秒後です。\n\n```text\nt=09:15:18Z source=sudo host=web-02 account=alex session=42 decision=allowed\n```\n\n![web-01 と web-02 の模擬ログ、および 09:15:10 UTC への換算を表示した LabEx ターミナル](https://cdn.jsdelivr.net/gh/labex-labs/linuxjourney@master/images/lessons/security-logs/security-event-correlation/utc-correlation.png)\n\nターミナルは三つの模擬記録を表示し、Ubuntu の `date` で UTC への換算を確認しています。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/security-logs/security-event-correlation/security-event-correlation-completion-evidence",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/security-logs/security-event-correlation.md#L71",
+    "prompt": "そのコマンドが成功したかどうかを知るには、どんな記録が必要ですか？\nA. 同じセッションで動いた別のコマンドの結果。\nB. 要求の許可を示すもう一つの記録。\nC. その要求で指定されたコマンドの結果の記録。",
+    "answer": "C. その要求で指定されたコマンドの結果の記録。",
+    "explanation": "A. 一つのセッションで複数のコマンドを実行できます。調べている要求に対応する結果が必要です。\nB. それは実行の許可を裏付けます。結果を知るには別途記録が必要です。\nC. 該当する結果の記録から、コマンドがどう終わったかが分かります。",
+    "layout": {
+      "context": "`web-01` でログインが受け入れられ、そのセッション中に `sudo` がコマンドの実行を許可しました。今の証拠が示すのはここまでです。コマンドがどう終わったかを知るには、実行結果の記録を探します。一つのセッションに複数のコマンドが含まれることがあるので、結果を該当の要求と結び付けます。一致する記録がなければ、結果は不明のままにします。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/subnetting/nat-network-address-translation/nat-source-translation",
+    "objective": "212.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/subnetting/nat-network-address-translation.md#L21",
+    "prompt": "送信元 NAT は外向きパケットの何を変更しますか？\nA. 宛先アプリケーションのファイル権限だけ。\nB. 送信元アドレスと、多対一の利用では多くの場合は送信元ポート。\nC. クライアントに恒久的に保存された DNS 名。",
+    "answer": "B. 送信元アドレスと、多対一の利用では多くの場合は送信元ポート。",
+    "explanation": "A. NAT が扱うのはネットワーク層とトランスポート層のヘッダーであり、リモートファイルシステムではありません。\nB. この対応付けにより、戻りのトラフィックを元の内部フローと関連付けられます。\nC. 変換によってクライアントの名前サービスデータベースが書き換えられることはありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/subnetting/nat-network-address-translation/nat-port-forward",
+    "objective": "212.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/subnetting/nat-network-address-translation.md#L32",
+    "prompt": "受信ポート転送を実装する際に一般的に使われる NAT の形式はどれですか？\nA. 経路検索前の送信元 NAT だけ。\nB. アドレスもポートも一切変換しない。\nC. 宛先 NAT。",
+    "answer": "C. 宛先 NAT。",
+    "explanation": "A. 内部の宛先を公開するには、宛先フィールドを変換する必要があります。\nB. ポート転送ルールは、定義上、変換ポリシーです。\nC. DNAT は外部の宛先を、選択された内部サービスのエンドポイントに対応付けます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/subnetting/nat-network-address-translation/nat-not-firewall",
+    "objective": "212.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/subnetting/nat-network-address-translation.md#L43",
+    "prompt": "NAT だけをセキュリティポリシーとして扱うべきでないのはなぜですか？\nA. NAT がすべてのペイロードを自動的に暗号化するから。\nB. 変換ルールとトラフィックのフィルタリングルールは目的が異なるから。\nC. NAT によって管理者がファイアウォールルールを定義できなくなるから。",
+    "answer": "B. 変換ルールとトラフィックのフィルタリングルールは目的が異なるから。",
+    "explanation": "A. アドレス変換はペイロードの機密性を提供しません。\nB. 変換があっても、到達性と認可には明示的なフィルタリングとサービスのポリシーが必要です。\nC. 変換とファイアウォールポリシーは一般に併用されます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/subnetting/nat-network-address-translation/nat-trace-flow",
+    "objective": "212.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/subnetting/nat-network-address-translation.md#L63",
+    "prompt": "共有アドレスを使うフローを内部クライアントまで追跡するには、どの証拠が必要ですか？\nA. 時刻やポートを伴わない外部アドレスだけ。\nB. クライアントに表示されたホスト名だけ。\nC. プロトコルとポートを含み、時刻で対応付けられた変換マッピング。",
+    "answer": "C. プロトコルとポートを含み、時刻で対応付けられた変換マッピング。",
+    "explanation": "A. 多数のクライアントとフローがそのアドレスを共有できます。\nB. 変換装置が対応付けるのはパケットのタプルであり、必ずしもホスト名ではありません。\nC. 完全なタプルとタイムスタンプが、同時に存在する変換済みフローを区別します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/system-auditing/auditing-configuration-changes/auditing-configuration-changes-approve-scope",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/system-auditing/auditing-configuration-changes.md#L27",
+    "prompt": "記載された承認内容に一致する変更はどれですか？\nA. web-01 で site.conf の内容が変わりました。\nB. 別のホストから banner.txt が消えました。\nC. web-01 で banner.txt のモードが 640 になりました。",
+    "answer": "C. web-01 で banner.txt のモードが 640 になりました。",
+    "explanation": "A. その設定ファイルは承認の対象外です。\nB. 報告された操作もホストも承認内容と異なります。\nC. ファイル、属性、ホスト、変更後の状態のすべてが承認記録と一致します。",
+    "layout": {
+      "context": "次の模擬保守記録を確認します。\n\n```text\nApproved: change banner.txt mode to 640\nWindow: 09:00–09:30 UTC\nHost: web-01\n```\n\nどのファイルのどの属性の変更が承認されたかが示されています。同じ時間帯に生じた差分でも、対象が異なれば別の説明が必要です。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/system-auditing/auditing-configuration-changes/auditing-configuration-changes-source-comparison",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/system-auditing/auditing-configuration-changes.md#L38",
+    "prompt": "site.conf に関する二つの観測から、どの結論を導けますか？\nA. 書き込みは保守時間帯に行われたので承認済みです。\nB. 書き込みの記録と内容の差分があるため、このファイルは詳しく確認する価値があります。\nC. バナーの変更が書き込みの原因です。",
+    "answer": "B. 書き込みの記録と内容の差分があるため、このファイルは詳しく確認する価値があります。",
+    "explanation": "A. チケットに記載されているのは別の操作です。\nB. ファイルの比較で差分が分かり、監査イベントで時刻を絞れます。\nC. この観測から、一方の操作が他方を引き起こしたとは判断できません。",
+    "layout": {
+      "context": "比較の結果、バナーのモードが変わり、`site.conf` の内容も変わったことが分かりました。別の監査イベントには、09:15 に `web-01` 上の `site.conf` に書き込みがあったと記録されています。監査イベントのおかげで調査すべき時刻が分かります。承認の有無を判断するには、別の情報が必要です。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/system-auditing/auditing-configuration-changes/auditing-configuration-changes-useful-review",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/system-auditing/auditing-configuration-changes.md#L49",
+    "prompt": "site.conf について、引き継ぎには何を書きますか？\nA. 差分を明記し、観測された書き込みを引用し、その書き込みの承認記録を確認するよう依頼します。\nB. 承認済みと記し、パスは省略します。\nC. バナーを変更した担当者の操作として記録します。",
+    "answer": "A. 差分を明記し、観測された書き込みを引用し、その書き込みの承認記録を確認するよう依頼します。",
+    "explanation": "A. 証拠と未解決の確認事項がメモに残ります。\nB. 変更対象が分からなくなり、記録にない承認を仮定することになります。\nC. 記録からは、その担当者の操作だと確認できません。",
+    "layout": {
+      "context": "どの差分が計画どおりで、どれがまだ説明できないかを書きます。ファイル、ホスト、時刻、参照した記録を含めます。次の手順として、現行の設定を承認済みのコピーと比べ、別の承認済み変更に該当するかを確認します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/system-auditing/auditing-configuration-changes/auditing-configuration-changes-final-application",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/system-auditing/auditing-configuration-changes.md#L60",
+    "prompt": "チケットは 09:40 から 10:00 の web-01 上の site.conf を対象としています。09:15 に記録された書き込みについて、何が未確認ですか？\nA. チケット管理システムとは別に site.conf が存在するかどうかです。\nB. 後から発行されたチケットで、それまでの書き込みをすべて説明できるかどうかです。\nC. 先に行われた書き込みに別の承認があるかどうかです。",
+    "answer": "C. 先に行われた書き込みに別の承認があるかどうかです。",
+    "explanation": "A. ファイルの比較ですでに設定ファイルの存在が確認されています。\nB. 承認は指定された操作と時間帯に適用されます。\nC. ホストとパスは一致しますが、記録された時刻は承認時間帯の外です。",
+    "layout": {
+      "context": "別のチケットで、それより後の site.conf の編集が承認されています。調査を終える前に、観測された時刻、対象ホスト、ファイルをチケットと照合します。対象ファイルが正しくても、後の承認でそれより前のイベントを説明できるとは限りません。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/system-auditing/file-integrity-baselines/file-integrity-baselines-report-mode",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/system-auditing/file-integrity-baselines.md#L28",
+    "prompt": "アクセス権限が変わったことを示すのはどの行ですか？\nA. site.conf の行です。\nB. banner.txt の行です。\nC. site.prev の行です。",
+    "answer": "B. banner.txt の行です。",
+    "explanation": "A. この行は、内容のハッシュが変わったことを示します。\nB. モードが 644 から 640 に変わりました。\nC. この行は、そのパスが存在したかどうかを示します。",
+    "layout": {
+      "context": "この模擬レポートの抜粋では、ホストを直近の承認済みの状態と比較しています。\n\n```text\nFile                      Property  Previous  Current\n/etc/journey/site.conf    content   hash-A    hash-B\n/etc/journey/banner.txt   mode      644       640\n/etc/journey/site.prev    present   yes       no\n```\n\n最初の行はファイル内容の変化を示し、2 行目はアクセス権限の変化を示します。3 行目は、以前は追跡対象だったファイルが確認時になかったことを示します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/system-auditing/file-integrity-baselines/file-integrity-baselines-reference-source",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/system-auditing/file-integrity-baselines.md#L41",
+    "prompt": "今日の設定を確認するために、最も役立つベースラインはどれですか？\nA. 変更前に記録して承認されたコピーです。\nB. 変更理由が分からない今日のファイルから作成した基準です。\nC. 比較の背景が分からない、無関係なホストの設定です。",
+    "answer": "A. 変更前に記録して承認されたコピーです。",
+    "explanation": "A. 確認担当者が検証できる、由来の分かっている基準です。\nB. 確認前に差分が新しい基準に取り込まれてしまいます。\nC. ホストの役割が異なれば、想定されるファイルや権限も異なります。",
+    "layout": {
+      "context": "レポートを判断に使うには、それ以前の基準が信頼できる必要があります。どの基準を使ったかと、その作成日を記録します。すでに問題が起きていた時点のファイルを基準にすると、比較結果を誤って解釈するおそれがあります。ベースラインがどの承認済み状態を表すかを確認します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/system-auditing/file-integrity-baselines/file-integrity-baselines-update-timing",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/system-auditing/file-integrity-baselines.md#L52",
+    "prompt": "バナーのモード変更は承認済みですが、site.conf の変更は説明できていません。新しいベースラインを受け入れる前に何をしますか？\nA. 1 行が想定どおりなので、すべてを承認します。\nB. 差分レポートを捨てます。\nC. 理由が分からない site.conf の変更を調査します。",
+    "answer": "C. 理由が分からない site.conf の変更を調査します。",
+    "explanation": "A. ファイルの差分はそれぞれ別の変更を表します。\nB. レポートには、まだ調べるべき項目が残っています。\nC. 現状を確認したうえで、新しいベースラインを作ります。",
+    "layout": {
+      "context": "それぞれの差分を承認済みの変更と照合し、サービスの動作を確認します。バナーのモード変更が計画どおりで、設定の変更は計画外なら、個別に調べます。許可された差分の内容が分かり、承認を得てから基準を更新します。以前の基準の記録も保管します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/system-auditing/host-file-integrity/host-file-integrity-changed-hash",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/system-auditing/host-file-integrity.md#L26",
+    "prompt": "ファイルを編集した後に SHA-256 の値が変わりました。比較から何が分かりますか？\nA. ファイルの内容が、前に測定したバイト列と異なります。\nB. 編集は必ず無許可で行われました。\nC. アカウントの権限が確実に変わりました。",
+    "answer": "A. ファイルの内容が、前に測定したバイト列と異なります。",
+    "explanation": "A. 計算に使う内容が変わるとハッシュも変わります。\nB. 編集が承認されたかどうかは別途確認します。\nC. 内容のハッシュにはアクセス権限が記録されません。",
+    "layout": {
+      "context": "空の練習用ディレクトリに、小さな設定ファイルを作ります。リダイレクトは同名のファイルがあると上書きするため、新しいディレクトリを使います。\n\n```bash\n$ printf '%s\\n' 'mode=preview' > site.conf\n$ sha256sum site.conf\n```\n\n最初のフィールドは**ハッシュ**です。ファイルのバイト列から計算した固定長の値です。後で同じファイルに同じ方法を使います。ハッシュが変わっていれば、入力のバイト列が異なります。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/system-auditing/host-file-integrity/host-file-integrity-mode-vs-content",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/system-auditing/host-file-integrity.md#L43",
+    "prompt": "ハッシュは基準と一致し、stat は異なるモードを表示しました。確認結果によると、何が変わりましたか？\nA. ファイルのバイト列が変わり、モードは同じでした。\nB. ファイルは確実に削除されました。\nC. 観測した内容のハッシュは同じで、権限が変わりました。",
+    "answer": "C. 観測した内容のハッシュは同じで、権限が変わりました。",
+    "explanation": "A. ハッシュは一致し、モードが異なります。\nB. どちらの確認からも、そのファイルの情報が得られました。\nC. 二つのツールは、それぞれ異なる属性を測定します。",
+    "layout": {
+      "context": "Linux では、`stat -c` で指定したメタデータを表示できます。`%a` は権限を数値のモードで表示し、`%n` は名前を表示します。\n\n```bash\n$ stat -c '%a %n' site.conf\n```\n\n最初のモードは、ファイルの作り方によって異なる場合があります。後で両方を比較できるよう、内容のハッシュと一緒に記録します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/system-auditing/host-file-integrity/host-file-integrity-repeat-check",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/system-auditing/host-file-integrity.md#L62",
+    "prompt": "後からファイル内の mode=preview が編集された場合、それを検出できるのはどの確認ですか？\nA. stat が表示するファイル名だけを確認します。\nB. SHA-256 を再度計算し、最初の値と比較します。\nC. 所有者の権限を表す数値だけを確認します。",
+    "answer": "B. SHA-256 を再度計算し、最初の値と比較します。",
+    "explanation": "A. 内容を編集してもファイル名は変わらないことがあります。\nB. 内容が変わるとハッシュも変わります。\nC. ほとんどの場合、内容を編集しても権限は変わりません。",
+    "layout": {
+      "context": "次のコマンドで、練習用ファイルの権限を `640` に変更します。所有者には読み取りと書き込み、グループには読み取りを許可します。二つの確認を再び実行し、結果を比べます。\n\n```bash\n$ chmod 640 site.conf\n$ stat -c '%a %n' site.conf\n$ sha256sum site.conf\n```\n\nモードは 640 になり、内容のハッシュは最初の測定値と一致するはずです。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/system-auditing/linux-audit-logs/linux-audit-logs-group-rows",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/system-auditing/linux-audit-logs.md#L26",
+    "prompt": "この例で、操作とパスをどの情報で対応付けられますか？\nA. SYSCALL と PATH の二つのレコード種別だけです。\nB. 両方の行が type で始まることです。\nC. 同じホストのレコードで、監査イベントを参照する値が一致することです。",
+    "answer": "C. 同じホストのレコードで、監査イベントを参照する値が一致することです。",
+    "explanation": "A. 種別は各行の役割を示します。同じ種別はさまざまなイベントに含まれます。\nB. イベントが異なっていても、各行に種別が付くことがあります。\nC. その値によってイベント 42 を記述する行をまとめられます。",
+    "layout": {
+      "context": "次は、同じホストと日付から取った練習用の簡略レコードです。監査イベントを参照する値では、コロンの後ろの番号が、タイムスタンプとイベント ID が同じレコードをまとめる手掛かりになります。この二つの行は同じイベントに属します。\n\n```text\ntype=SYSCALL msg=audit(1763456400.120:42) success=yes auid=1001 euid=0\ntype=PATH    msg=audit(1763456400.120:42) name=\"/etc/journey/site.conf\"\n```\n\n最初の行には、操作の結果とアカウントの情報があります。パスを示す行には、イベントに関連するファイルが記録されています。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/system-auditing/linux-audit-logs/linux-audit-logs-identify-login",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/system-auditing/linux-audit-logs.md#L39",
+    "prompt": "このサンプルで、監査用のログインユーザーを示すフィールドはどれですか？\nA. euid 0 です。\nB. auid 1001 です。\nC. イベント番号の 42 です。",
+    "answer": "B. auid 1001 です。",
+    "explanation": "A. このフィールドは、イベントが起きたときのプログラムの実効ユーザーを示します。\nB. auid は監査用のログインユーザー ID で、euid は実効ユーザー ID です。\nC. その番号はレコードをまとめるために使い、アカウントの識別には使いません。",
+    "layout": {
+      "context": "この例で `auid` は監査用のログインユーザー ID、`euid` は操作時の実効ユーザー ID です。プログラムは、ログイン時と異なる実効ユーザーで動作する場合があります。数値の ID はホスト上のアカウントを示します。そのアカウントを使った人を特定するには、追加の記録が必要なことがあります。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/system-auditing/linux-audit-logs/linux-audit-logs-useful-follow-up",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/system-auditing/linux-audit-logs.md#L50",
+    "prompt": "承認済みのファイルと内容が異なるかを判断するには、何が役立ちますか？\nA. 承認済みの参照コピーや整合性の記録との比較です。\nB. 別の操作の成功を示す監査レコードです。\nC. 同じイベントのログインアカウント ID です。",
+    "answer": "A. 承認済みの参照コピーや整合性の記録との比較です。",
+    "explanation": "A. ファイル自体にどのような変化があったかを確認できます。\nB. 別の操作が記録されたことは分かりますが、現在の内容と承認済みコピーの比較はできません。\nC. ログイン ID はどのアカウントが関係したかを調べる手掛かりですが、ファイルの内容の変化は分かりません。",
+    "layout": {
+      "context": "結果のフィールドは、記録された操作が成功したことを示します。イベント全体を読んで、その操作を特定します。内容の変化を確かめるには、ファイルを既知の基準と比較します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/system-auditing/system-audit-events/system-audit-events-choose-object",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/system-auditing/system-audit-events.md#L19",
+    "prompt": "この調査のため、監査レコードでは何を特定できる必要がありますか？\nA. その日の Web リクエストの件数だけです。\nB. 操作の対象となった設定ファイルです。\nC. 書き込みなど、操作の種類だけです。",
+    "answer": "B. 操作の対象となった設定ファイルです。",
+    "explanation": "A. リクエスト件数が示すのは別の活動です。\nB. 対象が分かれば、ほかのファイルへの書き込みと区別できます。\nC. 操作の種類からは何を試みたかが分かります。その操作が調査に関係するかは、対象ファイルを確認して判断します。",
+    "layout": {
+      "context": "Web サービスの設定で、誰がプレビューを開けるかを制御しているとします。このファイルの変更を調べるには、対象、操作、時刻、関係するアカウント、結果が記録されていると役立ちます。それぞれの情報から、操作の一部分を再現できます。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/system-auditing/system-audit-events/system-audit-events-operation-result",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/system-auditing/system-audit-events.md#L30",
+    "prompt": "レコードには、設定への書き込みと、結果が拒否だったことが記録されています。何が分かりますか？\nA. 記録された書き込みの試みが拒否されました。\nB. ファイルが確実に置き換えられました。\nC. 目的のページが HTTP 200 を返しました。",
+    "answer": "A. 記録された書き込みの試みが拒否されました。",
+    "explanation": "A. 操作と結果をあわせて読むと、何が観測されたかが分かります。\nB. 拒否の結果は、変更が成功したことを示しません。\nC. ここにはページへのリクエストは記録されていません。",
+    "layout": {
+      "context": "レコードには、書き込みが成功したことも、試みが失敗したことも記録されます。操作と結果を一緒に確認します。書き込みが拒否された記録も、試みがあったことを示す証拠になります。書き込みが成功した場合とは、導ける結論が異なります。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/system-auditing/system-audit-events/system-audit-events-empty-audit",
+    "objective": "212.4",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/system-auditing/system-audit-events.md#L41",
+    "prompt": "選んだログに書き込みの記録がありません。書き込みがなかったと結論を出す前に、何を確認すると役立ちますか？\nA. インストール済みのエディターの数を数えます。\nB. 同じ時間帯を別のアカウント名だけで検索します。\nC. 監査ポリシーと、利用できる記録の時間範囲を確認します。",
+    "answer": "C. 監査ポリシーと、利用できる記録の時間範囲を確認します。",
+    "explanation": "A. インストール済みのソフトウェアからは監査の対象範囲は分かりません。\nB. 記録が確実に収集されていれば、追加の検索は役立ちます。まず対象のイベントが記録され得たかを確認します。\nC. 監査の範囲から外れていると、実際に操作が行われても該当する記録が残らないことがあります。",
+    "layout": {
+      "context": "監査システムで記録できるのは、監査の仕組みとポリシーで観測できるイベントです。検索結果が空であることを根拠にする前に、ポリシーが必要なパス、操作、時間帯を対象にしていたか確認します。調べた情報源も記録します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-access-logs/web-access-logs-log-result",
+    "objective": "208.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-access-logs.md#L26",
+    "prompt": "拒否された理由を調べるために、どのリクエストを追いますか？\nA. /health への r31 です。\nB. /staff への r32 です。\nC. 両方を同じリクエストとして扱います。",
+    "answer": "B. /staff への r32 です。",
+    "explanation": "A. この行は、ヘルスチェックの成功を示しています。\nB. ステータスは 403 で、この抜粋で拒否されたリクエストです。\nC. ID とパスで二つを区別できます。",
+    "layout": {
+      "context": "この模擬ログの抜粋では、各項目に名前が付いています。二つのリクエストは異なるパスに送られました。\n\n```text\nt=09:18:01Z request=r31 method=GET path=/health status=200\nt=09:18:04Z request=r32 method=GET path=/staff status=403\n```\n\n`403` は、サービスがリクエストを拒否したことを示します。その応答を別の記録と照合する前に、正確なパスとリクエスト ID を確認します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-access-logs/web-access-logs-refusal-reason",
+    "objective": "208.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-access-logs.md#L37",
+    "prompt": "アクセスログに 403 とあります。理由を知るために最も役立つ追加の記録はどれですか？\nA. r32 に対するアプリケーションの権限判定です。\nB. 別のサイトの成功応答です。\nC. 以前のヘルスチェック用パスへのリクエストです。",
+    "answer": "A. r32 に対するアプリケーションの権限判定です。",
+    "explanation": "A. 対応する記録に、どのルールが適用されたかが記載されていることがあります。\nB. この拒否との関連はありません。\nC. 別の操作とその結果の記録です。",
+    "layout": {
+      "context": "アクセスログからはサーバーが何を返したかが分かります。なぜその権限判定になったかまでは記録されない場合があります。アプリケーションが認可の判定も記録しているなら、リクエスト ID と時刻を照合します。この例では、どのルールが適用されたかを確認できます。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-access-logs/web-access-logs-safe-fields",
+    "objective": "208.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-access-logs.md#L48",
+    "prompt": "認証情報をコピーせず、拒否されたリクエストを追跡するのに役立つ組み合わせはどれですか？\nA. 完全なセッション Cookie とアカウントのパスワードです。\nB. 認可トークンと公開パスです。\nC. リクエスト ID とその応答ステータスです。",
+    "answer": "C. リクエスト ID とその応答ステータスです。",
+    "explanation": "A. どちらも機密情報であり、共有ログに含めないようにします。\nB. パスは調査に役立ちますが、トークンは秘密にすべき認証情報です。\nC. セッションの値を明かさずに、関連する記録と照合できます。",
+    "layout": {
+      "context": "完全なセッション Cookie や認可トークンなど、他人のセッションを使える値はログに記録しないようにします。トラブルシューティングには、リクエスト ID と応答ステータスを使えます。ログのサンプルを共有する際は機密項目を除き、調査に必要な情報だけを残します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-access-logs/web-access-logs-final-application",
+    "objective": "208.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-access-logs.md#L59",
+    "prompt": "この確認に最も適した抜粋はどれですか？\nA. 常にリクエスト全体とすべてのヘッダーを含む抜粋です。\nB. すべての識別子を除いたステータスコードだけです。\nC. 機密情報を除いたパス、リクエストの時刻と ID、応答ステータスを含む抜粋です。",
+    "answer": "C. 機密情報を除いたパス、リクエストの時刻と ID、応答ステータスを含む抜粋です。",
+    "explanation": "A. リクエストには認証情報や、調査に不要な個人データが含まれることがあります。\nB. コードだけでは対応するポリシーの記録を探しにくくなります。\nC. セッションの値を共有せず、記録の照合に必要な項目を残せます。",
+    "layout": {
+      "context": "確認担当者が拒否されたリクエストの背景を知りたいとします。時刻、ID、メソッド、機密情報を除いたパス、ステータスで足りるなら、それらだけを残します。パスのクエリ文字列に非公開の値が含まれる場合があります。共有前に抜粋を確認します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-authentication/web-authentication-username-claim",
+    "objective": "208.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-authentication.md#L19",
+    "prompt": "ユーザーがアクセスしようとしているアカウントを示す入力はどれですか？\nA. パスワードの確認結果です。\nB. アカウント名です。\nC. トップページの応答形式です。",
+    "answer": "B. アカウント名です。",
+    "explanation": "A. これは、ユーザーが名乗った身元を受け入れるかどうかの判断材料です。\nB. サービスに、どのアカウントについて本人確認するかを伝えます。\nC. コンテンツの種類は、ログインするアカウントとは無関係です。",
+    "layout": {
+      "context": "ユーザーがアカウント名 `alex` を入力したとします。この名前を知っていれば、誰でも入力できます。サービスはそのアカウントの情報とポリシーに従い、提出された証拠を検証します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-authentication/web-authentication-independent-factors",
+    "objective": "208.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-authentication.md#L30",
+    "prompt": "知っている情報と持っているものを組み合わせる例はどれですか？\nA. パスワードと登録済みのセキュリティキーです。\nB. パスワードと、別に覚えたパスワードです。\nC. ユーザー名とページのタイトルです。",
+    "answer": "A. パスワードと登録済みのセキュリティキーです。",
+    "explanation": "A. 一方は知識を、もう一方はキーを使えることを確認します。\nB. どちらも、ユーザーが知っている情報です。\nC. これらの名前は、本人であることを示す証拠にはほとんどなりません。",
+    "layout": {
+      "context": "**認証要素**とは、本人確認に使う証拠の種類です。パスワードは、ユーザーが知っている情報です。登録済みのセキュリティキーは、ユーザーが持っているものに基づく証拠を提供します。パスワードと別に登録されたキーを使うと、二種類の証拠が得られます。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-authentication/web-authentication-auth-limit",
+    "objective": "208.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-authentication.md#L41",
+    "prompt": "あるアカウントがログインに成功し、管理者用のページを要求しました。次に何をするべきですか？\nA. ログイン済みのアカウントにはすべて自動でページを返します。\nB. 最初のページのタイトルでアクセスを決めます。\nC. アプリケーションで、そのリソースに対するアカウントの権限を確認します。",
+    "answer": "C. アプリケーションで、そのリソースに対するアカウントの権限を確認します。",
+    "explanation": "A. そのページに必要な権限もアカウントに付与されている必要があります。\nB. タイトルではユーザーの権限は分かりません。\nC. 本人確認とリソースへのアクセス判定では、確かめる内容が異なります。",
+    "layout": {
+      "context": "証拠を確認した後に、サービスはユーザーのセッションを開始できます。認証に成功すると、サービスはどのアカウントがログインしたかを確定します。そのアカウントが何をできるかは、リソースごとのリクエストにアクセスルールを適用して判断します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-authorization/web-authorization-read-policy",
+    "objective": "208.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-authorization.md#L27",
+    "prompt": "ログイン済みの閲覧者が下書きの編集を要求しました。表ではどうなっていますか？\nA. Reader にはその操作が許可されていません。\nB. ログインしているアカウントなら、どれでも操作できます。\nC. 編集権限を得るには HTTPS に切り替える必要があります。",
+    "answer": "A. Reader にはその操作が許可されていません。",
+    "explanation": "A. Reader の行では、Edit draft の列が No です。\nB. 要求された操作には、ロールごとの設定があります。\nC. 通信を保護しても、アプリケーション内の権限は付与されません。",
+    "layout": {
+      "context": "**ロール**とは、名前を付けた権限のまとまりです。次はプレビューサービスの練習用ポリシーです。\n\n```text\nRole       View published page   Edit draft\nReader    Yes                   No\nEditor    Yes                   Yes\n```\n\nユーザーのロールに対応する行と、要求された操作に対応する列を見ます。編集者は公開済みページを閲覧し、下書きを編集できます。閲覧者は公開済みページを閲覧できます。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-authorization/web-authorization-target-resource",
+    "objective": "208.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-authorization.md#L38",
+    "prompt": "Maya はプロジェクト A を編集できます。プロジェクト B も編集できるかを判断するには何を確認しますか？\nA. プロジェクト A のタイトルです。\nB. Maya がログインに成功したことです。\nC. Maya とプロジェクト B に適用される権限ポリシーです。",
+    "answer": "C. Maya とプロジェクト B に適用される権限ポリシーです。",
+    "explanation": "A. タイトルからは別のプロジェクトの権限は分かりません。\nB. 認証では Maya のアカウントを確認します。リソースへのアクセスは別途判断します。\nC. 先に確認した権限は、特定のリソースを対象としていました。",
+    "layout": {
+      "context": "多くのシステムでは、リソースごとに異なる権限を設定できます。例えば編集者でも、自分のプロジェクトでは下書きを編集でき、別のプロジェクトではページを閲覧するだけの場合があります。確認する際は、操作と対象リソースの両方を特定します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-authorization/web-authorization-decision-location",
+    "objective": "208.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-authorization.md#L49",
+    "prompt": "あるアプリケーションでは、閲覧者に「編集」ボタンが表示されません。アクセス制御は、ほかにどこで適用する必要がありますか？\nA. ボタンの表示を決めるときにブラウザーだけで適用します。\nB. 要求された操作を受け取るサービスで適用します。\nC. ロールを一覧表示するページだけで適用します。",
+    "answer": "B. 要求された操作を受け取るサービスで適用します。",
+    "explanation": "A. ブラウザーは画面表示を制御できます。受け取ったリクエストを許可するかはサービスが判断します。\nB. サービスは、アカウント、操作、対象リソースを毎回確認できます。\nC. ロール名を表示しても、制限された操作は防げません。",
+    "layout": {
+      "context": "ユーザーインターフェースでは、閲覧者に編集ボタンを表示しないようにできます。サーバー側でも、リクエストを受けるたびにポリシーを適用する必要があります。練習用サービスで承認された通常の操作を行い、想定どおりに許可と拒否が行われるかを確認します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-certificates/web-certificates-wrong-name",
+    "objective": "208.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-certificates.md#L25",
+    "prompt": "記載された名前は site.example だけです。どの URL がこの名前に一致しますか？\nA. https://site.example/\nB. https://other.example/\nC. https://preview.site.example/",
+    "answer": "A. https://site.example/",
+    "explanation": "A. 証明書の DNS 名が URL のホストと一致します。\nB. 練習用の証明書に記載されているのは別の名前です。\nC. 証明書で対象となっていない限り、サブドメインは別の名前として扱われます。",
+    "layout": {
+      "context": "GitHub で[公開されている練習用証明書](https://github.com/labex-labs/linuxjourney/blob/master/examples/web-security/site-cert.pem)のページを開き、ファイルを `site-cert.pem` として保存します。これは学習用の自己署名証明書です。OpenSSL で発行者、有効期間、サブジェクト代替名を表示します。`-noout` オプションで、エンコードされた証明書本体の表示を省略できます。\n\n```bash\n$ openssl x509 -in site-cert.pem -noout -issuer -dates -ext subjectAltName\n```\n\n**サブジェクト代替名**の欄には、この証明書の対象となる DNS 名が並びます。`DNS:site.example` を探します。ブラウザーは、URL のホスト名を証明書の名前と照合します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-certificates/web-certificates-validity-period",
+    "objective": "208.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-certificates.md#L38",
+    "prompt": "現在時刻が notAfter を過ぎています。何を確認しますか？\nA. 証明書に正しい DNS 名があるかどうかです。\nB. あるユーザーのパスワードが変わったかどうかです。\nC. 証明書の期限が切れ、更新が必要かどうかです。",
+    "answer": "C. 証明書の期限が切れ、更新が必要かどうかです。",
+    "explanation": "A. 名前はサーバーの識別に重要です。名前が一致していても、期限切れの証明書は有効期間外です。\nB. アプリケーションへのログインと、証明書の有効期間は別の問題です。\nC. 接続先は、記載された有効期間を過ぎた証明書を提示しています。",
+    "layout": {
+      "context": "`notBefore` と `notAfter` は、証明書を使える期間を示します。この日付をテスト時の時刻と比較します。時計に問題があると、確認結果にも影響することがあります。有効期間は、証明書の検証で確認する項目の一つです。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-certificates/web-certificates-trust-check",
+    "objective": "208.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-certificates.md#L49",
+    "prompt": "名前と有効期間は合っていますが、ブラウザーは署名者を信頼していません。何が足りませんか？\nA. 証明書の有効期間の複製です。\nB. この接続で使える、信頼された認証局につながる有効な証明書チェーンです。\nC. Web サイトの別のユーザー名です。",
+    "answer": "B. この接続で使える、信頼された認証局につながる有効な証明書チェーンです。",
+    "explanation": "A. 有効期間が一致しても、その身元を誰が保証するかは分かりません。\nB. ブラウザーは、名前の一致、有効期間内であること、チェーンの信頼性を確認する必要があります。\nC. 証明書の信頼性は、通常のアプリケーション認証より先に判断されます。",
+    "layout": {
+      "context": "**発行者**は証明書に署名した主体です。ブラウザーは通常、信頼する認証局につながる証明書チェーンに沿って署名を検証します。OpenSSL が表示する発行者名は、その証明書の項目として確認できます。チェーンの検証には別の操作が必要です。練習用の証明書は、ラボ内だけで使うことを想定している場合があります。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-http-requests-responses/web-http-requests-responses-request-path",
+    "objective": "208.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-http-requests-responses.md#L26",
+    "prompt": "このクライアントは、サーバーに何の取得を求めていますか？\nA. HTTP/1.1 というファイルです。\nB. /health にあるリソースです。\nC. /site.example にあるリソースです。",
+    "answer": "B. /health にあるリソースです。",
+    "explanation": "A. その項目はプロトコルのバージョンを示します。\nB. パスは最初の行で GET の後にあります。\nC. Host ヘッダーが示すのは Web サイトで、パスは別の場所に記載されます。",
+    "layout": {
+      "context": "次は短い HTTP/1.1 リクエストです。`GET` はメソッドで、クライアントが求める操作を表します。`/health` はパスです。`Host` ヘッダーは、クライアントがどの Web サイトに要求しているかを示します。\n\n```http\nGET /health HTTP/1.1\nHost: site.example\n```\n\n**ヘッダー**とは、メッセージに関する情報を伝える、名前付きの値です。メソッドとパスはリクエストの最初の行にあります。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-http-requests-responses/web-http-requests-responses-response-parts",
+    "objective": "208.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-http-requests-responses.md#L51",
+    "prompt": "コンテンツをどう表示するかをクライアントが判断するとき、どの項目が役立ちますか？\nA. レスポンスの Content-Type ヘッダーです。\nB. 元のリクエストのホスト名です。\nC. パスだけです。",
+    "answer": "A. レスポンスの Content-Type ヘッダーです。",
+    "explanation": "A. レスポンス本文の種類を示します。\nB. クライアントがアクセスしたサイトの名前です。\nC. パスはリソースを特定しますが、返されたデータの形式は示しません。",
+    "layout": {
+      "context": "空の練習用ディレクトリでページを作成し、ループバックで待ち受ける Python の HTTP サーバーを起動します。リダイレクトでページを書き出します。リクエストが完了するまではこの端末でサーバーを動かし続け、終わったら Ctrl+C で停止します。\n\n```bash\n$ mkdir web-demo\n$ printf '%s\\n' ready > web-demo/health.txt\n$ python3 -m http.server 8094 --bind 127.0.0.1 --directory web-demo\n```\n\n同じマシンで二つ目の端末を開き、`curl -i` を実行します。このオプションを付けると、レスポンスの本文より先にヘッダーが表示されます。\n\n```bash\n$ curl -i http://127.0.0.1:8094/health.txt\n```\n\nレスポンスの先頭行には**ステータスコード**があります。`200` は、このリクエストが成功したことを示します。ヘッダーと本文は空行で区切られます。`Content-Type` は、プレーンテキストなど、本文をどう解釈するかをクライアントに伝えます。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-http-requests-responses/web-http-requests-responses-health-scope",
+    "objective": "208.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-http-requests-responses.md#L64",
+    "prompt": "/health へのリクエストが 200 を返しました。/welcome について何が分かりますか？\nA. /welcome も 200 を返しました。\nB. ホストに接続できませんでした。\nC. /welcome の結果は、そのパスにリクエストを送って確かめる必要があります。",
+    "answer": "C. /welcome の結果は、そのパスにリクエストを送って確かめる必要があります。",
+    "explanation": "A. この例で確認したのは別のパスです。\nB. ヘルスチェックにはレスポンスが返りました。\nC. 二つのパスで動作が異なる場合があります。",
+    "layout": {
+      "context": "`404` のレスポンスは、要求されたリソースがサーバーで見つからなかったか、サーバーがその存在を明らかにしなかったことを示します。あるパスでは 200 が返り、別のパスでは 404 が返ることがあります。結果を比較する際は、正確なメソッドとパスを使います。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-https/web-https-protected-hop",
+    "objective": "208.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-https.md#L25",
+    "prompt": "この単純な構成で HTTPS が保護するのは何ですか？\nA. ブラウザーが表示した後のページです。\nB. Web サイトが保管しているすべてのバックアップです。\nC. 保護された接続を通る HTTP メッセージです。",
+    "answer": "C. 保護された接続を通る HTTP メッセージです。",
+    "explanation": "A. ブラウザーはレスポンスを復号してからページを読みます。\nB. バックアップには別の保護が必要です。\nC. TLS は、接続の両端の間で転送中のメッセージを保護します。",
+    "layout": {
+      "context": "ブラウザーが `https://site.example` に接続するとします。TLS の接続が確立されると、ブラウザーとサーバーは暗号化された HTTP メッセージをやり取りできます。その通信経路を観測する第三者は、HTTP の本文をそのまま読んだり、気付かれずに書き換えたりすることができません。\n\n```text\nBrowser  ===== HTTPS connection =====  Website server\n```\n\nブラウザーは、サーバーが提示した識別情報も検証する必要があります。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-https/web-https-inner-hop",
+    "objective": "208.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-https.md#L42",
+    "prompt": "TLS で保護するために別途変更が必要なのは、どの区間ですか？\nA. ブラウザーからプロキシまでです。\nB. プロキシから内部サーバーまでです。\nC. そのサイトにリクエストを送らないブラウザーのタブです。",
+    "answer": "B. プロキシから内部サーバーまでです。",
+    "explanation": "A. その区間はすでに HTTPS で通信しています。\nB. 図の内側の区間は、暗号化されていない HTTP です。\nC. 図には、そのタブからの接続がありません。",
+    "layout": {
+      "context": "プロキシは、ブラウザーからリクエストを受けて別のサーバーに転送できます。プロキシが TLS の終端なら、転送する前にリクエストを読めます。その先の接続にも別途保護が必要です。経路上の接続を一つずつ確認します。\n\n```text\nBrowser  === HTTPS ===  Proxy  --- HTTP ---  Internal server\n```\n\nこの図では、外側の接続に TLS を使い、内側の接続には暗号化されていない HTTP を使っています。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/web-security/web-https/web-https-access-vs-transport",
+    "objective": "208.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/web-security/web-https.md#L53",
+    "prompt": "非公開のアカウントページを返す前に、サービスは何を確認しますか？\nA. 認証済みのアカウントに、そのページの閲覧権限があるかどうかです。\nB. TLS を使っているかどうかだけです。\nC. 証明書がリクエスト先のホスト名を対象にしているかどうかだけです。",
+    "answer": "A. 認証済みのアカウントに、そのページの閲覧権限があるかどうかです。",
+    "explanation": "A. アカウントがアクセスできる範囲は、アプリケーションの認可で決まります。\nB. HTTPS はやり取りを保護しますが、サービスではアクセスの可否も判断する必要があります。\nC. 証明書はサーバーの識別に役立ちます。非公開ページへのアクセスはアプリケーションが制御します。",
+    "layout": {
+      "context": "正しく確立された安全な接続は、サーバーの識別情報を信頼するための根拠となり、転送中のメッセージを保護します。どのアカウントがページを読んだり設定を変えたりできるかは、アプリケーションが判断します。非公開ページには、強固な TLS を使っていてもアプリケーションのアクセスポリシーが必要です。"
+    }
+  }
+]

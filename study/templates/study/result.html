@@ -1,0 +1,33 @@
+{% extends "study/base.html" %}
+{% block title %}試験 {{ exam.code }}・解答と解説 | LPIC Lab{% endblock %}
+{% block content %}
+<div class="container study-page reading-page">
+  <nav class="study-crumbs" aria-label="パンくずリスト"><a href="{% url 'study:home' %}">問題集</a><span aria-hidden="true">/</span><a href="{% url 'study:exam' exam.pk %}">試験 {{ exam.code }}</a><span aria-hidden="true">/</span><span>解答と解説</span></nav>
+  <div class="practice-heading"><div><p class="study-kicker">試験 {{ exam.code }}{% if question.topic_id %} · {{ question.topic.name }}{% endif %}</p><h1>解答と解説</h1></div>{% if by_topic %}<span class="practice-counter">分野内 第 <strong>{{ position }}</strong> 問 / {{ total }} 問</span>{% endif %}</div>
+  <div class="study-progress practice-progress" aria-hidden="true"><span style="width: {% widthratio position total 100 %}%"></span></div>
+  <article class="study-paper result-paper">
+    <div class="paper-topline">
+      {% if submission.is_correct == None %}<span class="row-status state-answered">記述・自己採点の履歴</span>{% elif submission.is_correct %}<strong class="verdict state-understood">正解</strong>{% else %}<strong class="verdict verdict-incorrect">不正解</strong>{% endif %}
+      {% if objective %}<span class="study-objective">出題項目 {{ objective }}</span>{% endif %}
+    </div>
+    {% if submission.is_correct == None %}{% include "study/lesson_prompt.html" %}{% else %}{% include "study/quiz_prompt.html" %}{% endif %}
+    <section class="response-box submitted-response"><h3>あなたの解答</h3><p>{{ submission.response }}</p></section>
+    {% if submission.is_correct == None %}
+      {% include "study/original_answer.html" %}
+    {% else %}
+      <section class="response-box model-response"><h3>正しい答え</h3><p>{{ submission.expected_response }}</p></section>
+      {% if question.quiz_feedback %}<section class="explanation-block"><h3>解説</h3><p>{{ question.quiz_feedback }}</p></section>{% endif %}
+      {% if question.source.slug == 'lpi' %}<details class="lesson-context source-exercise"><summary>LPI公式教材の演習と模範解答を読む</summary>{% include "study/lesson_prompt.html" with prompt=question.content %}{% include "study/original_answer.html" %}</details>{% endif %}
+    {% endif %}
+    {% include "study/source_credit.html" %}
+  </article>
+  <section class="grade-panel" aria-labelledby="grade-label">
+    <div><h2 id="grade-label">復習の設定</h2><p>{% if submission.assessment == 'understood' %}「理解できた」と記録しました。{% elif submission.assessment == 'review' %}「要復習」と記録しました。{% else %}理解度を選んでください。{% endif %}</p></div>
+    <form class="grade-actions" method="post" action="{% url 'study:grade' submission.pk %}{{ scope_query }}">{% csrf_token %}
+      <button type="submit" name="assessment" value="review" class="btn grade-review" aria-pressed="{% if submission.assessment == 'review' %}true{% else %}false{% endif %}">要復習</button>
+      <button type="submit" name="assessment" value="understood" class="btn grade-understood" aria-pressed="{% if submission.assessment == 'understood' %}true{% else %}false{% endif %}">理解できた</button>
+    </form>
+  </section>
+  <nav class="practice-navigation result-navigation" aria-label="次の学習">{% if question.correct_option %}<a href="{% url 'study:question' question.pk %}{{ scope_query }}">もう一度解く</a>{% endif %}{% if next_id %}<a class="btn btn-primary" href="{% url 'study:question' next_id %}{{ scope_query }}">次の問題を解く</a>{% else %}<a class="btn btn-primary" href="{% url 'study:exam' exam.pk %}">分野選択へ戻る</a>{% endif %}</nav>
+</div>
+{% endblock %}

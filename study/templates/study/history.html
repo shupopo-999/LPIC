@@ -1,0 +1,29 @@
+{% extends "study/base.html" %}
+{% block title %}学習履歴 | LPIC Lab{% endblock %}
+{% block content %}
+<div class="container study-page">
+  <nav class="study-crumbs" aria-label="パンくずリスト"><a href="{% url 'study:home' %}">問題集</a><span aria-hidden="true">/</span><span>学習履歴</span></nav>
+  <header class="history-heading"><h1>学習履歴</h1><p>解いた問題の解説を読み返したり、要復習の問題に再挑戦したりできます。</p></header>
+  <nav class="history-switch" aria-label="履歴を絞り込む"><a href="{% url 'study:history' %}" {% if filter_name != 'review' %}aria-current="page"{% endif %}>すべての解答</a><a href="{% url 'study:history' %}?filter=review" {% if filter_name == 'review' %}aria-current="page"{% endif %}>要復習</a></nav>
+  {% if page_obj %}
+    <div class="history-list study-list">
+      {% for item in page_obj %}
+        <div class="history-row">
+          <div class="history-main"><div class="history-meta"><time datetime="{{ item.submitted_at|date:'c' }}">{{ item.submitted_at|date:"Y/m/d H:i" }}</time><span>試験 {{ item.question.exam.code }}</span>{% if item.question.objective %}<span>{{ item.question.objective }}</span>{% endif %}</div>
+          {% if item.is_correct != None %}<span class="history-verdict">{% if item.is_correct %}正解{% else %}不正解{% endif %}</span>{% endif %}
+          <a class="history-title" href="{% url 'study:result' item.pk %}">{% if item.is_correct == None %}{{ item.question.content|truncatechars:110 }}{% else %}{{ item.question.title }}{% endif %}</a></div>
+          <span class="row-status {% if item.assessment %}state-{{ item.assessment }}{% else %}state-answered{% endif %}">{% if item.assessment == 'review' %}要復習{% elif item.assessment == 'understood' %}理解できた{% else %}解答済み{% endif %}</span>
+          {% if item.question.correct_option %}<a class="retry-link" href="{% url 'study:question' item.question.pk %}">もう一度解く</a>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    {% include "study/pager.html" %}
+  {% else %}
+    <section class="study-list study-empty"><div class="empty-book" aria-hidden="true"><i></i><i></i><i></i></div>
+      <h2>{% if filter_name == 'review' %}要復習の問題はありません{% else %}学習履歴はまだありません{% endif %}</h2>
+      <p>{% if filter_name == 'review' %}解説画面で「要復習」を選んだ問題がここに並びます。{% else %}最初の問題に解答すると、ここに記録されます。{% endif %}</p>
+      <a class="btn btn-primary" href="{% url 'study:home' %}">問題集を開く</a>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

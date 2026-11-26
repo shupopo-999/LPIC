@@ -1,0 +1,65 @@
+{% extends "study/base.html" %}
+{% block title %}試験 {{ exam.code }} の分野と問題検索 | LPIC Lab{% endblock %}
+{% block content %}
+<div class="container study-page">
+  <nav class="study-crumbs" aria-label="パンくずリスト"><a href="{% url 'study:home' %}">問題集</a><span aria-hidden="true">/</span><span>試験 {{ exam.code }}</span></nav>
+  <header class="exam-banner">
+    <div>
+      <p class="study-kicker">LPIC LEVEL {{ exam.level.number }}</p>
+      <h1>試験 {{ exam.code }} の問題集</h1>
+      <p class="exam-banner-count">全 {{ exam.total }} 問<span aria-hidden="true"> / </span>{{ exam.answered }} 問解答済み{% if exam.scored %}<span aria-hidden="true"> / </span>正答率 {{ exam.accuracy }}%{% endif %}</p>
+      <div class="study-progress" role="progressbar" aria-label="試験の学習進捗" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ exam.progress }}"><span style="width: {{ exam.progress }}%"></span></div>
+    </div>
+    {% if exam.resume_id %}<div class="exam-actions">
+      <a class="btn btn-primary" href="{% url 'study:question' exam.resume_id %}">{% if exam.answered and exam.answered < exam.total %}続きから解く{% else %}試験全体から解く{% endif %}</a>
+      <a class="btn btn-secondary" href="{% url 'study:random' %}?exam={{ exam.pk }}">ランダムに解く</a>
+    </div>{% endif %}
+  </header>
+  <section class="study-section" aria-labelledby="search-heading">
+    <div class="study-section-head"><h2 id="search-heading">問題を検索</h2>
+      <form method="get" class="study-search" role="search">
+        {% if sources %}
+          <label for="source-filter" class="study-sr">教材を選ぶ</label>
+          <select id="source-filter" name="source">
+            <option value="">すべての教材</option><option value="local"{% if source == 'local' %} selected{% endif %}>サイト内の問題</option>
+            {% for item in sources %}<option value="{{ item.slug }}"{% if source == item.slug %} selected{% endif %}>{{ item.title }}</option>{% endfor %}
+          </select>
+        {% endif %}
+        <label class="study-sr" for="question-search">キーワードや分野コード</label>
+        <input id="question-search" type="search" name="q" value="{{ q }}" placeholder="キーワードや分野コード">
+        <button class="btn btn-secondary" type="submit">検索</button>
+      </form>
+    </div>
+    {% if q or source %}
+      <p class="search-summary">{% if q %}「{{ q }}」の{% endif %}検索結果 {{ page_obj.paginator.count }} 件 <a href="{% url 'study:exam' exam.pk %}">検索を解除して分野に戻る</a></p>
+      <div class="study-list">
+        {% for item in page_obj %}
+          <a class="question-row" href="{% url 'study:question' item.pk %}?scope=topic">
+            <span class="question-row-no">{{ item.topic.code }}</span>
+            <span class="question-row-main"><span class="study-objective">{{ item.topic.name }}</span><span class="row-title">{{ item.title }}</span></span>
+            <span class="row-status state-{{ item.status }}">{% if item.status == 'review' %}要復習{% elif item.status == 'understood' %}理解できた{% elif item.status == 'answered' %}解答済み{% else %}未解答{% endif %}</span>
+          </a>
+        {% empty %}
+          <div class="study-empty"><h3>一致する問題がありません</h3><p>コマンド名や分野名を変えて検索してください。</p></div>
+        {% endfor %}
+      </div>
+      {% include "study/pager.html" %}
+    {% endif %}
+  </section>
+  {% if not q and not source %}
+  <section class="study-section" aria-labelledby="topics-heading">
+    <div class="study-section-head"><h2 id="topics-heading">分野を選んで解く</h2></div>
+    <div class="topic-grid">
+      {% for topic in topics %}
+        {% if topic.total %}<a class="topic-card" href="{% url 'study:topic' exam.pk topic.pk %}">
+          <span class="topic-info"><span class="study-objective">主題 {{ topic.code }}</span><strong>{{ topic.name }}</strong>
+          <span class="topic-count">{{ topic.total }} 問<span aria-hidden="true"> · </span>{{ topic.answered }} 問解答済み</span></span>
+          <span class="topic-arrow" aria-hidden="true">›</span>
+        </a>{% endif %}
+      {% endfor %}
+    </div>
+    {% if not exam.total %}<p>この試験の問題は準備中です。</p>{% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

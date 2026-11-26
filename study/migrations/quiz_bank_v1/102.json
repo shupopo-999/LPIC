@@ -1,0 +1,6619 @@
+[
+  {
+    "key": "【105.1-01】",
+    "topic": "105",
+    "stem": "ユーザー専用の実行ファイルを ~/bin に置いた。Bashの現在の検索パスを残し、同名の外部コマンドが複数あれば ~/bin のものを先に見つける設定として適切な1行を選んでください。",
+    "options": [
+      "export PATH=\"$PATH:$HOME/bin\"",
+      "export HOME=\"$PATH/bin\"",
+      "export PATH=\"$HOME/bin:$PATH\"",
+      "export PATH=\"$HOME/bin\""
+    ],
+    "correct": "C",
+    "feedback": "シェルは PATH の各ディレクトリを左から順に調べます。元の $PATH を末尾に展開するので、システムのコマンドも引き続き検索できます。"
+  },
+  {
+    "key": "【105.1-02】",
+    "topic": "105",
+    "stem": "Bash の設定ファイル ~/.workenv にはシェル変数の代入が書かれている。その値を今開いているシェルで使うためのコマンドは何ですか。",
+    "options": [
+      "source ~/.workenv（または . ~/.workenv）",
+      "cat ~/.workenv",
+      "bash ~/.workenv",
+      "chmod +x ~/.workenv"
+    ],
+    "correct": "A",
+    "feedback": "source は指定したファイルを現在のシェルで読み込みます。別の bash プロセスで実行すると、そこで変更した変数は親シェルに引き継がれません。"
+  },
+  {
+    "key": "【105.1-03】",
+    "topic": "105",
+    "stem": "Bash を通常の対話型ログインシェルとして起動する。ホームには読み取り可能な .bash_profile と .profile があり、互いに読み込む記述はない。この2ファイルのうち Bash が自動的に読むのはどれですか。",
+    "options": [
+      "~/.inputrc",
+      "~/.profile",
+      "~/.bash_profile",
+      "~/.bash_logout"
+    ],
+    "correct": "C",
+    "feedback": "ログイン時のユーザーファイルは ~/.bash_profile、~/.bash_login、~/.profile の順で調べ、最初に見つかった読み取り可能なものを読みます。"
+  },
+  {
+    "key": "【105.1-04】",
+    "topic": "105",
+    "stem": "useradd -m で作る今後のユーザー全員に、自作の .bashrc を初期配布したい。スケルトンディレクトリが既定のシステムでは、どのパスにこのファイルを用意しますか。",
+    "options": [
+      "/etc/default/.bashrc",
+      "/root/.bashrc",
+      "/etc/skel/.bashrc",
+      "/etc/profile.d/skel.conf"
+    ],
+    "correct": "C",
+    "feedback": "ホームディレクトリの新規作成時に /etc/skel の内容がコピーされます。既存ユーザーのホームを一括編集する仕組みとは別です。"
+  },
+  {
+    "key": "【105.2-01】",
+    "topic": "105",
+    "stem": "シェルスクリプトを ./report '東 京' 大阪 と実行する。引数を分割し直さず、1引数につき1行だけ出力する for ループを選んでください。",
+    "options": [
+      "for city in \"$1\"; do echo \"$city\"; done",
+      "for city in \"$*\"; do echo \"$city\"; done",
+      "for city in $@; do echo \"$city\"; done",
+      "for city in \"$@\"; do printf '%s\\n' \"$city\"; done"
+    ],
+    "correct": "D",
+    "feedback": "二重引用符で囲んだ \"$@\" は各引数を個別に保ちます。最初の引数の空白も残るので、出力は「東 京」と「大阪」の2行になります。"
+  },
+  {
+    "key": "【105.2-02】",
+    "topic": "105",
+    "stem": "シェル変数 dir が指す場所について、ディレクトリであること、現在のユーザーに書き込み権と探索権があることの3点を検査する条件式を選んでください。",
+    "options": [
+      "[ -f \"$dir\" ] && [ -w \"$dir\" ]",
+      "[ -d \"$dir\" ] && [ -w \"$dir\" ] && [ -x \"$dir\" ]",
+      "[ -d \"$dir\" ] && [ -r \"$dir\" ]",
+      "[ -d \"$dir\" ] || [ -w \"$dir\" ]"
+    ],
+    "correct": "B",
+    "feedback": "-d はディレクトリであることを、-w は書き込み権を、-x はディレクトリ内の名前をたどる探索権を調べます。&& を使うと3つとも成功した場合に条件が成立します。"
+  },
+  {
+    "key": "【105.2-03】",
+    "topic": "105",
+    "stem": "日次レポートのファイル名に使うため、実行時の日付を YYYYMMDD の形で変数 stamp に代入してください。外部ファイルは使いません。",
+    "options": [
+      "stamp=$(date +%Y-%m-%d)",
+      "stamp=$(date +%d%m%Y)",
+      "stamp=$(date +%Y%m%d)",
+      "stamp='date +%Y%m%d'"
+    ],
+    "correct": "C",
+    "feedback": "コマンド置換 $(...) は date の標準出力の末尾の改行を取り除いて値にします。代入の等号の前後には空白を置きません。"
+  },
+  {
+    "key": "【105.2-04】",
+    "topic": "105",
+    "stem": "設定検査のコマンド check_config が成功した場合だけ apply_config を実行したい。正しい1行を選んでください。",
+    "options": [
+      "check_config && apply_config",
+      "check_config | apply_config",
+      "check_config ; apply_config",
+      "check_config || apply_config"
+    ],
+    "correct": "A",
+    "feedback": "&& の右側は左側の終了ステータスが 0 の場合に実行されます。パイプは標準入出力をつなぐため、検査結果を待って適用の可否を判断する用途には合いません。"
+  },
+  {
+    "key": "【106.1-01】",
+    "topic": "106",
+    "stem": "X11 で、計算用ホストで動く画像ビューアーのウィンドウを手元の端末に表示している。この構成で X サーバーが動作し、画面やキーボードを管理するのはどちらですか。",
+    "options": [
+      "双方にXサーバーが必要で、入力は計算用ホストだけが管理する。",
+      "DNSサーバー。画面番号で入力デバイスを検索する。",
+      "手元の端末。計算用ホスト上の画像ビューアーは X クライアント。",
+      "計算用ホスト。ビューアーがXサーバーを兼ねる。"
+    ],
+    "correct": "C",
+    "feedback": "X11 のサーバーは画面や入力機器をアプリケーションに提供します。アプリケーションが別のホストで動いていても、この役割分担は同じです。"
+  },
+  {
+    "key": "【106.1-02】",
+    "topic": "106",
+    "stem": "Xorg を使う端末で、管理者がキーボード配列だけを変更する設定断片 30-keyboard.conf を追加する。ローカル管理用の設定断片を置く標準ディレクトリはどこですか。",
+    "options": [
+      "/etc/X11/xorg.conf.d/",
+      "/etc/xdg/autostart/",
+      "/etc/X11/xinit/xinitrc.d/",
+      "/usr/share/applications/"
+    ],
+    "correct": "A",
+    "feedback": "Xorg はこのディレクトリの .conf ファイルを読み込みます。対象の入力機器を指定する InputClass セクションに XkbLayout を設定できます。"
+  },
+  {
+    "key": "【106.2-01】",
+    "topic": "106",
+    "stem": "受付端末から仮想マシンのデスクトップに接続する。接続先は VNC サーバーとして構成済みである。接続に使うソフトを選んでください。",
+    "options": [
+      "KDE のウィンドウマネージャー",
+      "VNC ビューアー",
+      "Xfce パネル",
+      "GNOME Shell"
+    ],
+    "correct": "B",
+    "feedback": "VNC ビューアーは接続先の画面更新を受信し、キーボードやマウスの入力を送ります。デスクトップ環境やウィンドウマネージャーは画面を構成する側のソフトウェアです。"
+  },
+  {
+    "key": "【106.3-01】",
+    "topic": "106",
+    "stem": "利用者は複数のキーを同時に押すことが難しい。Ctrl を押して離し、その後 C を押して Ctrl+C として入力したい。どのアクセシビリティ機能を有効にしますか。",
+    "options": [
+      "スローキー",
+      "固定キー（Sticky Keys）",
+      "バウンスキー",
+      "マウスキー"
+    ],
+    "correct": "B",
+    "feedback": "固定キーは修飾キーの状態を次のキー入力まで保持します。長押しの判定時間を変えるスローキーとは、解決する操作上の課題が異なります。"
+  },
+  {
+    "key": "【107.1-01】",
+    "topic": "107",
+    "stem": "ユーザー aki を既存の補助グループ editors に追加する。ほかの補助グループの所属を保持する usermod コマンドを選んでください。",
+    "options": [
+      "usermod -G editors aki",
+      "usermod -L aki",
+      "usermod -g editors aki",
+      "usermod -aG editors aki"
+    ],
+    "correct": "D",
+    "feedback": "-G は補助グループのリストを指定し、-a は既存リストに追加します。新しい所属は通常、次に開始するログインセッションで有効になります。"
+  },
+  {
+    "key": "【107.1-02】",
+    "topic": "107",
+    "stem": "社内のアカウント情報を LDAP でも管理している。/etc/passwd だけでなく、システムに設定されたユーザー情報の検索先を通じて mika のエントリを取得するコマンドは何ですか。",
+    "options": [
+      "getent passwd mika",
+      "grep mika /etc/passwd",
+      "getent hosts mika",
+      "getent group mika"
+    ],
+    "correct": "A",
+    "feedback": "getent は名前サービススイッチの設定を使います。passwd データベースを指定すれば、ローカルファイル以外の設定済み提供元の情報も検索対象になります。"
+  },
+  {
+    "key": "【107.1-03】",
+    "topic": "107",
+    "stem": "ローカルユーザー yui が次回のパスワード認証によるログインで新しいパスワードを設定するように、最終変更日を操作する chage コマンドを選んでください。",
+    "options": [
+      "chage -d 0 yui",
+      "chage -l yui",
+      "chage -M 90 yui",
+      "chage -W 0 yui"
+    ],
+    "correct": "A",
+    "feedback": "最終変更日を 0 にするとパスワード変更が要求されます。アカウントそのものの有効期限を指定する chage -E とは対象が異なります。"
+  },
+  {
+    "key": "【107.1-04】",
+    "topic": "107",
+    "stem": "/etc/passwd に sora:x:1502:210:Sora:/home/sora:/bin/bash とある。このユーザーの UID とプライマリグループの GID はそれぞれいくつですか。",
+    "options": [
+      "UID は 1502、プライマリ GID は 210。",
+      "UID は210、GIDは1502。",
+      "UIDは1502、GIDは0。",
+      "UIDもGIDも1502。"
+    ],
+    "correct": "A",
+    "feedback": "コロンで区切った第3フィールドは数値ユーザーID、第4フィールドはプライマリグループIDです。追加のグループ所属はこの行には並びません。"
+  },
+  {
+    "key": "【107.1-05】",
+    "topic": "107",
+    "stem": "ローカルシステムにプロジェクト用グループ archive を作る。未使用であることを確認済みの GID 4400 を明示するコマンドを選んでください。",
+    "options": [
+      "groupadd -g 4400 archive",
+      "groupadd -g 4401 archive",
+      "groupadd -r archive",
+      "groupmod -g 4400 archive"
+    ],
+    "correct": "A",
+    "feedback": "groupadd の -g は数値のグループIDを指定します。ファイル所有権には数値IDが保存されるので、共有ストレージを扱う複数ホストでは GID をそろえる意味があります。"
+  },
+  {
+    "key": "【107.2-01】",
+    "topic": "107",
+    "stem": "ユーザー用 crontab から、毎週月曜から金曜の午前6時15分に /usr/local/bin/report を実行したい。1行分の設定を選んでください。",
+    "options": [
+      "15 6 * * 1-5 /usr/local/bin/report",
+      "6 15 * * 1-5 /usr/local/bin/report",
+      "15 6 1-5 * * /usr/local/bin/report",
+      "15 6 * * 0,6 /usr/local/bin/report"
+    ],
+    "correct": "A",
+    "feedback": "時刻フィールドは分、時、日、月、曜日の順です。ユーザー自身の crontab では、曜日フィールドに続けて実行コマンドを書きます。"
+  },
+  {
+    "key": "【107.2-02】",
+    "topic": "107",
+    "stem": "個人用 crontab の「30 2 * * * /usr/local/bin/check」を /etc/crontab に移し、backup ユーザーとして動かしたい。新しい設定行はどうなりますか。",
+    "options": [
+      "30 2 * * * /usr/local/bin/check backup",
+      "30 2 * * backup /usr/local/bin/check",
+      "backup 30 2 * * * /usr/local/bin/check",
+      "30 2 * * * backup /usr/local/bin/check"
+    ],
+    "correct": "D",
+    "feedback": "/etc/crontab はシステム用の書式で、5つの時刻フィールドの直後に実行ユーザーを指定します。この欄が個人用 crontab との違いです。"
+  },
+  {
+    "key": "【107.2-03】",
+    "topic": "107",
+    "stem": "一度だけ実行するため at に登録した作業を取り消したい。自分の予約一覧を表示するコマンドと、番号 12 の予約だけを取り消すコマンドを選んでください。",
+    "options": [
+      "atq と at -c 12",
+      "at -c 12 と atq",
+      "atq で一覧を確認し、atrm 12 で取り消す。",
+      "crontab -l と crontab -r"
+    ],
+    "correct": "C",
+    "feedback": "atq の一覧には予約番号と実行予定時刻が表示されます。atrm はこの番号を使うため、同じ時刻の別の予約を指定せずに済みます。"
+  },
+  {
+    "key": "【107.2-04】",
+    "topic": "107",
+    "stem": "日次処理 index.service と、その開始時刻を定める index.timer を作成した。次回起動時からもタイマーを有効にし、今すぐ待機を開始させるコマンドは何ですか。タイマーには適切な [Install] 設定があるものとします。",
+    "options": [
+      "systemctl enable --now index.timer",
+      "systemctl list-timers index.timer",
+      "systemctl start index.service",
+      "systemctl enable index.service"
+    ],
+    "correct": "A",
+    "feedback": "enable が今後の起動時の有効化を行い、--now がタイマーを直ちに起動します。タイマーは指定時刻になると既定で同じ基本名のサービスを起動します。"
+  },
+  {
+    "key": "【107.3-01】",
+    "topic": "107",
+    "stem": "LANG=ja_JP.UTF-8 の端末で、スクリプト内の sort names.txt を実行する間だけすべてのロケール分類を C に固定したい。コマンドとして適切な1行を選んでください。",
+    "options": [
+      "LC_ALL=C sort names.txt",
+      "LC_TIME=C sort names.txt",
+      "LC_ALL=ja_JP.UTF-8 sort names.txt",
+      "LANGUAGE=C sort names.txt"
+    ],
+    "correct": "A",
+    "feedback": "LC_ALL は個別の LC_* と LANG より優先されます。コマンドの直前で指定すれば、そのコマンドに限って C ロケールの照合順序が使われます。"
+  },
+  {
+    "key": "【107.3-02】",
+    "topic": "107",
+    "stem": "サーバーの既定タイムゾーンを変更せずに、日本時間の現在日時を1回だけ表示したい。TZ と date を使うコマンドを選んでください。",
+    "options": [
+      "timedatectl set-timezone Asia/Tokyo",
+      "date -u",
+      "TZ=Asia/Tokyo date",
+      "TZ=UTC date"
+    ],
+    "correct": "C",
+    "feedback": "date はプロセス環境の TZ を参照して表示時刻を変換します。コマンドの前に置いた変数代入はその実行にだけ適用されます。"
+  },
+  {
+    "key": "【107.3-03】",
+    "topic": "107",
+    "stem": "ISO-8859-1 の名簿 old.txt を、元のファイルを残して UTF-8 の new.txt に変換したい。iconv のコマンドを選んでください。",
+    "options": [
+      "cp old.txt new.txt",
+      "iconv -f UTF-8 -t ISO-8859-1 old.txt > new.txt",
+      "iconv -f ASCII -t UTF-16 old.txt > new.txt",
+      "iconv -f ISO-8859-1 -t UTF-8 old.txt > new.txt"
+    ],
+    "correct": "D",
+    "feedback": "-f で入力の文字コード、-t で出力の文字コードを指定します。異なるファイルへ標準出力を保存するため、入力を読み終える前に上書きする事故を避けられます。"
+  },
+  {
+    "key": "【108.1-01】",
+    "topic": "108",
+    "stem": "chrony を使用しているサーバーで chronyc sources -v を実行した。時刻源の行頭に ^* と ^+ がある。現在の同期元として選ばれているのはどちらですか。",
+    "options": [
+      "^+ の行。",
+      "^* の行。",
+      "^? の行。",
+      "^x の行。"
+    ],
+    "correct": "B",
+    "feedback": "^ はネットワーク上の NTP サーバーを示し、* は選択中の時刻源を示します。+ の時刻源も利用可能で、時刻の推定に組み合わせて使われます。"
+  },
+  {
+    "key": "【108.1-02】",
+    "topic": "108",
+    "stem": "システムクロックを正しい時刻に合わせたあと、その値を UTC 運用のハードウェアクロックへ書き戻したい。hwclock のコマンドを選んでください。",
+    "options": [
+      "hwclock --systohc --utc",
+      "hwclock --hctosys --utc",
+      "hwclock --systohc --localtime",
+      "hwclock --show --utc"
+    ],
+    "correct": "A",
+    "feedback": "--systohc はシステムクロックからハードウェアクロックに向けて時刻をコピーします。--utc はハードウェアクロックの時刻を UTC として扱う指定です。"
+  },
+  {
+    "key": "【108.1-03】",
+    "topic": "108",
+    "stem": "標準的な NTP サーバーへ時刻同期要求を送るクライアントがある。ファイアウォールの設定で確認する宛先のトランスポートプロトコルとポートの組み合わせはどれですか。",
+    "options": [
+      "TCP 443",
+      "UDP 53",
+      "TCP 25",
+      "UDP 123"
+    ],
+    "correct": "D",
+    "feedback": "通常の NTP による時刻交換では、クライアントがサーバーの UDP 123 番へ問い合わせ、その応答を使って時刻のずれを推定します。"
+  },
+  {
+    "key": "【108.2-01】",
+    "topic": "108",
+    "stem": "前回起動時に worker.service で発生したエラーを調べる。前回のジャーナルが保存されているとき、優先度 err 以上の重大なメッセージだけを表示する journalctl コマンドは何ですか。",
+    "options": [
+      "journalctl -b -1 -u worker.service -p debug",
+      "journalctl -b -1 -k",
+      "journalctl -b -1 -u worker.service -p err",
+      "journalctl -b 0 -u worker.service -p err"
+    ],
+    "correct": "C",
+    "feedback": "-b -1 は1つ前のブート、-u は対象ユニットを指定します。-p に単一の優先度を渡すと、その値と、それより重大な優先度が表示されます。"
+  },
+  {
+    "key": "【108.2-02】",
+    "topic": "108",
+    "stem": "再起動後も systemd-journald の記録を読み返せるよう、永続保存を明示する。journald.conf の [Journal] セクションで指定する設定と、通常の保存先ディレクトリを選んでください。",
+    "options": [
+      "Storage=volatile、保存先は /run/log/journal。",
+      "Storage=none、保存先は /var/log/journal。",
+      "ForwardToConsole=yes、保存先は /etc/journal。",
+      "Storage=persistent を指定する。通常の保存先は /var/log/journal/。"
+    ],
+    "correct": "D",
+    "feedback": "永続ジャーナルは利用可能な /var 上に記録されます。起動初期など /var がまだ使えない間は /run に一時保存し、後から永続領域へ移せます。"
+  },
+  {
+    "key": "【108.2-03】",
+    "topic": "108",
+    "stem": "rsyslog の従来形式で「mail.warning /var/log/mail-alerts」と設定した。次のうち記録される組み合わせはどれですか。",
+    "options": [
+      "mail.info と mail.debug",
+      "mail.notice と daemon.warning",
+      "mail.warning と mail.err",
+      "daemon.err と mail.info"
+    ],
+    "correct": "C",
+    "feedback": "mail はファシリティを指定します。warning はしきい値なので、同じファシリティの warning と、それより重大な err などが対象になります。"
+  },
+  {
+    "key": "【108.2-04】",
+    "topic": "108",
+    "stem": "テキストログ /var/log/harvest.log を週単位で切り替え、過去4世代を残したい。logrotate の当該ログの設定ブロック内に書く、頻度と世代数の指示を選んでください。",
+    "options": [
+      "weekly と rotate 4 を別々の行に記述する。",
+      "monthly と rotate 4",
+      "weekly と rotate 1",
+      "daily と rotate 4"
+    ],
+    "correct": "A",
+    "feedback": "weekly はローテーションの周期を、rotate 4 は切り替え後に残す古いログの数を指定します。設定が適用されるには logrotate 自体が定期実行されている必要があります。"
+  },
+  {
+    "key": "【108.3-01】",
+    "topic": "108",
+    "stem": "Postfix がローカルエイリアスに /etc/aliases のハッシュデータベースを使っている。alerts 宛てのメールをローカルユーザー aki と yui の両方へ届けたい。追加する行と反映用コマンドを選んでください。",
+    "options": [
+      "postconf -n",
+      "/etc/aliases に「alerts: aki, yui」を追加し、newaliases を実行する。",
+      "mailq",
+      "postqueue -p"
+    ],
+    "correct": "B",
+    "feedback": "コロンの左側が受信名、右側が展開先です。newaliases が検索用データベースを再構築すると、新しい宛先への配送に反映されます。"
+  },
+  {
+    "key": "【108.3-02】",
+    "topic": "108",
+    "stem": "Postfix で外部宛てメールが遅延している。まだ配送待ちのメッセージのキューIDや配送先を調べるための表示コマンドを1つ挙げてください。",
+    "options": [
+      "postmap -q",
+      "newaliases",
+      "postfix check",
+      "mailq（または postqueue -p）"
+    ],
+    "correct": "D",
+    "feedback": "配送に失敗したメッセージは再試行のためにキューに残ることがあります。表示されたキューIDでログを絞れば、同じメッセージの配送履歴を追えます。"
+  },
+  {
+    "key": "【108.3-03】",
+    "topic": "108",
+    "stem": "ユーザーごとのメール転送が有効なホストで、sora が自分宛てのローカルメールを別アドレスに転送したい。ホームディレクトリ直下で転送先を指定する標準的なファイル名は何ですか。",
+    "options": [
+      "~/.mailcap",
+      "~/.aliases.db",
+      "~/.forward",
+      "~/.mailboxes"
+    ],
+    "correct": "C",
+    "feedback": "ローカル配送時に MTA が受取人の .forward を参照し、記載された宛先へ配送を振り向けます。適用には MTA の設定と、所有者・パーミッションが適切であることが必要です。"
+  },
+  {
+    "key": "【108.4-01】",
+    "topic": "108",
+    "stem": "CUPS の既定プリンターは受付にある。既定値は変更せず、今回だけ図面 plan.pdf を plotter キューへ2部印刷する lp コマンドを選んでください。",
+    "options": [
+      "lpstat -p plotter",
+      "lp -d plotter -n 2 plan.pdf",
+      "lp -d plotter -n 1 plan.pdf",
+      "lp -n 2 plan.pdf"
+    ],
+    "correct": "B",
+    "feedback": "-d はこのジョブの宛先、-n は部数です。プリンターを指定しても、ほかのジョブで利用する既定の宛先は変わりません。"
+  },
+  {
+    "key": "【108.4-02】",
+    "topic": "108",
+    "stem": "CUPS の lpstat -o で、自分が誤って投入した未完了ジョブのIDが office-37 と分かった。ほかのジョブを残してこれだけを取り消すコマンドは何ですか。",
+    "options": [
+      "lpstat -o office-37",
+      "cupsdisable office",
+      "cancel -a office",
+      "cancel office-37"
+    ],
+    "correct": "D",
+    "feedback": "cancel にジョブIDを渡すと取り消し対象を特定できます。ジョブIDにはキュー名とジョブ番号が含まれます。"
+  },
+  {
+    "key": "【109.1-01】",
+    "topic": "109",
+    "stem": "端末には 192.0.2.78/27 が割り当てられている。この端末が属する IPv4 サブネットのネットワークアドレスとブロードキャストアドレスを選んでください。",
+    "options": [
+      "192.0.2.0 と 192.0.2.255。",
+      "192.0.2.64 と 192.0.2.127。",
+      "ネットワークアドレスは 192.0.2.64、ブロードキャストアドレスは 192.0.2.95。",
+      "192.0.2.96 と 192.0.2.127。"
+    ],
+    "correct": "C",
+    "feedback": "/27 はホスト部分が5ビットなので、アドレスは32個ずつまとまります。末尾が78のアドレスは64～95のブロックに含まれ、その両端が答えです。"
+  },
+  {
+    "key": "【109.1-02】",
+    "topic": "109",
+    "stem": "社内専用の IPv4 アドレス候補から、RFC 1918 のプライベートアドレスを1つ選んでください。",
+    "options": [
+      "172.23.8.4",
+      "172.32.8.4",
+      "169.254.8.4",
+      "172.15.8.4"
+    ],
+    "correct": "A",
+    "feedback": "172.16.0.0/12 の第2オクテットは16～31です。169.254.0.0/16 はリンクローカル用で、RFC 1918 のプライベートアドレス範囲には含まれません。"
+  },
+  {
+    "key": "【109.1-03】",
+    "topic": "109",
+    "stem": "二つのプロセス間で、送信したバイト列を欠けることなく順番どおりに受け取りたい。TCP と UDP のうち、この性質をトランスポート層で提供するのはどちらですか。",
+    "options": [
+      "TCP。",
+      "どちらも順序を保証しない。",
+      "UDP。",
+      "TCPとUDPのどちらも常に保証する。"
+    ],
+    "correct": "A",
+    "feedback": "TCP はシーケンス番号、確認応答、再送などによって順序を保ったバイトストリームを提供します。UDP の各データグラムについて、再送や到着順序を保証する仕組みはありません。"
+  },
+  {
+    "key": "【109.1-04】",
+    "topic": "109",
+    "stem": "管理端末の二つのネットワークインターフェースに、それぞれ fe80::/10 の IPv6 アドレスがある。相手のリンクローカルアドレスへ送信するとき、宛先に加えてインターフェースを指定するのはなぜですか。",
+    "options": [
+      "同じリンクでは全機器が同じMACアドレスを使うため。",
+      "DNSがIPv6アドレスを処理できないため。",
+      "リンクローカル宛ては必ず既定ルーターを通るため。",
+      "リンクローカルアドレスの有効範囲は各リンク内に限られ、アドレスだけでは使うリンクを特定できないことがあるため。"
+    ],
+    "correct": "D",
+    "feedback": "異なるリンクで同じアドレスが使えます。例えば fe80::20%enp1s0 の %enp1s0 は対象インターフェースを示すゾーン識別子です。"
+  },
+  {
+    "key": "【109.2-01】",
+    "topic": "109",
+    "stem": "systemd を使う端末で、静的ホスト名を kiosk-07 に変更し再起動後も使いたい。hostnamectl で行うコマンドは何ですか。",
+    "options": [
+      "hostnamectl set-icon-name kiosk-07",
+      "hostnamectl status kiosk-07",
+      "hostnamectl set-chassis kiosk-07",
+      "hostnamectl set-hostname kiosk-07"
+    ],
+    "correct": "D",
+    "feedback": "静的ホスト名は通常 /etc/hostname に保存されます。hostnamectl を使うと設定の保存と稼働中のホスト名への反映をまとめて行えます。"
+  },
+  {
+    "key": "【109.2-02】",
+    "topic": "109",
+    "stem": "NetworkManager に保存された接続プロファイルを、現在使っていないものも含めて一覧表示したい。デバイス一覧と区別して、正しいコマンドを選んでください。",
+    "options": [
+      "nmcli connection show",
+      "nmcli device status",
+      "hostnamectl status",
+      "ip link show"
+    ],
+    "correct": "A",
+    "feedback": "connection show は接続設定の名前や UUID を一覧にします。休止中のプロファイルも含まれ、--active を加えた場合にだけアクティブな接続に限定されます。"
+  },
+  {
+    "key": "【109.2-03】",
+    "topic": "109",
+    "stem": "NetworkManager の接続プロファイル Office は DHCP で IPv4 アドレスを取得する。次に接続するとき、IPv4 DNS は DHCP から受け取らず 192.0.2.53 だけを使うようプロファイルに保存したい。nmcli の設定コマンドを選んでください。",
+    "options": [
+      "nmcli connection show Office",
+      "nmcli connection modify Office ipv4.dns-search 192.0.2.53",
+      "nmcli connection modify Office ipv4.ignore-auto-dns yes ipv4.dns 192.0.2.53",
+      "nmcli connection modify Office ipv4.gateway 192.0.2.53"
+    ],
+    "correct": "C",
+    "feedback": "ignore-auto-dns で DHCP 由来の DNS 情報を無視し、ipv4.dns を目的の値に置き換えます。IP アドレスの取得方式である ipv4.method は変更しません。"
+  },
+  {
+    "key": "【109.2-04】",
+    "topic": "109",
+    "stem": "画面のない端末で Wi-Fi を設定している。NetworkManager の管理下で、周辺のアクセスポイントの SSID と電波強度をターミナルに一覧表示するコマンドは何ですか。",
+    "options": [
+      "nmcli radio wifi",
+      "nmcli device status",
+      "nmcli device wifi list",
+      "nmcli connection show --active"
+    ],
+    "correct": "C",
+    "feedback": "一覧には SSID、信号強度、セキュリティ方式などが含まれます。表示するだけなら、保存済みプロファイルを変更したり Wi-Fi に接続したりする必要はありません。"
+  },
+  {
+    "key": "【109.3-01】",
+    "topic": "109",
+    "stem": "ネットワーク設定を確認するため、enp2s0 に実際に付いている IPv4 アドレスとプレフィックス長だけを調べたい。ip コマンドで IPv4 に絞って表示してください。",
+    "options": [
+      "ip -6 address show dev enp2s0",
+      "ip link show dev enp2s0",
+      "ip neigh show dev enp2s0",
+      "ip -4 address show dev enp2s0"
+    ],
+    "correct": "D",
+    "feedback": "-4 は IPv4 を、dev enp2s0 は対象インターフェースを指定します。inet の行で稼働中のアドレスとプレフィックス長を読めます。"
+  },
+  {
+    "key": "【109.3-02】",
+    "topic": "109",
+    "stem": "通常の宛先ルーティングを使う端末に次の経路がある。198.51.100.40 宛てに使うインターフェースと、その選択理由を選んでください。\ndefault via 192.0.2.1 dev eth0\n198.51.100.0/24 via 192.0.2.2 dev eth0\n198.51.100.32/27 dev eth1",
+    "options": [
+      "lo。ホスト部が偶数のため。",
+      "eth1。宛先に一致する中で 198.51.100.32/27 が最も長いプレフィックスを持つため。",
+      "すべての経路にコピーを送る。",
+      "eth0。常にデフォルト経路が優先される。"
+    ],
+    "correct": "B",
+    "feedback": "末尾40は /27 の32～63の範囲に含まれます。経路表でより具体的な宛先が一致すると、/24 やデフォルト経路より優先されます。"
+  },
+  {
+    "key": "【109.3-03】",
+    "topic": "109",
+    "stem": "IPv4 の Web サービスについて、サーバー上の ss -ltn の待受アドレスが 127.0.0.1:8080 のみだった。このソケットには同じ LAN の別端末からサーバーの LAN アドレスを指定して直接接続できますか。理由も選んでください。",
+    "options": [
+      "接続できる。ポート番号さえ一致すればよい。",
+      "接続にはLAN側でDNSのPTRレコードだけを追加する。",
+      "接続できない。待受ソケットがループバックアドレスだけに結び付いているため。",
+      "接続できる。127.0.0.1は全NICを表す。"
+    ],
+    "correct": "C",
+    "feedback": "127.0.0.1 はサーバー自身のループバックです。LAN インターフェースのアドレスを宛先とする接続は、このアドレスにだけバインドされたソケットには届きません。"
+  },
+  {
+    "key": "【109.3-04】",
+    "topic": "109",
+    "stem": "traceroute の第3ホップは「* * *」だが、第4ホップ以降には応答があり、最後に目的のホストが表示された。第3ホップが通信をすべて遮断していると判断できますか。",
+    "options": [
+      "第3ホップ以降はすべて同じホストだと確定できる。",
+      "第3ホップは存在しないと確定できる。",
+      "判断できない。第3ホップの装置が経路調査用の応答を返さなくても、パケットを中継できるため。",
+      "第3ホップで全通信が破棄されたと確定できる。"
+    ],
+    "correct": "C",
+    "feedback": "アスタリスクはその試行への応答が待ち時間内に得られなかったことを意味します。後続ホップや宛先から応答があることは、転送自体が続いている手掛かりです。"
+  },
+  {
+    "key": "【109.4-01】",
+    "topic": "109",
+    "stem": "DNS サーバー 192.0.2.53 に直接問い合わせ、host.example.net の IPv4 アドレスのレコードを確認したい。問い合わせ先とレコード型を明示した dig コマンドを選んでください。",
+    "options": [
+      "dig @192.0.2.53 host.example.net MX",
+      "dig @192.0.2.53 host.example.net AAAA",
+      "dig @192.0.2.53 host.example.net A",
+      "dig -x 192.0.2.53"
+    ],
+    "correct": "C",
+    "feedback": "@ で始まる引数が問い合わせ先サーバーです。A は IPv4 アドレス用で、IPv6 アドレス用のレコード型は AAAA です。"
+  },
+  {
+    "key": "【109.4-02】",
+    "topic": "109",
+    "stem": "/etc/nsswitch.conf の設定は「hosts: files dns」で、/etc/hosts に「192.0.2.20 app.example.net」がある。同名の DNS A レコードは 192.0.2.99 を指す。標準の名前解決を使う IPv4 アプリケーションは通常どちらを使いますか。",
+    "options": [
+      "同じ名前が両方にあれば検索は失敗する。",
+      "192.0.2.20。",
+      "127.0.0.1 が必ず返る。",
+      "DNSサーバーの値だけが使われる。"
+    ],
+    "correct": "B",
+    "feedback": "この hosts 行は files を先に調べ、検索に成功した時点で結果を返します。DNS を直接調べる dig では 192.0.2.99 が見えても、アプリケーションの結果と矛盾しません。"
+  },
+  {
+    "key": "【110.1-01】",
+    "topic": "110",
+    "stem": "管理者が「昨日の深夜に誰が端末にログインしたか」を調べている。現在のセッションだけでなく、保存された過去のログイン履歴を表示するコマンドを選んでください。",
+    "options": [
+      "w",
+      "id",
+      "who",
+      "last"
+    ],
+    "correct": "D",
+    "feedback": "last は通常 /var/log/wtmp の記録を読み、ログイン・ログアウトの履歴を表示します。調査できる期間は、その環境に保存されている記録の範囲によります。"
+  },
+  {
+    "key": "【110.1-02】",
+    "topic": "110",
+    "stem": "sudo の許可設定を編集する際、同時編集を防ぎ、保存時に構文を点検したい。/etc/sudoers の編集に使う専用コマンドは何ですか。",
+    "options": [
+      "sudo -l",
+      "visudo",
+      "vigr",
+      "vipw"
+    ],
+    "correct": "B",
+    "feedback": "visudo は編集用にファイルをロックし、編集結果を構文チェックします。構文に問題がある場合は再編集でき、管理作業に必要な sudo を設定ミスで使えなくするリスクを抑えます。"
+  },
+  {
+    "key": "【110.1-03】",
+    "topic": "110",
+    "stem": "バックグラウンド処理がファイルを大量に開くので、現在の Bash に適用されているオープンファイル数のソフトリミットを確認したい。設定を変えずに表示するコマンドを選んでください。",
+    "options": [
+      "ulimit -Sn",
+      "ulimit -Hn",
+      "ulimit -Ss",
+      "ulimit -Su"
+    ],
+    "correct": "A",
+    "feedback": "-S はソフトリミット、-n はオープンできるファイル記述子数の上限を指定します。このシェルから起動するプロセスは、通常この制限を継承します。"
+  },
+  {
+    "key": "【110.2-01】",
+    "topic": "110",
+    "stem": "シャドウパスワードを使う端末で /etc/passwd の第2フィールドに x があった。ローカルユーザーのパスワードハッシュを保存するファイルと、通常その読み取りを制限する理由を選んでください。",
+    "options": [
+      "/etc/group。グループ名ごとにハッシュを保管する。",
+      "/etc/passwd。x 自体を暗号文として使う。",
+      "/etc/shadow。ハッシュを一般ユーザーに公開せず、オフラインでのパスワード推測に使われる機会を減らすため。",
+      "/etc/gshadow。ユーザーのログイン用ハッシュを置く。"
+    ],
+    "correct": "C",
+    "feedback": "ユーザー名や UID は多くのプログラムが参照します。一方、パスワードの照合に必要なハッシュは保護された別ファイルで管理できます。"
+  },
+  {
+    "key": "【110.2-02】",
+    "topic": "110",
+    "stem": "不要になった legacy.service を停止しても、対応する legacy.socket が接続を受けるとサービスが起動する。待受を今すぐ終了し、次回の起動時にもこのソケットを自動で有効にしない systemctl コマンドは何ですか。",
+    "options": [
+      "systemctl stop legacy.service",
+      "systemctl disable --now legacy.socket",
+      "systemctl enable legacy.socket",
+      "systemctl status legacy.socket"
+    ],
+    "correct": "B",
+    "feedback": "ソケットアクティベーションでは .socket ユニットが待受を担当します。--now は現在の待受を停止し、disable は起動時の有効化リンクを解除します。"
+  },
+  {
+    "key": "【110.2-03】",
+    "topic": "110",
+    "stem": "旧来のTCP Wrappersに対応したデーモンで、ある接続元が /etc/hosts.allow と /etc/hosts.deny の両方の規則に一致した。どちらも追加オプションのない通常の規則である。この接続はTCP Wrappersの判定では許可されますか。",
+    "options": [
+      "許可される。/etc/hosts.allow の一致が先に適用される。",
+      "拒否される。常にdenyが先。",
+      "拒否される。二重一致は設定エラー。",
+      "ファイルの更新時刻が新しい方を適用する。"
+    ],
+    "correct": "A",
+    "feedback": "対応サービスでは hosts.allow を先に評価し、一致すれば許可として判定が終了します。TCP Wrappers と連携しないサービスには、これらのファイルは効きません。"
+  },
+  {
+    "key": "【110.3-01】",
+    "topic": "110",
+    "stem": "クライアントで作った id_ed25519 と id_ed25519.pub のどちらを、接続先の自分の ~/.ssh/authorized_keys に登録しますか。登録対象と、もう一方の保管場所を選んでください。",
+    "options": [
+      "クライアントの known_hosts を登録する。",
+      "id_ed25519.pub の公開鍵を登録する。秘密鍵 id_ed25519 はクライアント側で保護して保持する。",
+      "クライアントの秘密鍵を登録する。",
+      "サーバーの秘密ホスト鍵を登録する。"
+    ],
+    "correct": "B",
+    "feedback": "SSH クライアントは秘密鍵で署名し、サーバーは登録した公開鍵で署名を検証します。サーバーへ秘密鍵を渡す必要はありません。"
+  },
+  {
+    "key": "【110.3-02】",
+    "topic": "110",
+    "stem": "保守後、管理用サーバーへ SSH 接続すると「ホスト鍵が変わった」と警告された。新しい鍵を信頼する前に、どの情報をどう照合すべきですか。",
+    "options": [
+      "自分のユーザー公開鍵の指紋と比較する。",
+      "ホスト名の文字数を照合する。",
+      "新しいホスト公開鍵のフィンガープリントを、サーバーの管理コンソールなど信頼できる別経路で得た値と照合する。",
+      "前回の接続時刻だけを確認する。"
+    ],
+    "correct": "C",
+    "feedback": "ホスト鍵は接続先の身元確認に使います。再構築で鍵が変わる場合もあるため、変更の正当性とフィンガープリントを確認してから known_hosts の該当エントリを更新します。"
+  },
+  {
+    "key": "【110.3-03】",
+    "topic": "110",
+    "stem": "配布物 release.tar と分離署名 release.tar.sig を受け取った。発行者の公開鍵はフィンガープリントを確認して取り込み済みである。GnuPG で検証するコマンドを選んでください。",
+    "options": [
+      "gpg --list-keys release.tar",
+      "gpg --fingerprint release.tar.sig",
+      "gpg --decrypt release.tar",
+      "gpg --verify release.tar.sig release.tar"
+    ],
+    "correct": "D",
+    "feedback": "分離署名では署名ファイルを先、元データを後に指定します。確認済みの発行者の鍵による有効な署名なら、署名時点からデータが改変されていないことを検証できます。"
+  },
+  {
+    "key": "【110.3-04】",
+    "topic": "110",
+    "stem": "設計メモを受取人だけが復号できるよう GnuPG の公開鍵暗号で送りたい。送信者が暗号化時に指定する鍵と、受取人が復号時に必要とする鍵を選んでください。",
+    "options": [
+      "暗号化には受取人の公開鍵、復号にはそれに対応する受取人の秘密鍵を使う。",
+      "送信者の秘密鍵で暗号化し、公開鍵で復号する。",
+      "受取人の秘密鍵で暗号化し、公開鍵で復号する。",
+      "全員が共通の公開鍵だけで暗号化と復号を行う。"
+    ],
+    "correct": "A",
+    "feedback": "GnuPG は本文をセッション鍵で暗号化し、そのセッション鍵を受取人の公開鍵で保護します。受取人の秘密鍵を保持する側がセッション鍵を取り出して本文を復号できます。"
+  },
+  {
+    "key": "lpi/105.1_01/GE/1",
+    "topic": "105",
+    "stem": "Bash自身にログインシェルかどうかを問い合わせる操作は？",
+    "options": [
+      "shopt -q login_shell",
+      "test -f /etc/passwd",
+      "id -u",
+      "jobs -p"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_01/GE/2",
+    "topic": "105",
+    "stem": "別ユーザーのログイン環境を初期化してシェルを開くsuの使い方は？",
+    "options": [
+      "getent passwd user2",
+      "su - user2",
+      "su -c pwd user2",
+      "id user2"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_01/GE/3",
+    "topic": "105",
+    "stem": "対話型の非ログインBashが通常ユーザーのホームで読むファイルは？",
+    "options": [
+      "~/.bash_logout",
+      "~/.profileのみ",
+      "~/.inputrcだけ",
+      "~/.bashrc"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_01/EE/1",
+    "topic": "105",
+    "stem": "Bashでスクリプトを解釈することを示す先頭行は？",
+    "options": [
+      "#/bin/bash",
+      "[bin/bash]",
+      "#!/bin/bash",
+      "use /bin/bash"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_01/EE/2",
+    "topic": "105",
+    "stem": "実行可能なスクリプトを ./hello と直接起動するとき、インタープリターを指定する仕組みは？",
+    "options": [
+      "親ディレクトリの名前",
+      "先頭行のシバン",
+      "拡張子だけ",
+      "ファイルの所有グループ名"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_01/EE/3",
+    "topic": "105",
+    "stem": ".bashrcの変更を現在のシェルに反映する操作は？",
+    "options": [
+      "less ~/.bashrc",
+      "cat ~/.bashrc",
+      "bash ~/.bashrcを子プロセスとして起動するだけ",
+      "source ~/.bashrc"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_01/EE/4",
+    "topic": "105",
+    "stem": "GUIの端末エミュレーターと別に利用できるLinuxのテキストログイン画面は？",
+    "options": [
+      "カーネルリングバッファー",
+      "DNSリゾルバー",
+      "ジョブキュー",
+      "仮想コンソール"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_01/EE/5",
+    "topic": "105",
+    "stem": "今後作るホームに.bash_loginを初期配布する元のディレクトリは？",
+    "options": [
+      "/etc/skel",
+      "/var/spool",
+      "/run/user",
+      "/etc/default"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_02/GE/1",
+    "topic": "105",
+    "stem": "Bashで x=one とだけ設定した未exportの変数はどこから参照できる？",
+    "options": [
+      "システムの全サービス",
+      "現在のシェル",
+      "独立して起動済みの別端末",
+      "全利用者の全シェル"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_02/GE/2",
+    "topic": "105",
+    "stem": "BashのHISTCONTROLに指定するignoredupsの機能は？",
+    "options": [
+      "履歴を時刻順に逆転する",
+      "直前と重複する履歴行を記録しない",
+      "数字を含むコマンドを無視する",
+      "すべての履歴を消す"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_02/GE/3",
+    "topic": "105",
+    "stem": "Bashで文字列blueを変数colorへ代入する正しい記法は？",
+    "options": [
+      "set color blue",
+      "color = blue",
+      "color=blue",
+      "$color=blue"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_02/GE/4",
+    "topic": "105",
+    "stem": "LC_ALLが未設定のとき、言語・地域の既定値を指定する環境変数は？",
+    "options": [
+      "LANG",
+      "LOGNAME",
+      "TERM",
+      "SHELL"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_02/GE/5",
+    "topic": "105",
+    "stem": "シェル変数mammalに文字列gnuを設定するのは？",
+    "options": [
+      "gnu=mammal",
+      "$mammal=gnu",
+      "mammal=gnu",
+      "mammal:=gnu"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_02/GE/6",
+    "topic": "105",
+    "stem": "変数mammalの値を文中で展開する引用方法は？",
+    "options": [
+      "変数名をバックスラッシュで保護する",
+      "ダブルクォート内に $mammal を書く",
+      "シングルクォート内に $mammal を書く",
+      "ドル記号を省いて名前だけを書く"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_02/GE/7",
+    "topic": "105",
+    "stem": "既存変数mammalを子プロセスに渡す操作は？",
+    "options": [
+      "unset mammal",
+      "alias mammal",
+      "export mammal",
+      "readonly -p"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_02/GE/8",
+    "topic": "105",
+    "stem": "Bashの変数一覧からmammalを含む行を抽出するパイプラインは？",
+    "options": [
+      "set | grep mammal",
+      "unset mammal",
+      "set > grep mammal",
+      "echo set mammal"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_02/GE/9",
+    "topic": "105",
+    "stem": "環境変数としてBIRDが渡されているか、値を直接表示するのは？",
+    "options": [
+      "which BIRD",
+      "alias BIRD",
+      "printenv BIRD",
+      "type BIRD"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_02/GE/10",
+    "topic": "105",
+    "stem": "値penguinの環境変数BIRDを作るのは？",
+    "options": [
+      "export BIRD=penguin",
+      "export penguin=BIRD",
+      "unset BIRD",
+      "BIRD = penguin"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_02/GE/11",
+    "topic": "105",
+    "stem": "空白を含む値を1つの環境変数に代入する記法は？",
+    "options": [
+      "export NEW_BIRD=yellow-eyed penguin",
+      "export NEW_BIRD=\"yellow-eyed penguin\"",
+      "export NEW_BIRD = \"yellow-eyed penguin\"",
+      "export \"$NEW_BIRD\" = penguin"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_02/GE/12",
+    "topic": "105",
+    "stem": "現在の利用者のホーム直下にbinディレクトリを作る操作は？",
+    "options": [
+      "mkdir -p ~/bin",
+      "touch ~/bin",
+      "mkdir -p /bin/home",
+      "cd ~/bin"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_02/GE/13",
+    "topic": "105",
+    "stem": "既存の検索先を保ったままホームのbinを先頭に加える指定は？",
+    "options": [
+      "PATH=\"$HOME/bin;$PATH\"",
+      "PATH=\"$HOME/bin\"",
+      "PATH=\"$HOME/bin:$PATH\"",
+      "PATH=\"$PATH:$HOME/bin\""
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_02/GE/14",
+    "topic": "105",
+    "stem": "ログイン時にディレクトリが存在するときだけPATHへ加えるためのtest演算子は？",
+    "options": [
+      "-z",
+      "-L",
+      "-d",
+      "-f"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_02/EE/1",
+    "topic": "105",
+    "stem": "Bash組み込みのletが評価する式は？",
+    "options": [
+      "ファイルのアクセス制御リスト",
+      "整数の算術式",
+      "正規表現だけ",
+      "SQL文"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_02/EE/2",
+    "topic": "105",
+    "stem": "関数の中でdateの標準出力を変数whenに格納する操作は？",
+    "options": [
+      "when=$(date)",
+      "when=$((date()))",
+      "date > whenという変数",
+      "when='date'"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_03/GE/1",
+    "topic": "105",
+    "stem": "呼び出しごとに位置引数を $1 として参照するのに適しているのは？",
+    "options": [
+      "エイリアスの名前だけ",
+      "シェル関数",
+      "環境変数名",
+      "PATHエントリ"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_03/GE/2",
+    "topic": "105",
+    "stem": "定義済みのBashエイリアスを一覧するコマンドは？",
+    "options": [
+      "declare -F",
+      "env",
+      "alias",
+      "type -p"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_03/GE/3",
+    "topic": "105",
+    "stem": "lsで1行に1ファイルずつ表示するオプションは？",
+    "options": [
+      "-s",
+      "-1",
+      "-i",
+      "-m"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_03/GE/4",
+    "topic": "105",
+    "stem": "対話Bashで定義済みのエイリアスloggを呼び出す方法は？",
+    "options": [
+      "コマンド位置に logg と書く",
+      "./logg が必須",
+      "source logg が必須",
+      "$logg とだけ書く"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_03/GE/5",
+    "topic": "105",
+    "stem": "エイリアス内で呼び出し時の $USER を展開したい。定義時に使う外側の引用符は？",
+    "options": [
+      "どの引用符でも定義時に必ず展開する",
+      "シングルクォート",
+      "バッククォート",
+      "ダブルクォートで直ちに展開する"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_03/GE/6",
+    "topic": "105",
+    "stem": "同じ名前のエイリアスをもう一度定義した後、その名前で使うのは？",
+    "options": [
+      "両方を定義順に実行",
+      "最初の定義",
+      "最後に設定した定義",
+      "両方とも無効"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_03/GE/7",
+    "topic": "105",
+    "stem": "特定エイリアスloggの現在の定義を表示するのは？",
+    "options": [
+      "export logg",
+      "unalias logg",
+      "unset -f logg",
+      "alias logg"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_03/GE/8",
+    "topic": "105",
+    "stem": "エイリアスloggを解除するのは？",
+    "options": [
+      "unset -f logg",
+      "unalias logg",
+      "rm logg",
+      "export -n logg"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_03/GE/9",
+    "topic": "105",
+    "stem": "Bashでエイリアスllを定義する有効な書式は？",
+    "options": [
+      "alias ll = 'ls -l'",
+      "export ll='ls -l'",
+      "alias ll='ls -l'",
+      "ll()=ls"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_03/GE/10",
+    "topic": "105",
+    "stem": "関数に渡された最初の引数を表す位置パラメーターは？",
+    "options": [
+      "$#",
+      "$0",
+      "$?",
+      "$1"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_03/GE/11",
+    "topic": "105",
+    "stem": "suでユーザーを切り替えたことを実効ユーザー名で確認するには？",
+    "options": [
+      "uname -r",
+      "hostname",
+      "pwd",
+      "whoami"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_03/GE/12",
+    "topic": "105",
+    "stem": "Bash関数を1行で定義する有効な例は？",
+    "options": [
+      "def hello: echo hello",
+      "hello() { echo hello; }",
+      "function=hello()",
+      "hello() = echo hello"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_03/GE/13",
+    "topic": "105",
+    "stem": "引数worldを渡して関数helloを呼ぶ書き方は？",
+    "options": [
+      "hello(world)",
+      "hello world",
+      "$hello=world",
+      "source world hello"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_03/GE/14",
+    "topic": "105",
+    "stem": "Bash関数my_funだけを削除する操作は？",
+    "options": [
+      "unset -f my_fun",
+      "declare -F my_fun",
+      "unalias my_fun",
+      "export -p my_fun"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_03/GE/15",
+    "topic": "105",
+    "stem": "シェル関数に渡った引数の個数を表すのは？",
+    "options": [
+      "$0",
+      "$?",
+      "$$",
+      "$#"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_03/GE/16",
+    "topic": "105",
+    "stem": "Bash関数の変数をその呼び出しに限定して宣言する組み込みは？",
+    "options": [
+      "export",
+      "exec",
+      "alias",
+      "local"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_03/EE/1",
+    "topic": "105",
+    "stem": "Bash関数helloを読み取り専用にする操作は？",
+    "options": [
+      "unset -f hello",
+      "export -n hello",
+      "declare -F helloだけ",
+      "readonly -f hello"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.1_03/EE/2",
+    "topic": "105",
+    "stem": "Bashの主プロンプトの形式を設定する変数は？",
+    "options": [
+      "TERM",
+      "PS1",
+      "IFS",
+      "PS2"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.2_01/GE/1",
+    "topic": "105",
+    "stem": "Bashのreadで入力文字を画面にエコーしない指定は？",
+    "options": [
+      "-a",
+      "-tだけ",
+      "-r",
+      "-s"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.2_01/GE/2",
+    "topic": "105",
+    "stem": "実効ユーザー名をWHO変数に格納するのは？",
+    "options": [
+      "whoami > WHOという変数",
+      "WHO='whoami'",
+      "WHO=$(whoami)",
+      "WHO=$UIDというユーザー名"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.2_01/GE/3",
+    "topic": "105",
+    "stem": "前のコマンドが成功した場合だけ次を実行する演算子は？",
+    "options": [
+      "|",
+      ";",
+      "&&",
+      "||"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.2_01/EE/1",
+    "topic": "105",
+    "stem": "実行権のないスクリプトに所有者の実行権を追加するには？",
+    "options": [
+      "chmod u+x script.sh",
+      "chmod u-x script.sh",
+      "chown +x script.sh",
+      "chgrp script.sh"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.2_01/EE/2",
+    "topic": "105",
+    "stem": "同じスクリプトがどの名前で呼び出されたかを表すパラメーターは？",
+    "options": [
+      "$!",
+      "$1",
+      "$#",
+      "$0"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.2_01/EE/3",
+    "topic": "105",
+    "stem": "直前のコマンドの終了ステータスを参照するのは？",
+    "options": [
+      "$@",
+      "$!",
+      "$$",
+      "$?"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.2_02/GE/1",
+    "topic": "105",
+    "stem": "test \"$FROM\" -nt \"$TO\" が検査するものは？",
+    "options": [
+      "同じ所有者か",
+      "FROMがTOより大きいか",
+      "FROMがTOより新しいか",
+      "同じinodeか"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.2_02/GE/2",
+    "topic": "105",
+    "stem": "COUNTERを0から9まで1ずつ増やすwhileループの継続条件は？",
+    "options": [
+      "[ \"$COUNTER\" -eq 10 ]",
+      "[ \"$COUNTER\" -ge 10 ]",
+      "[ \"$COUNTER\" -gt 10 ]",
+      "[ \"$COUNTER\" -lt 10 ]"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.2_02/GE/3",
+    "topic": "105",
+    "stem": "sortの照合順序を1回だけCロケールに固定する指定は？",
+    "options": [
+      "SHELL=C sort names",
+      "LC_ALL=C sort names",
+      "TZ=C sort names",
+      "TERM=C sort names"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.2_02/EE/1",
+    "topic": "105",
+    "stem": "空白を含む各引数をそのままBash配列に格納する記法は？",
+    "options": [
+      "args=( $@ )",
+      "args=( \"$*\" )",
+      "args=\"$#\"",
+      "args=( \"$@\" )"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.2_02/EE/2",
+    "topic": "105",
+    "stem": "test 1 > 2 をシェルで実行した場合、> は何として解釈される？",
+    "options": [
+      "配列の添字",
+      "出力リダイレクト",
+      "数値の大なり比較",
+      "論理否定"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/105.2_02/EE/3",
+    "topic": "105",
+    "stem": "シェルのフィールド分割で使う区切り文字を保持する変数は？",
+    "options": [
+      "PWD",
+      "SHLVL",
+      "PS4",
+      "IFS"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.1_01/GE/1",
+    "topic": "106",
+    "stem": "現在のXディスプレイや拡張機能の情報を表示するのは？",
+    "options": [
+      "xdpyinfo",
+      "xkill",
+      "xterm -version",
+      "xhost + の実行"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.1_01/GE/2",
+    "topic": "106",
+    "stem": "Xorg用のローカルな入力機器設定断片を置く代表的な場所は？",
+    "options": [
+      "/etc/X11/fonts/",
+      "/usr/share/icons/",
+      "/etc/xdg/menus/",
+      "/etc/X11/xorg.conf.d/"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.1_01/GE/3",
+    "topic": "106",
+    "stem": "グラフィカルログイン画面とセッションの起動を管理するのは？",
+    "options": [
+      "ウィンドウ装飾のテーマ",
+      "端末エミュレーター",
+      "ディスプレイマネージャー",
+      "フォントレンダラー"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.1_01/GE/4",
+    "topic": "106",
+    "stem": "Xorgが対応環境で設定ファイルのひな型を生成する指定は？",
+    "options": [
+      "-version",
+      "-dpi",
+      "-configure",
+      "-nolisten tcp"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.1_01/EE/1",
+    "topic": "106",
+    "stem": "DISPLAY=lab01:0.2 の末尾の2は何を示す？",
+    "options": [
+      "スクリーン番号",
+      "利用者のUID",
+      "TCPポート番号",
+      "物理キーボード番号"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.1_01/EE/2",
+    "topic": "106",
+    "stem": "systemd環境のロケール・キーボード設定を照会するコマンドは？",
+    "options": [
+      "timedatectl",
+      "localectl",
+      "hostnamectl",
+      "loginctl list-users"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.1_01/EE/3",
+    "topic": "106",
+    "stem": "Xorgのサーバー全体の動作に関するフラグを置く設定セクションは？",
+    "options": [
+      "Device",
+      "InputClass",
+      "Monitor",
+      "ServerFlags"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.2_01/GE/1",
+    "topic": "106",
+    "stem": "GUI上で対話シェルに入るためのアプリの種類は？",
+    "options": [
+      "コンポジター",
+      "ディスプレイマネージャー",
+      "パネルの時計",
+      "端末エミュレーター"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.2_01/GE/2",
+    "topic": "106",
+    "stem": "KDE Plasmaと特に関係が深いGUIツールキットは？",
+    "options": [
+      "ncurses",
+      "GTKだけ",
+      "Qt",
+      "Motifを必須とする"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.2_01/GE/3",
+    "topic": "106",
+    "stem": "リソースが限られた端末で軽量デスクトップ環境の例は？",
+    "options": [
+      "Xfce",
+      "Xwayland単体",
+      "GDM単体",
+      "GRUB"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.2_01/EE/1",
+    "topic": "106",
+    "stem": "一般的な端末でCtrl+Cが実行中の前景プロセスに送るものは？",
+    "options": [
+      "SIGKILL",
+      "SIGINT",
+      "SIGHUP",
+      "SIGUSR1"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.2_01/EE/2",
+    "topic": "106",
+    "stem": "KDEの代表的な端末エミュレーターは？",
+    "options": [
+      "Konsole",
+      "Okular",
+      "KWin",
+      "Dolphin"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.2_01/EE/3",
+    "topic": "106",
+    "stem": "Windowsのリモートデスクトップ接続で使う代表的なプロトコルは？",
+    "options": [
+      "IMAP",
+      "SMB名前解決",
+      "RDP",
+      "NTP"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.3_01/GE/1",
+    "topic": "106",
+    "stem": "修飾キーの同時押しを順番の入力で代用する機能は？",
+    "options": [
+      "スローキー",
+      "固定キー",
+      "テンキーでのポインター操作",
+      "バウンスキー"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.3_01/GE/2",
+    "topic": "106",
+    "stem": "同じキーの短時間の重複入力を無視するアクセシビリティ機能は？",
+    "options": [
+      "ハイコントラスト",
+      "バウンスキー",
+      "固定キー",
+      "マウスキー"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.3_01/GE/3",
+    "topic": "106",
+    "stem": "キーボードのアクセシビリティショートカットが有効な環境で、Shiftを5回押して切り替える代表的な機能は？",
+    "options": [
+      "色反転",
+      "画面拡大",
+      "固定キー",
+      "点字出力"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.3_01/EE/1",
+    "topic": "106",
+    "stem": "KMouseToolが支援する代表的な操作は？",
+    "options": [
+      "入力文字を点字変換する",
+      "ポインターを止めることでクリックを補助する",
+      "着信メールを暗号化する",
+      "画面内検索を音声で行う"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.3_01/EE/2",
+    "topic": "106",
+    "stem": "画面上の文字を読みやすくする外観設定は？",
+    "options": [
+      "フォントサイズを大きくする",
+      "シェル履歴を切る",
+      "キーリピートを高速化する",
+      "スワップ優先度を変える"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/106.3_01/EE/3",
+    "topic": "106",
+    "stem": "GNOME環境などで音声や点字による読み上げを行うのは？",
+    "options": [
+      "Nautilus",
+      "Evince",
+      "Orca",
+      "GParted"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_01/GE/1",
+    "topic": "107",
+    "stem": "usermod -Lが直接ロックするものは？",
+    "options": [
+      "ホームの全ファイル",
+      "ユーザーのパスワード認証",
+      "グループのGID",
+      "すべてのSSH公開鍵"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_01/GE/2",
+    "topic": "107",
+    "stem": "passwd -nに対応するchageのオプションは？",
+    "options": [
+      "-m",
+      "-W",
+      "-M",
+      "-E"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_01/GE/3",
+    "topic": "107",
+    "stem": "chage -Wが設定するのは？",
+    "options": [
+      "最短変更間隔",
+      "パスワード期限前の警告日数",
+      "アカウントのUID",
+      "最終変更日"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_01/GE/4",
+    "topic": "107",
+    "stem": "usermodでパスワードロックを解除するオプションは？",
+    "options": [
+      "-s",
+      "-G",
+      "-U",
+      "-L"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_01/EE/1",
+    "topic": "107",
+    "stem": "新しいローカルグループを作るコマンドは？",
+    "options": [
+      "groupmod",
+      "gpasswd -d",
+      "groups",
+      "groupadd"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_01/EE/2",
+    "topic": "107",
+    "stem": "useraddでプライマリグループを指定するのは？",
+    "options": [
+      "-G",
+      "-u",
+      "-s",
+      "-g"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_01/EE/3",
+    "topic": "107",
+    "stem": "既存グループの名前を変えるgroupmodのオプションは？",
+    "options": [
+      "-oのみ",
+      "-p",
+      "-n",
+      "-g"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_01/EE/4",
+    "topic": "107",
+    "stem": "usermod -Gで -a を付けずに補助グループを指定するとどうなる？",
+    "options": [
+      "グループ名そのものを変える",
+      "指定した一覧で補助グループ所属を置き換える",
+      "プライマリグループだけが変わる",
+      "既存所属に常に追加する"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_01/EE/5",
+    "topic": "107",
+    "stem": "管理者がユーザーkevinのパスワードを対話的に設定するコマンドは？",
+    "options": [
+      "id kevin",
+      "chage -l kevin",
+      "chsh kevin",
+      "passwd kevin"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_01/EE/6",
+    "topic": "107",
+    "stem": "chageでアカウントの期限情報を一覧するオプションは？",
+    "options": [
+      "-W",
+      "-d",
+      "-m",
+      "-l"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_01/EE/7",
+    "topic": "107",
+    "stem": "useraddで新しい利用者の数値UIDを指定するのは？",
+    "options": [
+      "-g",
+      "-u",
+      "-c",
+      "-d"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_01/EE/8",
+    "topic": "107",
+    "stem": "usermodでログインシェルを /bin/sh に変える操作は？",
+    "options": [
+      "usermod -d /bin/sh emma",
+      "usermod -g /bin/sh emma",
+      "usermod -s /bin/sh emma",
+      "usermod -c /bin/sh emma"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_01/EE/9",
+    "topic": "107",
+    "stem": "userdelでユーザーのホームも削除対象に含めるオプションは？",
+    "options": [
+      "-G",
+      "-r",
+      "-u",
+      "-l"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_02/GE/1",
+    "topic": "107",
+    "stem": "Linuxでスーパーユーザーを識別する数値UIDは？",
+    "options": [
+      "1",
+      "0",
+      "1000",
+      "100"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_02/GE/2",
+    "topic": "107",
+    "stem": "ローカルアカウント作成時のUID_MINなどの既定設定を置く代表的なファイルは？",
+    "options": [
+      "/etc/login.defs",
+      "/etc/issue",
+      "/etc/shells",
+      "/etc/group"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_02/GE/3",
+    "topic": "107",
+    "stem": "shadowのパスワード欄の先頭に!を付ける操作は通常何を意味する？",
+    "options": [
+      "パスワードを空にして誰でもログイン可にする",
+      "パスワードによるログインをロックする",
+      "UIDを0にする",
+      "アカウントのホームを移す"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_02/EE/1",
+    "topic": "107",
+    "stem": "useradd -m が明示的に求める追加処理は？",
+    "options": [
+      "ホームディレクトリの作成",
+      "パスワード期限の無効化",
+      "ログインシェルの削除",
+      "管理者グループへの追加"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_02/EE/2",
+    "topic": "107",
+    "stem": "利用者のプライマリグループ名だけを表示するidの指定は？",
+    "options": [
+      "id -u christian",
+      "id -G christian",
+      "id -un christian",
+      "id -gn christian"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_02/EE/3",
+    "topic": "107",
+    "stem": "管理者がNSS経由で特定ユーザーのshadowエントリを照会するのは？",
+    "options": [
+      "getent hosts christian",
+      "getent services christian",
+      "getent shadow christian",
+      "getent group christian"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_02/EE/4",
+    "topic": "107",
+    "stem": "既存の補助グループを維持してeditorを追加するusermodの指定は？",
+    "options": [
+      "-L editor",
+      "-G editorのみ",
+      "-aG editor",
+      "-g editor"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.1_02/EE/5",
+    "topic": "107",
+    "stem": "/etc/shadowの読み取りを制限する主な理由は？",
+    "options": [
+      "シェルの実行を高速化するため",
+      "DNS応答を隠すため",
+      "パスワードハッシュを保護するため",
+      "ユーザー名自体を秘密にするため"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_01/GE/1",
+    "topic": "107",
+    "stem": "cronで @hourly に相当する5欄の指定は？",
+    "options": [
+      "0 0 * * *",
+      "* 0 * * *",
+      "* * * * 0",
+      "0 * * * *"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_01/GE/2",
+    "topic": "107",
+    "stem": "systemdタイマーで暦に基づく実行時刻を定義する項目は？",
+    "options": [
+      "OnCalendar=",
+      "OnUnitActiveSec=",
+      "OnBootSec=",
+      "AccuracySec=だけ"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_01/GE/3",
+    "topic": "107",
+    "stem": "30 13 * * 1-5 が表す時刻は？",
+    "options": [
+      "土日の13時30分",
+      "月曜から金曜の13時30分",
+      "毎日の1時5分",
+      "毎月1日から5日の13時30分"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_01/GE/4",
+    "topic": "107",
+    "stem": "OnCalendar=で標準的な短縮表記dailyが示す時刻は？",
+    "options": [
+      "毎月1日だけ",
+      "毎時0分",
+      "毎日0時",
+      "毎週月曜0時だけ"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_01/EE/1",
+    "topic": "107",
+    "stem": "自分自身のcrontabを編集するコマンドは？",
+    "options": [
+      "cron -V",
+      "crontab -e",
+      "crontab -l",
+      "crontab -r"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_01/EE/2",
+    "topic": "107",
+    "stem": "毎週金曜日13時に実行するcrontabの5欄は？",
+    "options": [
+      "0 13 5 * *",
+      "5 13 * * *",
+      "13 0 * * 5",
+      "0 13 * * 5"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_01/EE/3",
+    "topic": "107",
+    "stem": "cronジョブの標準出力を毎回ログ末尾へ追加する演算子は？",
+    "options": [
+      ">>",
+      "<",
+      ">",
+      "2<"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_01/EE/4",
+    "topic": "107",
+    "stem": "cronで相対パスのファイルを扱う際に依存先として確認する環境変数は？",
+    "options": [
+      "TERM",
+      "UID_MAX",
+      "MANPATH",
+      "HOME"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_01/EE/5",
+    "topic": "107",
+    "stem": "crontabでエントリを残しながらその行を無効にする方法は？",
+    "options": [
+      "時刻欄の順序を逆にする",
+      "行末に & を置く",
+      "先頭欄を * に変える",
+      "行頭に # を置く"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_01/EE/6",
+    "topic": "107",
+    "stem": "cronがコマンドの出力をメール送信する宛先を設定する変数は？",
+    "options": [
+      "USERDOMAIN",
+      "MAILFROMだけ",
+      "MAILPATH",
+      "MAILTO"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_01/EE/7",
+    "topic": "107",
+    "stem": "ls -lのグループ実行位置の小文字sが示すものは？",
+    "options": [
+      "読み取り専用",
+      "setgidとグループ実行ビット",
+      "setuidのみ",
+      "stickyと所有者実行ビット"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_02/GE/1",
+    "topic": "107",
+    "stem": "一度だけ実行するジョブの登録に適するコマンドは？",
+    "options": [
+      "systemctl list-timers",
+      "crontab -l",
+      "anacron -T",
+      "at"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_02/GE/2",
+    "topic": "107",
+    "stem": "キュー内のatジョブ12の実行内容を表示するには？",
+    "options": [
+      "at -d 12",
+      "atq 12という削除操作",
+      "atrm 12",
+      "at -c 12"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_02/GE/3",
+    "topic": "107",
+    "stem": "自分の未実行のatジョブ一覧を表示するには？",
+    "options": [
+      "jobs -pだけ",
+      "crontab -r",
+      "atq",
+      "atrm"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_02/GE/4",
+    "topic": "107",
+    "stem": "systemdで一時タイマーを作ってコマンドの実行を予約できるのは？",
+    "options": [
+      "systemctl cat",
+      "systemd-analyze time",
+      "journalctl",
+      "systemd-run"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_02/EE/1",
+    "topic": "107",
+    "stem": "対話的にatのジョブを入力した後、入力終了を通知するキーは？",
+    "options": [
+      "Ctrl+r",
+      "Ctrl+d",
+      "Ctrl+z",
+      "Ctrl+l"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_02/EE/2",
+    "topic": "107",
+    "stem": "at 10:00 tomorrow の意味は？",
+    "options": [
+      "今から10時間後",
+      "翌日の10時に一度だけ実行する",
+      "毎月10日の午前0時",
+      "毎朝10時に繰り返す"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_02/EE/3",
+    "topic": "107",
+    "stem": "atで30分後を指定する表現は？",
+    "options": [
+      "30 * * * *",
+      "every 30 minutes",
+      "now + 30 minutes",
+      "*/30 * * * *"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_02/EE/4",
+    "topic": "107",
+    "stem": "通常、全ユーザーのatジョブをatqで確認できるのは？",
+    "options": [
+      "誰でも常に全件",
+      "cronグループの全員だけ",
+      "root",
+      "ジョブを登録した最初の利用者だけ"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_02/EE/5",
+    "topic": "107",
+    "stem": "自分の予約ジョブID 10と11を取り消すコマンドは？",
+    "options": [
+      "at -c 10",
+      "atq 10 11",
+      "atrm 10 11",
+      "kill 10 11"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.2_02/EE/6",
+    "topic": "107",
+    "stem": "setuid実行ファイルを実行した際に変わる識別子は？",
+    "options": [
+      "親プロセスID",
+      "実効ユーザーID",
+      "端末番号",
+      "実ユーザーのホームパス"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.3_01/GE/1",
+    "topic": "107",
+    "stem": "UTCから西に5時間の固定オフセットを示すIANA名は？",
+    "options": [
+      "Etc/GMT+0",
+      "Etc/GMT+5",
+      "Etc/GMT-5",
+      "Etc/UTC"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.3_01/GE/2",
+    "topic": "107",
+    "stem": "ローカルタイムゾーン情報への代表的なリンクは？",
+    "options": [
+      "/etc/localtime",
+      "/etc/hosts",
+      "/etc/time.conf",
+      "/etc/adjtimeの第1欄"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.3_01/GE/3",
+    "topic": "107",
+    "stem": "iconvの入力文字コードを指定するオプションは？",
+    "options": [
+      "-o",
+      "-t",
+      "-f",
+      "-l"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.3_01/EE/1",
+    "topic": "107",
+    "stem": "現在のシェルとその子で時刻表示をAucklandにする指定は？",
+    "options": [
+      "date -u",
+      "export LC_CTYPE=NZ",
+      "export LANG=Auckland",
+      "export TZ=Pacific/Auckland"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.3_01/EE/2",
+    "topic": "107",
+    "stem": "小数点や桁区切りのロケール分類は？",
+    "options": [
+      "LC_NUMERIC",
+      "LC_MESSAGES",
+      "LC_COLLATE",
+      "LC_TIME"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/107.3_01/EE/3",
+    "topic": "107",
+    "stem": "iconvで変換先にない文字を近似表現へ置換する接尾辞は？",
+    "options": [
+      "//REVERSE",
+      "//TRANSLIT",
+      "//IGNORE",
+      "//STRICTONLY"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.1_01/GE/1",
+    "topic": "108",
+    "stem": "date -uが通常表示するのは？",
+    "options": [
+      "タイムゾーンの登録一覧",
+      "NTPサーバー自身のログ",
+      "RTCの生データだけ",
+      "システムクロックのUTC表示"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.1_01/GE/2",
+    "topic": "108",
+    "stem": "GNU dateで引数の解釈を診断表示するオプションは？",
+    "options": [
+      "--utc",
+      "--reference",
+      "--iso-8601",
+      "--debug"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.1_01/GE/3",
+    "topic": "108",
+    "stem": "dateの書式で月を01〜12の数値にする指定は？",
+    "options": [
+      "%m",
+      "%M",
+      "%d",
+      "%H"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.1_01/GE/4",
+    "topic": "108",
+    "stem": "正しいシステムクロックをRTCへコピーする方向指定は？",
+    "options": [
+      "hwclock --show",
+      "hwclock --hctosys",
+      "hwclock --systohc",
+      "date -u"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.1_01/GE/5",
+    "topic": "108",
+    "stem": "利用できるIANAタイムゾーン名を列挙する操作は？",
+    "options": [
+      "localectl list-locales",
+      "date --version",
+      "timedatectl list-timezones",
+      "timedatectl statusのみ"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.1_01/GE/6",
+    "topic": "108",
+    "stem": "ホストのタイムゾーンをAustralia/Euclaへ変更する操作は？",
+    "options": [
+      "date -u",
+      "localectl set-keymap au",
+      "timedatectl list-timezones",
+      "timedatectl set-timezone Australia/Eucla"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.1_01/EE/1",
+    "topic": "108",
+    "stem": "ネットワーク経由で継続的にシステム時刻を合わせる代表的なプロトコルは？",
+    "options": [
+      "NFS",
+      "FTP",
+      "NTP",
+      "ARP"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.1_01/EE/2",
+    "topic": "108",
+    "stem": "多くのLinux環境でシステム起動後も通電なしで時刻を保持するものは？",
+    "options": [
+      "バッテリー付きRTC",
+      "シェルのSECONDS",
+      "プロセスのCPU時間",
+      "カーネルのuptime"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.1_01/EE/3",
+    "topic": "108",
+    "stem": "2038年問題の原因となる従来の時刻表現は？",
+    "options": [
+      "64ビットのinode番号",
+      "IPv4アドレスの長さ",
+      "符号付き32ビットのUnix秒数",
+      "UTF-8の4バイト文字"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.1_02/GE/1",
+    "topic": "108",
+    "stem": "NTPで基準時計からの階層の深さを表す値は？",
+    "options": [
+      "stratum",
+      "MTU",
+      "nice値",
+      "TTL"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.1_02/GE/2",
+    "topic": "108",
+    "stem": "chronyでシステム時計の同期状態を要約するサブコマンドは？",
+    "options": [
+      "timedatectl list-timezones",
+      "chronyc sourcestatsの列名のみ",
+      "chronyc tracking",
+      "chronyd -v"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.1_02/GE/3",
+    "topic": "108",
+    "stem": "社内端末に時刻を提供する際、NTPサーバーへの問い合わせに通常使うのは？",
+    "options": [
+      "UDP 53",
+      "UDP 123",
+      "TCP 123のみ",
+      "TCP 25"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.1_02/GE/4",
+    "topic": "108",
+    "stem": "NTP同期不良のネットワーク調査で確認するのは？",
+    "options": [
+      "LVMのエクステント数",
+      "Xorgの色深度",
+      "時刻源への到達性とUDP 123の通過",
+      "SMTPの配送キュー"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.1_02/EE/1",
+    "topic": "108",
+    "stem": "SNTPの特徴は？",
+    "options": [
+      "タイムゾーンを配布するサービスである",
+      "常にTCPだけを使う",
+      "DNSの一種である",
+      "NTPの簡略な方式で実装の複雑さを抑える"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.1_02/EE/2",
+    "topic": "108",
+    "stem": "厳密なサービス保証を要する時刻同期で公開プールのほかに検討するのは？",
+    "options": [
+      "NTPの代わりにDNSのTTLを使う",
+      "LAN全体のMTUを増やす",
+      "単に表示時刻をUTCにする",
+      "必要な精度や可用性を満たす契約・管理された時刻源"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.1_02/EE/3",
+    "topic": "108",
+    "stem": "公開NTPプールに時刻源として参加するホストに重要な条件は？",
+    "options": [
+      "システム時刻を手動で毎日戻す",
+      "DHCPリースを常に数秒にする",
+      "安定した同期と継続して利用できるネットワーク接続",
+      "ホスト名を毎回変える"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.2_01/GE/1",
+    "topic": "108",
+    "stem": "gzip圧縮済みログを展開ファイルを残さず検索するコマンドは？",
+    "options": [
+      "logger",
+      "zipinfo",
+      "zgrep",
+      "logname"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.2_01/GE/2",
+    "topic": "108",
+    "stem": "syslogのsshd[515]に含まれる515は通常何を示す？",
+    "options": [
+      "TCPポート",
+      "メッセージを出したプロセスのPID",
+      "ログの重要度",
+      "端末の行数"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.2_01/GE/3",
+    "topic": "108",
+    "stem": "rsyslogのmail.critが標準のセレクターで選ぶものは？",
+    "options": [
+      "mailのcritおよびそれ以上の重大度",
+      "mailのinfo以下だけ",
+      "mailのcritだけ",
+      "すべてのfacilityのdebug"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.2_01/GE/4",
+    "topic": "108",
+    "stem": "logrotateのrotate 4が指定するのは？",
+    "options": [
+      "保持する過去ログの世代数",
+      "実行する曜日",
+      "圧縮レベル",
+      "ログのパーミッション"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.2_01/EE/1",
+    "topic": "108",
+    "stem": "rsyslogで送信元ホスト等の内容に基づいて振り分けたい。対象になるのは？",
+    "options": [
+      "メッセージのプロパティ",
+      "受信時のシェルPIDだけ",
+      "ログファイルの拡張子だけ",
+      "CPUの物理番号だけ"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.2_01/EE/2",
+    "topic": "108",
+    "stem": "rsyslogのomusrmsgの主な出力先は？",
+    "options": [
+      "RPMデータベース",
+      "GRUBメニュー",
+      "DNSゾーン",
+      "ログイン中の利用者の端末"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.2_02/GE/1",
+    "topic": "108",
+    "stem": "journalctlでカーネル由来のメッセージを選ぶ指定は？",
+    "options": [
+      "--list-boots",
+      "-u cron",
+      "-k",
+      "-p infoのみ"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.2_02/GE/2",
+    "topic": "108",
+    "stem": "journaldがログを再起動後もディスクに保持する設定は？",
+    "options": [
+      "Storage=persistent",
+      "ForwardToKMsgだけ",
+      "Storage=volatile",
+      "Storage=none"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.2_02/GE/3",
+    "topic": "108",
+    "stem": "ジャーナルが使用する総ディスク容量を表示する操作は？",
+    "options": [
+      "journalctl --list-boots",
+      "journalctl -f",
+      "journalctl --disk-usage",
+      "journalctl --verifyだけ"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.2_02/EE/1",
+    "topic": "108",
+    "stem": "journaldのコンソール転送先デバイスを指定する設定は？",
+    "options": [
+      "SyncIntervalSec=",
+      "TTYPath=",
+      "RuntimeMaxUse=",
+      "Seal="
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.2_02/EE/2",
+    "topic": "108",
+    "stem": "journalctlで発行プロセスの数値UIDを条件にするフィールドは？",
+    "options": [
+      "_UID",
+      "_PID",
+      "_GID",
+      "_BOOT_ID"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.2_02/EE/3",
+    "topic": "108",
+    "stem": "syslogの優先度でwarningより重大なのは？",
+    "options": [
+      "debug",
+      "info",
+      "notice",
+      "err"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.2_02/EE/4",
+    "topic": "108",
+    "stem": "syslogでwarningを表す数値は？",
+    "options": [
+      "7",
+      "2",
+      "4",
+      "6"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.3_01/GE/1",
+    "topic": "108",
+    "stem": "端末からmailの本文入力をEOFで終了するキー操作は？",
+    "options": [
+      "Ctrl+d",
+      "Ctrl+l",
+      "Ctrl+r",
+      "Ctrl+z"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.3_01/GE/2",
+    "topic": "108",
+    "stem": "ローカルMTAの未配送メールのキューを一覧するのは？",
+    "options": [
+      "hostname",
+      "mailq",
+      "mailstatの設定ファイル",
+      "newaliases"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.3_01/GE/3",
+    "topic": "108",
+    "stem": "一般ユーザーがローカル宛てメールの転送先を指定する代表的なファイルは？",
+    "options": [
+      "~/.mailcap",
+      "~/.forward",
+      "~/.signature",
+      "~/.profile"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.3_01/EE/1",
+    "topic": "108",
+    "stem": "uname -a | mail -s info user のパイプがメールに渡すものは？",
+    "options": [
+      "unameのバイナリを添付する",
+      "unameの標準出力を本文として渡す",
+      "メール件名をカーネルに送る",
+      "ユーザーのパスワードを渡す"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.3_01/EE/2",
+    "topic": "108",
+    "stem": "ローカルMTAで複数の受信者や転送先に別名を割り当てる代表的なファイルは？",
+    "options": [
+      "/etc/services",
+      "/etc/hostname",
+      "/etc/networks",
+      "/etc/aliases"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.3_01/EE/3",
+    "topic": "108",
+    "stem": "従来形式のエイリアスDBを再作成するコマンドは？",
+    "options": [
+      "mailq",
+      "postqueue -p",
+      "newaliases",
+      "sendmail -bp"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.4_01/GE/1",
+    "topic": "108",
+    "stem": "CUPSで利用者の既定プリンターを選ぶlpoptionsの指定は？",
+    "options": [
+      "-o rawのみ",
+      "-lのみ",
+      "-pのみ",
+      "-d プリンター名"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.4_01/GE/2",
+    "topic": "108",
+    "stem": "CUPSのプリンター状態を表示するコマンドは？",
+    "options": [
+      "lpadmin -x printer",
+      "lpstat -p",
+      "cancel -a",
+      "lp -n 2 file"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.4_01/GE/3",
+    "topic": "108",
+    "stem": "CUPSでoffice-15のジョブだけを取り消す操作は？",
+    "options": [
+      "lpadmin -x office",
+      "lpstat -o office",
+      "cancel office-15",
+      "cupsdisable office"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.4_01/GE/4",
+    "topic": "108",
+    "stem": "CUPSで待機ジョブを別のプリンターへ移すコマンドは？",
+    "options": [
+      "lpmove",
+      "cupstestppd",
+      "lpoptions",
+      "lpinfo"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.4_01/EE/1",
+    "topic": "108",
+    "stem": "systemd環境でCUPSサービスの稼働状態を照会するのは？",
+    "options": [
+      "lpoptions -d PDF",
+      "lpadmin -x PDF",
+      "systemctl daemon-reload",
+      "systemctl status cups.service"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.4_01/EE/2",
+    "topic": "108",
+    "stem": "lpで今回の印刷先をPDFキューに指定するオプションは？",
+    "options": [
+      "-t PDF",
+      "-n PDF",
+      "-P 2のみ",
+      "-d PDF"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.4_01/EE/3",
+    "topic": "108",
+    "stem": "プリンターでのジョブ処理を一時停止するCUPSコマンドは？",
+    "options": [
+      "lpstat",
+      "cupsenable",
+      "cupsdisable",
+      "lpinfo"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.4_01/EE/4",
+    "topic": "108",
+    "stem": "CUPSでプリンターの処理を停止しても新規受付が有効なとき、ジョブはどうなる？",
+    "options": [
+      "受付後キューで待機する",
+      "全ジョブが別プリンターへ行く",
+      "必ず即座に消去される",
+      "プリンター設定が削除される"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/108.4_01/EE/5",
+    "topic": "108",
+    "stem": "CUPSからプリンター定義そのものを削除する指定は？",
+    "options": [
+      "lpadmin -x PDF",
+      "cupsdisable PDF",
+      "cancel PDF-1",
+      "lpstat -p PDF"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.1_01/GE/1",
+    "topic": "109",
+    "stem": "IPv4のネットマスク255.255.255.224に対応するプレフィックス長は？",
+    "options": [
+      "/24",
+      "/25",
+      "/27",
+      "/28"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.1_01/GE/2",
+    "topic": "109",
+    "stem": "より具体的な経路がないときに使う経路は？",
+    "options": [
+      "ARPキャッシュ",
+      "ループバックだけの経路",
+      "デフォルトルート",
+      "逆引きゾーン"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.1_01/EE/1",
+    "topic": "109",
+    "stem": "IPv4の127.0.0.0/8は何に使われる？",
+    "options": [
+      "ループバック",
+      "ブロードキャスト専用",
+      "リンクローカル自動設定",
+      "マルチキャスト"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.1_01/EE/2",
+    "topic": "109",
+    "stem": "IPv4のTTLを各ルーターで減算する主な目的は？",
+    "options": [
+      "MTUを決める",
+      "宛先ポートを割り当てる",
+      "ループしたパケットが永久に流れ続けるのを防ぐ",
+      "ホスト名の有効期限を配る"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.1_01/EE/3",
+    "topic": "109",
+    "stem": "NATが変換の対象とする代表的な情報は？",
+    "options": [
+      "IPアドレス",
+      "ユーザーのUID",
+      "ホストのCPU番号",
+      "ファイルのinode"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.1_02/GE/1",
+    "topic": "109",
+    "stem": "サーバー間SMTP配送で使う標準の宛先TCPポートは？",
+    "options": [
+      "25",
+      "110",
+      "143",
+      "53"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.1_02/GE/2",
+    "topic": "109",
+    "stem": "TCPとUDPのポート番号のフィールドは何ビットか？",
+    "options": [
+      "64",
+      "16",
+      "8",
+      "32"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.1_02/GE/3",
+    "topic": "109",
+    "stem": "順序付きの信頼できるバイトストリームを提供するのは？",
+    "options": [
+      "UDP",
+      "ARP",
+      "ICMP",
+      "TCP"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.1_02/GE/4",
+    "topic": "109",
+    "stem": "IPv6で特定グループに属するインターフェースへ配送する方式は？",
+    "options": [
+      "マルチキャスト",
+      "エニーキャスト",
+      "ユニキャスト",
+      "IPv4ブロードキャスト"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.1_02/EE/1",
+    "topic": "109",
+    "stem": "通常TCPを利用して暗号化リモートログインを提供するのは？",
+    "options": [
+      "ARP",
+      "DHCPv4の基本交換",
+      "SSH",
+      "ICMP Echo"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.1_02/EE/2",
+    "topic": "109",
+    "stem": "IPv6でIPv4のTTLと同じ役割を持つヘッダーフィールドは？",
+    "options": [
+      "Traffic Class",
+      "Hop Limit",
+      "Next Header",
+      "Flow Label"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.1_02/EE/3",
+    "topic": "109",
+    "stem": "IPv6近隣探索でIPv4のARPに相当する処理は？",
+    "options": [
+      "メールサーバーの選択",
+      "隣接ノードのリンク層アドレスの解決",
+      "TCPウィンドウの縮小",
+      "ファイル共有の認証"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.2_01/GE/1",
+    "topic": "109",
+    "stem": "認識されているリンクとその状態を一覧するipの操作は？",
+    "options": [
+      "ip link show",
+      "ip netns add",
+      "ip route flush",
+      "ip rule add"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.2_01/GE/2",
+    "topic": "109",
+    "stem": "予測可能なインターフェース名でwlから始まるのは通常どの種類？",
+    "options": [
+      "トンネル専用",
+      "ループバック",
+      "有線Ethernet",
+      "無線LAN"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.2_01/GE/3",
+    "topic": "109",
+    "stem": "Debianのifupdownでインターフェース設定を保存する代表的なファイルは？",
+    "options": [
+      "/etc/services",
+      "/etc/hosts",
+      "/etc/networks",
+      "/etc/network/interfaces"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.2_01/GE/4",
+    "topic": "109",
+    "stem": "ifupdownでeno1のIPv4設定をDHCPにする宣言は？",
+    "options": [
+      "iface eno1 inet dhcp",
+      "iface eno1 inet loopback",
+      "iface eno1 inet6 manual",
+      "auto dhcp inet eno1"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.2_01/EE/1",
+    "topic": "109",
+    "stem": "hostnamectlで静的なホスト名だけを表示するオプションは？",
+    "options": [
+      "--pretty",
+      "--json のみ",
+      "--transient",
+      "--static"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.2_01/EE/2",
+    "topic": "109",
+    "stem": "hostnamectlで指定できる、laptopやserverなどの分類は？",
+    "options": [
+      "TCPの状態",
+      "CPUの命令セット",
+      "DNSのレコードクラス",
+      "シャーシの種類"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.2_01/EE/3",
+    "topic": "109",
+    "stem": "/etc/hostsに1つのIPv4アドレスと複数の名前を設定する並びは？",
+    "options": [
+      "正式名 IPアドレス 別名",
+      "別名=IPアドレスのみ",
+      "すべてをコロンでつなぐ",
+      "IPアドレス 正式名 別名"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.2_01/EE/4",
+    "topic": "109",
+    "stem": "/etc/resolv.confでDNS問い合わせ先を指定するキーワードは？",
+    "options": [
+      "nameserver",
+      "gateway",
+      "hostalias",
+      "network"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.2_02/GE/1",
+    "topic": "109",
+    "stem": "NetworkManagerの接続性判定がportalの場合に想定されるのは？",
+    "options": [
+      "DNSSECが有効なゾーン",
+      "ブラウザー等で認証が必要なネットワーク",
+      "全経路が永久に故障している状態だけ",
+      "Wi-Fi機器の不在だけ"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.2_02/GE/2",
+    "topic": "109",
+    "stem": "nmcliで対話的に必要な秘密情報を入力するよう求めるオプションは？",
+    "options": [
+      "--fields",
+      "--version",
+      "--ask",
+      "--terse"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.2_02/GE/3",
+    "topic": "109",
+    "stem": "NetworkManagerのWi-Fi無線機能を有効化する操作は？",
+    "options": [
+      "nmcli radio wifi off",
+      "nmcli general status",
+      "nmcli radio wifi on",
+      "nmcli device show"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.2_02/GE/4",
+    "topic": "109",
+    "stem": "systemd-networkdにローカルな.network設定を追加するディレクトリは？",
+    "options": [
+      "/var/lib/dhcp/",
+      "/etc/systemd/user/",
+      "/etc/networkd.conf.d/units/",
+      "/etc/systemd/network/"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.2_02/EE/1",
+    "topic": "109",
+    "stem": "保存済みのNetworkManager接続プロファイルを削除するサブコマンドは？",
+    "options": [
+      "nmcli connection downのみ",
+      "nmcli general reloadのみ",
+      "nmcli device status",
+      "nmcli connection delete"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.2_02/EE/2",
+    "topic": "109",
+    "stem": "周辺APを再スキャンするnmcliの操作は？",
+    "options": [
+      "nmcli radio wifi off",
+      "nmcli device disconnect",
+      "nmcli connection editのみ",
+      "nmcli device wifi rescan"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.2_02/EE/3",
+    "topic": "109",
+    "stem": "systemd-networkdでインターフェース名に合わせるName=を置くセクションは？",
+    "options": [
+      "[Route]",
+      "[DHCPv4]",
+      "[Address]",
+      "[Match]"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.2_02/EE/4",
+    "topic": "109",
+    "stem": "wpa_passphraseで無線パスフレーズをコマンド履歴に残しにくい渡し方は？",
+    "options": [
+      "パスフレーズをシェルのプロンプトに入れる",
+      "SSIDだけを引数にしパスフレーズを標準入力から渡す",
+      "パスフレーズをコマンド名にする",
+      "パスフレーズをSSIDの一部に書く"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_01/GE/1",
+    "topic": "109",
+    "stem": "sysfsでネットワークインターフェース名が並ぶディレクトリは？",
+    "options": [
+      "/sys/block/",
+      "/dev/disk/",
+      "/proc/irq/",
+      "/sys/class/net/"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_01/GE/2",
+    "topic": "109",
+    "stem": "wlan1を一時的に管理上無効にする操作は？",
+    "options": [
+      "ip link set wlan1 down",
+      "ip link show wlan1",
+      "ip neigh show dev wlan1",
+      "ip addr show dev wlan1"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_01/GE/3",
+    "topic": "109",
+    "stem": "IPv4の連続ビットからなるサブネットマスクとして有効なのは？",
+    "options": [
+      "255.252.0.0",
+      "255.253.0.0",
+      "255.0.255.0",
+      "255.255.1.0"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_01/GE/4",
+    "topic": "109",
+    "stem": "現在のIPv4デフォルトルートを表示するのは？",
+    "options": [
+      "ip -6 addr show",
+      "ip -4 route show default",
+      "ip -4 neigh show",
+      "ip link show up"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_01/GE/5",
+    "topic": "109",
+    "stem": "稼働中のインターフェースに一時的にIPv4アドレスを付けるipの操作は？",
+    "options": [
+      "ip neighbour show",
+      "ip link show",
+      "ip address add",
+      "ip route get"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_01/EE/1",
+    "topic": "109",
+    "stem": "802.1Q VLANを作るip link addで指定するリンク種類は？",
+    "options": [
+      "vlan",
+      "veth",
+      "bridge",
+      "dummy"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_01/EE/2",
+    "topic": "109",
+    "stem": "既定ゲートウェイを192.168.1.1へ設定する有効な操作は？",
+    "options": [
+      "ip route replace default via 192.168.1.1",
+      "ip neigh show 192.168.1.1",
+      "ip address show 192.168.1.1",
+      "ip rule list default"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_01/EE/3",
+    "topic": "109",
+    "stem": "ip neighbourの表示が関連付ける値は？",
+    "options": [
+      "ドメイン名とMX",
+      "ポート番号とPID",
+      "近隣のIPアドレスとリンク層アドレス",
+      "ユーザー名とUID"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_01/EE/4",
+    "topic": "109",
+    "stem": "ip route saveの出力を用いて経路を復元する操作は？",
+    "options": [
+      "ip route show default",
+      "ip route get",
+      "ip link restoreという経路操作",
+      "ip route restore"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_01/EE/5",
+    "topic": "109",
+    "stem": "LinuxのVLAN設定で802.1p優先度と送信側の優先度を対応づける設定は？",
+    "options": [
+      "ip_forward",
+      "scope link",
+      "preferred_lft",
+      "egress-qos-map"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_02/GE/1",
+    "topic": "109",
+    "stem": "pingが通常送る診断用のICMPメッセージは？",
+    "options": [
+      "Echo Request",
+      "Redirect",
+      "Time Exceeded",
+      "Destination Unreachable"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_02/GE/2",
+    "topic": "109",
+    "stem": "複数ホップの経路を調べる代表的なコマンドは？",
+    "options": [
+      "traceroute",
+      "getent services",
+      "ip addr",
+      "ss -l"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_02/GE/3",
+    "topic": "109",
+    "stem": "ssで数値表示のTCP待受ソケットに絞る指定は？",
+    "options": [
+      "-ltn",
+      "-lun",
+      "-sのみ",
+      "-x"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_02/GE/4",
+    "topic": "109",
+    "stem": "ssでソケットに関係するプロセス情報も表示する指定は？",
+    "options": [
+      "-p",
+      "-n",
+      "-l",
+      "-4"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_02/GE/5",
+    "topic": "109",
+    "stem": "途中経路のPath MTUを調べられるコマンドは？",
+    "options": [
+      "tracepath",
+      "hostnamectl",
+      "getent passwd",
+      "nmcli radio"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_02/EE/1",
+    "topic": "109",
+    "stem": "平文HTTP/1.1のリクエストで宛先のホスト名を示すヘッダーは？",
+    "options": [
+      "Server",
+      "Date",
+      "Content-Length",
+      "Host"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_02/EE/2",
+    "topic": "109",
+    "stem": "pingの応答がない場合にも相手のTCPサービスが使える可能性がある理由は？",
+    "options": [
+      "ICMP Echoだけがフィルタリングされることがある",
+      "HTTPはIPを一切使わないから",
+      "ARPがTCPを自動修復するから",
+      "pingはTCP 80専用だから"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_02/EE/3",
+    "topic": "109",
+    "stem": "自分の管理するインターフェースの通信をキャプチャーファイルへ保存するツールは？",
+    "options": [
+      "df",
+      "lsusb",
+      "tcpdump",
+      "hostname"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_02/EE/4",
+    "topic": "109",
+    "stem": "Linux tracerouteで送出インターフェースを明示する指定は？",
+    "options": [
+      "-q",
+      "-m",
+      "-i",
+      "-n"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.3_02/EE/5",
+    "topic": "109",
+    "stem": "Linux tracerouteで経路のMTU探索を有効にする指定は？",
+    "options": [
+      "-nのみ",
+      "--help",
+      "--mtu",
+      "-q 1のみ"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.4_01/GE/1",
+    "topic": "109",
+    "stem": "NSSのgroupデータベースでグループの情報を調べるのは？",
+    "options": [
+      "getent hosts",
+      "getent group",
+      "groupadd",
+      "id -uのみ"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.4_01/GE/2",
+    "topic": "109",
+    "stem": "/etc/hostsも含むシステムの名前解決順に従ってホストを調べるのは？",
+    "options": [
+      "host -t A",
+      "dig -t A",
+      "dig +trace",
+      "getent hosts"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.4_01/GE/3",
+    "topic": "109",
+    "stem": "DNSでIPv6アドレスを問い合わせるレコード種別は？",
+    "options": [
+      "PTR",
+      "AAAA",
+      "A",
+      "MX"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.4_01/GE/4",
+    "topic": "109",
+    "stem": "/etc/hostsのIPv6ループバックの正しい記述は？",
+    "options": [
+      "127.0.0.1/128 ::1",
+      "localhost=::1",
+      "localhost ::1",
+      "::1 localhost"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.4_01/GE/5",
+    "topic": "109",
+    "stem": "GNU getentで使用するNSSサービスを明示するオプションは？",
+    "options": [
+      "-i",
+      "-s",
+      "-hのみ",
+      "-V"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.4_01/EE/1",
+    "topic": "109",
+    "stem": "NetworkManager生成のresolv.confに直接書いた設定が消える理由は？",
+    "options": [
+      "カーネルが毎秒空にするため",
+      "接続時に管理サービスが内容を再生成するため",
+      "127.0.0.1の項目があるため",
+      "DNSのTTLがファイルを削除するため"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.4_01/EE/2",
+    "topic": "109",
+    "stem": "hosts: files dns の標準的な照会順は？",
+    "options": [
+      "DNSの後にローカルファイル",
+      "常に両方の結果を連結",
+      "ローカルファイルの後にDNS",
+      "必ずDNSだけ"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.4_01/EE/3",
+    "topic": "109",
+    "stem": "resolv.confの行頭の # が意味するのは？",
+    "options": [
+      "優先度を上げる",
+      "IPv6専用にする",
+      "必ず再帰問い合わせする",
+      "コメント"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.4_01/EE/4",
+    "topic": "109",
+    "stem": "digでANSWERセクションを表示する出力オプションは？",
+    "options": [
+      "+answer",
+      "+question",
+      "+additional",
+      "+authority"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/109.4_01/EE/5",
+    "topic": "109",
+    "stem": "digのユーザー個別の既定オプションを置くファイルは？",
+    "options": [
+      "~/.dns.conf",
+      "~/.digrc",
+      "~/.hostrc",
+      "~/.nsswitch"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.1_01/GE/1",
+    "topic": "110",
+    "stem": "特殊パーミッションでsetuidを表す8進数のビットは？",
+    "options": [
+      "0400",
+      "2000",
+      "1000",
+      "4000"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.1_01/GE/2",
+    "topic": "110",
+    "stem": "GNU findの -perm -4000 は何に一致する？",
+    "options": [
+      "setgidだけが立つもの",
+      "ほかのビットに関係なくsetuidが立つもの",
+      "モードが完全に0400のもの",
+      "実行不可の全ファイル"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.1_01/GE/3",
+    "topic": "110",
+    "stem": "chageでパスワードを使える最長日数を指定するオプションは？",
+    "options": [
+      "-l",
+      "-m",
+      "-W",
+      "-M"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.1_01/GE/4",
+    "topic": "110",
+    "stem": "自分のサーバーでTCP待受ソケットを列挙する目的に合うコマンドは？",
+    "options": [
+      "who -r",
+      "ip route show",
+      "lsmod",
+      "ss -ltn"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.1_01/GE/5",
+    "topic": "110",
+    "stem": "Bashのulimitでハードではなくソフトリミットを選択する指定は？",
+    "options": [
+      "-aのみ",
+      "-pのみ",
+      "-H",
+      "-S"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.1_01/GE/6",
+    "topic": "110",
+    "stem": "ログイン履歴を読むlastが通常参照するファイルは？",
+    "options": [
+      "/etc/shells",
+      "/etc/shadow",
+      "/var/log/btmpのみ",
+      "/var/log/wtmp"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.1_01/GE/7",
+    "topic": "110",
+    "stem": "sudoersで複数のユーザーを1つの名前にまとめる宣言は？",
+    "options": [
+      "Cmnd_Alias",
+      "Host_Alias",
+      "Runas_Alias",
+      "User_Alias"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.1_01/EE/1",
+    "topic": "110",
+    "stem": "所有権を変えず共有ディレクトリにstickyビットを付ける操作は？",
+    "options": [
+      "chmod u+s dir",
+      "chmod +t dir",
+      "chmod g+s dir",
+      "chmod o+x dir"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.1_01/EE/2",
+    "topic": "110",
+    "stem": "パスワードロック後も別途点検が必要なログイン手段は？",
+    "options": [
+      "ユーザー名の末尾の文字",
+      "/etc/shadowの同じロック済みパスワードだけ",
+      "SSH公開鍵認証",
+      "ホスト名の長さ"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.1_01/EE/3",
+    "topic": "110",
+    "stem": "usermodでアカウント自体の有効期限を指定するオプションは？",
+    "options": [
+      "-d",
+      "-e",
+      "-s",
+      "-g"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.1_01/EE/4",
+    "topic": "110",
+    "stem": "自ホストのTCPポートの状態確認で「listening」が表す状態は？",
+    "options": [
+      "接続を完全に閉じた",
+      "ソケットが新規接続を待っている",
+      "全ての送信が失敗している",
+      "DNSが失効した"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.2_01/GE/1",
+    "topic": "110",
+    "stem": "passwdで既存のパスワードロックを解除する指定は？",
+    "options": [
+      "-l",
+      "-x",
+      "-u",
+      "-S"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.2_01/GE/2",
+    "topic": "110",
+    "stem": "chage -E -1 が通常解除する制限は？",
+    "options": [
+      "グループ一覧",
+      "パスワードの最小文字数",
+      "アカウント自体の有効期限",
+      "ログインシェルの権限"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.2_01/GE/3",
+    "topic": "110",
+    "stem": "systemctl disable --now cups.service が対象サービスに行う操作は？",
+    "options": [
+      "設定の構文だけ検査する",
+      "状態を表示するだけ",
+      "再起動だけ行う",
+      "今停止し自動起動設定も解除する"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.2_01/GE/4",
+    "topic": "110",
+    "stem": "従来のTCP Wrappersと対応関係がある共有ライブラリ名は？",
+    "options": [
+      "libnss_dns",
+      "libpam_misc",
+      "libwrap",
+      "libsslだけ"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.2_01/EE/1",
+    "topic": "110",
+    "stem": "pam_nologinの標準的な制限から例外扱いされる利用者は？",
+    "options": [
+      "シェルがbashの全員",
+      "すべての新規ユーザー",
+      "すべての一般ユーザー",
+      "root"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.2_01/EE/2",
+    "topic": "110",
+    "stem": "pam_nologinをアカウント検査に使う場合、公開鍵SSHログインにも関係するのはなぜ？",
+    "options": [
+      "本人確認の方式と別にアカウントの利用可否を検査するため",
+      "DNSが鍵を認可するため",
+      "秘密鍵がnologinに格納されるため",
+      "公開鍵は常にパスワードへ変わるため"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.2_01/EE/3",
+    "topic": "110",
+    "stem": "/etc/nologin に書くテキストの主な用途は？",
+    "options": [
+      "パスワードのソルトを保存",
+      "制限されたログイン時に利用者へ案内を表示する",
+      "全ユーザーのホームパスを指定",
+      "許可する公開鍵の保存"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.2_01/EE/4",
+    "topic": "110",
+    "stem": "/etc/passwdを一般ユーザーが読む必要がある理由の例は？",
+    "options": [
+      "DNSを更新するため",
+      "カーネルを更新するため",
+      "全員がパスワードハッシュを得るため",
+      "UIDをユーザー名に対応づけるため"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.2_01/EE/5",
+    "topic": "110",
+    "stem": "ローカルのパスワードハッシュの閲覧を制限する代表的なファイルは？",
+    "options": [
+      "/etc/hosts",
+      "/etc/passwd",
+      "/etc/group",
+      "/etc/shadow"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.2_01/EE/6",
+    "topic": "110",
+    "stem": "xinetdで個別サービスを明示的に無効にする設定値は？",
+    "options": [
+      "disable = no",
+      "disable = yes",
+      "socket_type = streamのみ",
+      "wait = yesのみ"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.3_01/GE/1",
+    "topic": "110",
+    "stem": "sshで接続先の利用者を明示する書式は？",
+    "options": [
+      "ssh host/userだけ",
+      "ssh host=user",
+      "ssh :user:host",
+      "ssh user@host"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.3_01/GE/2",
+    "topic": "110",
+    "stem": "すでに動いているssh-agentに秘密鍵を読み込ませるコマンドは？",
+    "options": [
+      "ssh-keyscan",
+      "ssh-copy-id",
+      "sshd -t",
+      "ssh-add"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.3_01/GE/3",
+    "topic": "110",
+    "stem": "SSHのローカルポート転送を指定するオプションは？",
+    "options": [
+      "-R",
+      "-L",
+      "-X",
+      "-D"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.3_01/GE/4",
+    "topic": "110",
+    "stem": "ssh -L 8888:localhost:80 user@server で転送先のlocalhostが指すのは？",
+    "options": [
+      "DNSサーバー",
+      "SSH接続先serverから見たlocalhost",
+      "常に手元の端末",
+      "全LAN端末"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.3_01/EE/1",
+    "topic": "110",
+    "stem": "OpenSSHサーバーでrootの直接ログイン可否を指定する項目は？",
+    "options": [
+      "HostName",
+      "ServerAliveInterval",
+      "AllowTcpForwarding",
+      "PermitRootLogin"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.3_01/EE/2",
+    "topic": "110",
+    "stem": "自分の公開鍵を接続先のauthorized_keysへ登録するためのツールは？",
+    "options": [
+      "ssh-keygen -l",
+      "ssh-keyscan",
+      "ssh-copy-id",
+      "ssh-agent"
+    ],
+    "correct": "C",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.3_01/EE/3",
+    "topic": "110",
+    "stem": "SSHでリモートコマンドを実行せず、設定済み転送だけを使う指定は？",
+    "options": [
+      "-v",
+      "-p",
+      "-i",
+      "-N"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.3_02/GE/1",
+    "topic": "110",
+    "stem": "GnuPGの従来の信頼情報データベースのファイル名は？",
+    "options": [
+      "gpg.conf",
+      "trustdb.gpg",
+      "random_seed",
+      "dirmngr.conf"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.3_02/GE/2",
+    "topic": "110",
+    "stem": "公開鍵暗号で特定の受取人向けデータを暗号化する際に指定するのは？",
+    "options": [
+      "送信者の署名専用秘密鍵",
+      "受取人の公開鍵",
+      "共有のパスワードファイル",
+      "受取人の秘密鍵"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.3_02/GE/3",
+    "topic": "110",
+    "stem": "GnuPGで鍵を使えなくなったことを配布先へ知らせるために使うのは？",
+    "options": [
+      "鍵の表示色",
+      "暗号化した空メール",
+      "新しいファイル名",
+      "失効証明書"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.3_02/GE/4",
+    "topic": "110",
+    "stem": "GnuPGのASCII armorを指定する主な理由は？",
+    "options": [
+      "鍵の有効期間を延ばす",
+      "バイナリデータをテキスト形式で転送しやすくする",
+      "復号を不要にする",
+      "秘密鍵を公開鍵に変える"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.3_02/EE/1",
+    "topic": "110",
+    "stem": "gpgの --armor に対応する短いオプションは？",
+    "options": [
+      "-o",
+      "-s",
+      "-d",
+      "-a"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.3_02/EE/2",
+    "topic": "110",
+    "stem": "GnuPGで公開鍵をファイルへ書き出すために使う操作は？",
+    "options": [
+      "--verify",
+      "--export",
+      "--import",
+      "--decrypt"
+    ],
+    "correct": "B",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.3_02/EE/3",
+    "topic": "110",
+    "stem": "gpgで鍵を対話的に管理するオプションは？",
+    "options": [
+      "--edit-key",
+      "--verify",
+      "--dearmor",
+      "--list-keys"
+    ],
+    "correct": "A",
+    "feedback": ""
+  },
+  {
+    "key": "lpi/110.3_02/EE/4",
+    "topic": "110",
+    "stem": "読める本文を残したままGnuPG署名を付けるオプションは？",
+    "options": [
+      "--detach-signだけ",
+      "--encrypt",
+      "--decrypt",
+      "--clearsign"
+    ],
+    "correct": "D",
+    "feedback": ""
+  },
+  {
+    "key": "journey/command-line/alias-command/define-ll-alias",
+    "topic": "105",
+    "stem": "現在のシェルで ll を ls -la のエイリアスとして定義する Bash コマンドはどれですか？",
+    "options": [
+      "unalias ll='ls -la'",
+      "alias ll='ls -la'",
+      "alias ll = 'ls -la'",
+      "export ll='ls -l' だけでエイリアスになる。"
+    ],
+    "correct": "B",
+    "feedback": "必要な NAME=REPLACEMENT 形式を使い、空白を含む置換文字列を引用しています。"
+  },
+  {
+    "key": "journey/command-line/alias-command/persist-bash-alias",
+    "topic": "105",
+    "stem": "将来の対話型非ログイン Bash セッションが読み込むよう、個人用エイリアスを通常どこに定義しますか？",
+    "options": [
+      "現在の端末のスクロールバック履歴。",
+      "エイリアス定義を ~/.bash_history に追記する。",
+      "エイリアス対象コマンドが使う実行可能ファイル。",
+      "ユーザーの ~/.bashrc ファイル。"
+    ],
+    "correct": "D",
+    "feedback": "対話型非ログイン Bash は通常 ~/.bashrc を読むため、個人用 Bash エイリアスの一般的な場所です。"
+  },
+  {
+    "key": "journey/command-line/alias-command/inspect-command-alias",
+    "topic": "105",
+    "stem": "Bash が現在 ll をエイリアス、関数、組み込みコマンド、実行可能ファイルのどれとして解決するか表示するコマンドはどれですか？",
+    "options": [
+      "whatis ll",
+      "which の結果だけをエイリアスの展開内容とみなす。",
+      "type ll",
+      "file ll"
+    ],
+    "correct": "C",
+    "feedback": "type 組み込みコマンドは、現在の Bash セッションが ll という名前をどう解決するか報告します。"
+  },
+  {
+    "key": "journey/command-line/alias-command/bypass-ls-alias",
+    "topic": "105",
+    "stem": "現在の Bash セッションに ls というエイリアスがあります。1 回だけ回避するコマンドはどれですか？",
+    "options": [
+      "source ls",
+      "ls --color=never ならエイリアスの展開そのものが必ず無効になる。",
+      "command ls",
+      "alias ls"
+    ],
+    "correct": "C",
+    "feedback": "command がコマンド語になるため、Bash はその後の ls をエイリアス展開せず、通常のコマンド解決を行います。"
+  },
+  {
+    "key": "journey/command-line/alias-command/remove-current-alias",
+    "topic": "105",
+    "stem": "現在の Bash セッションから ll エイリアスを削除するコマンドはどれですか？",
+    "options": [
+      "unalias ll",
+      "unset -f でエイリアスだけを取り除く。",
+      "alias ll=''",
+      "command ll"
+    ],
+    "correct": "A",
+    "feedback": "unalias は現在のシェルのエイリアステーブルから指定した名前を削除します。"
+  },
+  {
+    "key": "journey/dns/dns-tools/dns-tools-system-resolver",
+    "topic": "109",
+    "stem": "設定されたシステムの名前サービス経路を動かすコマンドはどれですか？",
+    "options": [
+      "ip link set down",
+      "getent ahosts NAME",
+      "dig @SERVER NAME だけ。",
+      "host の結果が常にNSSの全データソースに従うとみなす。"
+    ],
+    "correct": "B",
+    "feedback": "/etc/hosts、DNS などの Name Service Switch 情報源を反映できます。"
+  },
+  {
+    "key": "journey/dns/dns-tools/dns-tools-record-type",
+    "topic": "109",
+    "stem": "IPv6 address レコードを要求する問い合わせはどれですか？",
+    "options": [
+      "dig NAME MX",
+      "dig NAME AAAA",
+      "forward name に対する dig NAME PTR。",
+      "dig NAME PTR"
+    ],
+    "correct": "B",
+    "feedback": "AAAA レコードは IPv6 アドレスを含みます。"
+  },
+  {
+    "key": "journey/dns/dns-tools/dns-tools-noerror-empty",
+    "topic": "109",
+    "stem": "NOERROR でも answer section が空になることはありますか？",
+    "options": [
+      "はい。名前は存在するが、要求したレコードデータがない場合です。",
+      "NOERRORは要求した型のレコードが必ず1件あることを示す。",
+      "いいえ。空の answer は常に Ethernet 障害です。",
+      "いいえ。少なくとも一つの address レコードが必ずあります。"
+    ],
+    "correct": "A",
+    "feedback": "status と answer count を一緒に解釈する必要があります。"
+  },
+  {
+    "key": "journey/dns/dns-tools/dns-tools-aa-flag",
+    "topic": "109",
+    "stem": "応答の aa flag は何を意味しますか？",
+    "options": [
+      "answer が authoritative である。",
+      "クライアントがDNSSECを要求したことを表す。",
+      "応答がアプリケーションの認証情報で暗号化された。",
+      "問い合わせが同じ二つの IPv4 アドレスを使った。"
+    ],
+    "correct": "A",
+    "feedback": "応答サーバーは、その answer data に対して権威を持つと表明しています。"
+  },
+  {
+    "key": "journey/dns/dns-tools/dns-tools-tcp-test",
+    "topic": "109",
+    "stem": "dig +tcp は何を変更しますか？",
+    "options": [
+      "既定の UDP 試行ではなく、TCP で DNS 問い合わせを送る。",
+      "dig +short で必ずTCPだけを使う。",
+      "サーバーの resolver 設定を恒久的に変更する。",
+      "TCP のサービス名レコードだけを要求する。"
+    ],
+    "correct": "A",
+    "feedback": "トランスポートのフィルタリングと、大きな信頼性のある stream を要する応答を切り分けるのに役立ちます。"
+  },
+  {
+    "key": "journey/dns/etc-hosts/hosts-file-entry-order",
+    "topic": "109",
+    "stem": "通常の /etc/hosts の対応付け行では、最初に何を書きますか？",
+    "options": [
+      "IP アドレス。",
+      "IPv4のプレフィックス長だけを書く。",
+      "DNS レコードの TTL。",
+      "トランスポートのポート番号。"
+    ],
+    "correct": "A",
+    "feedback": "同じ行で、そのアドレスの後に一つ以上の名前を続けます。"
+  },
+  {
+    "key": "journey/dns/etc-hosts/hosts-file-nss-order",
+    "topic": "109",
+    "stem": "システム resolver が DNS より先に /etc/hosts を参照するかどうかは、何で決まりますか？",
+    "options": [
+      "/etc/services 内のドメイン名の順序で決まる。",
+      "/etc 内のファイル名のアルファベット順。",
+      "宛先の TCP window size。",
+      "Name Service Switch ポリシー内の情報源の順序。"
+    ],
+    "correct": "D",
+    "feedback": "hosts: データベース行が、通常の libc resolver の情報源順を制御します。"
+  },
+  {
+    "key": "journey/dns/etc-hosts/hosts-file-getent-versus-dig",
+    "topic": "109",
+    "stem": "通常のシステム名前解決が hosts ファイルのエントリを認識するか調べるのに適したツールはどれですか？",
+    "options": [
+      "getent ahosts。設定済みの名前サービス情報源を使うから。",
+      "dig。常に最初に /etc/hosts を読むから。",
+      "ip route flush。すべての名前を再構築するから。",
+      "digが毎回最初にローカルのhostsファイルを検索する。"
+    ],
+    "correct": "A",
+    "feedback": "多くのネイティブアプリケーションが使う resolver 経路を反映します。"
+  },
+  {
+    "key": "journey/dns/etc-hosts/hosts-file-test-name",
+    "topic": "109",
+    "stem": "公開サービス名を上書きせず、専用のテスト名を使うのはなぜですか？",
+    "options": [
+      "TCPポート番号を一時的なホスト名として使う。",
+      "実際の通信や認証情報を別経路へ向ける危険を減らせるから。",
+      "専用名によって authoritative DNS zone が自動作成されるから。",
+      "公開名にはドットを含められないから。"
+    ],
+    "correct": "B",
+    "feedback": "ローカル上書きは、その公開名を使うすべてのシステム resolver クライアントへ影響する可能性があります。"
+  },
+  {
+    "key": "journey/dns/etc-hosts/hosts-file-resolv-owner",
+    "topic": "109",
+    "stem": "/etc/resolv.conf を編集する前に何をすべきですか？",
+    "options": [
+      "すべてのディストリビューションが永続設定を直接そこへ保存すると想定する。",
+      "別のサービスが生成・管理しているか特定する。",
+      "resolv.confに手で書いた設定がどの管理方式でも優先される。",
+      "/etc/hosts と全ネットワークルートを削除する。"
+    ],
+    "correct": "B",
+    "feedback": "永続的な DNS server の変更は、稼働中マネージャーの設定へ行います。"
+  },
+  {
+    "key": "journey/dns/what-is-dns/dns-purpose-beyond-address",
+    "topic": "109",
+    "stem": "DNS が単なるホスト名とアドレスの一覧ではないのはなぜですか？",
+    "options": [
+      "名前を持つすべてのアプリケーションの正常性を保証するから。",
+      "すべての Ethernet フレームへ MAC アドレスを恒久的に割り当てるから。",
+      "クライアントに動的なTCPポート番号だけを配布するから。",
+      "複数種類のサービス情報や委任情報を型付きレコードとして保存するから。"
+    ],
+    "correct": "D",
+    "feedback": "アドレス、メール、権威、別名、ポリシー関連のレコードには、それぞれ異なる意味があります。"
+  },
+  {
+    "key": "journey/dns/what-is-dns/dns-trailing-dot",
+    "topic": "109",
+    "stem": "www.example.com. の最後のドットは何を表しますか？",
+    "options": [
+      "DNS root と絶対名。",
+      "すべてのトップレベルドメインに対するワイルドカード。",
+      "IPv4 だけを使うという指示。",
+      "名前解決をIPv4のみに限定する記号。"
+    ],
+    "correct": "A",
+    "feedback": "このドットが、名前付きノードから root までの完全な経路を終端します。"
+  },
+  {
+    "key": "journey/dns/what-is-dns/dns-authoritative-data",
+    "topic": "109",
+    "stem": "委任済み DNS zone の決定的なデータを提供するのは誰ですか？",
+    "options": [
+      "そのアドレスへパケットを運ぶすべてのルーター。",
+      "その zone に設定された authoritative name server。",
+      "直近に問い合わせを転送したルーターに保存されたARP表。",
+      "以前そのサイトを訪れた任意のブラウザー。"
+    ],
+    "correct": "B",
+    "feedback": "委任によって、権威を持って応答する責任のあるサーバーが特定されます。"
+  },
+  {
+    "key": "journey/dns/what-is-dns/dns-cache-ttl-role",
+    "topic": "109",
+    "stem": "DNS レコードの TTL が主に制御するものは何ですか？",
+    "options": [
+      "IP パケットが通過できるルーター数。",
+      "通常の規則で resolver がレコードをキャッシュできる期間。",
+      "アプリケーションが正常でなければならない期間。",
+      "TTLを過ぎると元の権威ゾーンからもレコードが削除される。"
+    ],
+    "correct": "B",
+    "feedback": "キャッシュ期間の長短は、問い合わせ負荷と変更の伝播に影響します。"
+  },
+  {
+    "key": "journey/linux-hardening/host-attack-surface/host-attack-surface-intended-audience",
+    "topic": "110",
+    "stem": "この台帳のうち、公開ネットワークからのアクセスが必要なのはどれですか？",
+    "options": [
+      "保守用 SSH です。",
+      "プレビュー画面です。",
+      "公開のトップページです。",
+      "ソケットの作成日時だけで公開すべき相手を決める。"
+    ],
+    "correct": "C",
+    "feedback": "ホストの外部から訪れる人も利用者に含まれます。"
+  },
+  {
+    "key": "journey/linux-hardening/host-attack-surface/host-attack-surface-mismatch",
+    "topic": "110",
+    "stem": "記載されたポリシーに照らして、見直すべき観測結果はどれですか？",
+    "options": [
+      "サービス名とパッケージ名の大文字小文字の違いだけを見る。",
+      "訪問者がトップページを開けます。",
+      "担当者がホスト上でプレビューを開けます。",
+      "訪問者がプレビュー画面にアクセスできます。"
+    ],
+    "correct": "D",
+    "feedback": "想定する利用者以外にも、画面へのアクセス経路があります。"
+  },
+  {
+    "key": "journey/linux-hardening/host-attack-surface/host-attack-surface-priority-check",
+    "topic": "110",
+    "stem": "プレビューへのアクセスを変更した後、どの二つの結果がそろえば、制限が目的を満たしたと確認できますか？",
+    "options": [
+      "担当者はホスト上で引き続き利用でき、想定外のリモート経路は閉じています。",
+      "画面が引き続きローカルからのリクエストを受け付けます。",
+      "マシンが再起動し、以前と同じホスト名を使っています。",
+      "登録されたユーザーの人数だけを優先順位に使う。"
+    ],
+    "correct": "A",
+    "feedback": "二つの結果を合わせると、必要なアクセスと制限の両方を確認できます。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-least-privilege/linux-least-privilege-read-only-page",
+    "topic": "110",
+    "stem": "この例で、ワーカーにはページへのどの権限が必要ですか？",
+    "options": [
+      "無関係なサービスを管理する権限です。",
+      "閲覧者にコンテンツの削除権限も与える。",
+      "読み取り権限です。",
+      "書き込み権限です。"
+    ],
+    "correct": "C",
+    "feedback": "ファイルを配信するには、その内容を読む必要があります。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-least-privilege/linux-least-privilege-path-boundary",
+    "topic": "110",
+    "stem": "ファイルのモードではワーカーが index.html を読めますが、親ディレクトリに入れません。何を見直しますか？",
+    "options": [
+      "親ディレクトリの名前を隠すだけで書き込みを防げる。",
+      "そのワーカーにディレクトリの通過権限があるかを確認します。",
+      "誰でもページを書き換えられるようにするかを検討します。",
+      "ページのファイルサイズが大きくなっているかを確認します。"
+    ],
+    "correct": "B",
+    "feedback": "ファイルへの権限と、そのパスをたどるための権限の両方が必要です。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-least-privilege/linux-least-privilege-policy-test",
+    "topic": "110",
+    "stem": "保守担当のロールでは、サービスの状態を確認できる必要があります。想定した権限を検証するのに最適な計画はどれですか？",
+    "options": [
+      "すべての管理コマンドが成功することを確認します。",
+      "管理者のログインが成功したことだけを確認する。",
+      "ユーザー名が存在することだけを確認します。",
+      "状態を確認でき、無関係な特権操作は引き続き制限されることを確認します。"
+    ],
+    "correct": "D",
+    "feedback": "必要なアクセスと、想定した権限の境界をともに検証できます。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-listening-services/linux-listening-services-local-listener",
+    "topic": "110",
+    "stem": "この例で、同じホスト上のブラウザーからプレビューを見るには、どのアドレスに接続しますか？",
+    "options": [
+      "0.0.0.0:8091 です。",
+      "無関係なサーバーのポート 80 です。",
+      "ループバックの待受はLANの全端末から同じアドレスで届く。",
+      "127.0.0.1:8091 です。"
+    ],
+    "correct": "D",
+    "feedback": "サービスはそのループバックアドレスとポートで待ち受けています。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-listening-services/linux-listening-services-all-interfaces",
+    "topic": "110",
+    "stem": "あるサービスのアドレスが 127.0.0.1 から 0.0.0.0 に変わりました。ポートは同じです。何が変わりましたか？",
+    "options": [
+      "0.0.0.0は最初に追加された1枚のNICだけを指す。",
+      "より多くの IPv4 インターフェースで待ち受けられます。",
+      "別のポートで待ち受けるようになりました。",
+      "どのネットワークからもすぐにアクセスできることが保証されます。"
+    ],
+    "correct": "B",
+    "feedback": "受信接続を受け付けるローカルアドレスの範囲が広がります。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-listening-services/linux-listening-services-verify-from-client",
+    "topic": "110",
+    "stem": "すべてのローカルインターフェースで待ち受けていることが分かりました。スタッフの端末からアクセスできるかを実際に確認するにはどうしますか？",
+    "options": [
+      "サーバー自身のlocalhostテストで全クライアントからの到達性を確定する。",
+      "許可されたリクエストをスタッフ用ネットワークから送ります。",
+      "ホスト名をもう一度読み取ります。",
+      "リスナーの個数を数えます。"
+    ],
+    "correct": "B",
+    "feedback": "想定するアクセス経路を検証できます。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-security-updates/linux-security-updates-candidate-is-listed",
+    "topic": "110",
+    "stem": "あるパッケージが一覧に表示されました。そこから何が分かりますか？",
+    "options": [
+      "より新しい候補はすべてセキュリティ更新です。",
+      "更新はすでに適用されています。",
+      "APT はインストール済みパッケージについて、より新しい候補を把握しています。",
+      "利用可能と表示されればすでに実行中の版も更新済みである。"
+    ],
+    "correct": "C",
+    "feedback": "これが、ローカルのパッケージ情報が現在示す内容です。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-security-updates/linux-security-updates-reboot-check",
+    "topic": "110",
+    "stem": "長時間稼働するサービスが使うコードの修正がパッケージ更新に含まれます。インストール後に何を確認しますか？",
+    "options": [
+      "パッケージ一覧に更新が残っていないかどうかです。",
+      "インストール前にパッケージ一覧に更新が出ていたかどうかです。",
+      "コマンド履歴を消すと旧カーネルの再起動も完了する。",
+      "更新したコードを使うためにサービスの再起動が必要かどうかです。"
+    ],
+    "correct": "D",
+    "feedback": "稼働中のプロセスは、古いコードを読み込んだままかもしれません。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-security-updates/linux-security-updates-security-verification",
+    "topic": "110",
+    "stem": "サービス更新後、完了の根拠として最適な組み合わせはどれですか？",
+    "options": [
+      "一覧を表示するコマンドが 2 回実行できます。",
+      "一般ユーザーでログインできれば当該修正も適用済みである。",
+      "承認済みのバージョンが動作し、通常の利用を代表するリクエストが成功します。",
+      "保守チケットのタイトルが新しくなっています。"
+    ],
+    "correct": "C",
+    "feedback": "ソフトウェアの状態と、利用者が使うサービスの動作をともに確認できます。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-security-updates/linux-security-updates-final-application",
+    "topic": "110",
+    "stem": "インストール済みのバージョンは修正済みですが、古いプロセスが残っています。何がまだ確認できていませんか？",
+    "options": [
+      "リクエストを処理しているのが更新済みのプログラムかどうかです。",
+      "対象サービスに無関係なパッケージのバージョンだけを記録する。",
+      "マシン上のほかのすべてのプロセスも置き換える必要があるかどうかです。",
+      "更新パッケージがそもそも提供されていたかどうかです。"
+    ],
+    "correct": "A",
+    "feedback": "パッケージ一覧でファイルのバージョンを確認し、プロセスを調べて実際に稼働しているサービスを確認します。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-service-accounts/linux-service-accounts-process-user",
+    "topic": "110",
+    "stem": "選んだプロセスに関連付けられたアカウントは、どのフィールドで分かりますか？",
+    "options": [
+      "-p に渡したプロセス ID です。",
+      "ps が表示するユーザーのフィールドです。",
+      "最後の列にあるコマンド名です。",
+      "設定ファイルの作成者が必ず実行ユーザーである。"
+    ],
+    "correct": "B",
+    "feedback": "ユーザーのフィールドには、そのプロセスの実行ユーザーが表示されます。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-service-accounts/linux-service-accounts-isolate-service",
+    "topic": "110",
+    "stem": "そのサービスの作業に合う権限の与え方はどれですか？",
+    "options": [
+      "site-web がページを読み、自分のログに書き込めるようにします。",
+      "site-web がすべてのリクエストを管理者として処理できるようにします。",
+      "site-web が全ユーザーのファイルを編集できるようにします。",
+      "関係のない全サービスを同じ特権アカウントに集約する。"
+    ],
+    "correct": "A",
+    "feedback": "二つの権限が、説明された二つの作業に対応しています。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-service-accounts/linux-service-accounts-verify-identity",
+    "topic": "110",
+    "stem": "保守ツールによると、管理プロセスは root として動作しています。Web リクエストを処理するアカウントは、どうすれば分かりますか？",
+    "options": [
+      "サービスの表示名とアカウント名が似ていれば実効IDを確認しなくてよい。",
+      "端末を開いた人の名前を確認します。",
+      "サービス設定のファイル名だけを確認します。",
+      "リクエストを処理するワーカープロセスの実行ユーザーを確認します。"
+    ],
+    "correct": "D",
+    "feedback": "対象プロセスを調べると、アカウントと実際の処理を対応付けられます。"
+  },
+  {
+    "key": "journey/logging/authentication-logging/auth-logs-file-location",
+    "topic": "108",
+    "stem": "Linux の認証イベントは、必ずどこに保存されますか？",
+    "options": [
+      "全ディストリビューションが認証ログを /var/log/login.log に固定している。",
+      "すべてのディストリビューションの /var/log/auth.log。",
+      "ローカルのロギングポリシーが選んだ宛先。",
+      "各ユーザーの shell history file 内。"
+    ],
+    "correct": "C",
+    "feedback": "file、journal、集中 collector はディストリビューションと設定によって異なります。"
+  },
+  {
+    "key": "journey/logging/authentication-logging/auth-logs-uid-inference",
+    "topic": "108",
+    "stem": "このレコードの uid=1000 から何が分かりますか？",
+    "options": [
+      "ログ中のUIDだけで実際に操作した人物を一意に断定する。",
+      "開始プロセスに関連付けられた数値 account identity。",
+      "root password が 1,000 回間違って入力された。",
+      "イベントが TCP port 1000 から発生した。"
+    ],
+    "correct": "B",
+    "feedback": "操作を人へ帰属させるには、追加の session と account の証拠が必要です。"
+  },
+  {
+    "key": "journey/logging/authentication-logging/auth-logs-failed-attempts",
+    "topic": "108",
+    "stem": "失敗ログインの繰り返しは何と相関させるべきですか？",
+    "options": [
+      "source、target account、method、timing、成功 session。",
+      "アカウントが確実に侵害されたという結論。",
+      "失敗回数から相手がパスワードを知っていたと断定する。",
+      "ディスクの空き容量だけ。"
+    ],
+    "correct": "A",
+    "feedback": "これらの詳細は、設定誤り、ユーザー操作ミス、scan、不正アクセスの区別に役立ちます。"
+  },
+  {
+    "key": "journey/logging/authentication-logging/auth-logs-preservation",
+    "topic": "108",
+    "stem": "調査中の認証証拠はどのように扱うべきですか？",
+    "options": [
+      "原本を保持し、export copy を保護する。",
+      "誰でもユーザーを特定できるよう、完全なログを公開する。",
+      "分かりやすくするため、元ファイルの疑わしい行を編集する。",
+      "時刻情報を消して本文だけ残すと記録の前後関係を正確に復元できる。"
+    ],
+    "correct": "A",
+    "feedback": "セキュリティログには integrity と confidentiality の両方が重要です。"
+  },
+  {
+    "key": "journey/logging/general-logging/general-logs-universal-file",
+    "topic": "108",
+    "stem": "すべての Linux ホストに /var/log/messages があると想定すべきでないのはなぜですか？",
+    "options": [
+      "Linux では各ディスクに一つのログファイルしか置けないから。",
+      "そのパスがユーザー文書専用に予約されているから。",
+      "一般ログの宛先は、ローカルの collector と routing policy に依存するから。",
+      "どのLinuxでも /var/log/general が全イベントの唯一の保存先である。"
+    ],
+    "correct": "C",
+    "feedback": "journal-only system や異なる syslog 設定では、別の宛先を使います。"
+  },
+  {
+    "key": "journey/logging/general-logging/general-logs-tail-f-capability",
+    "topic": "108",
+    "stem": "制御された再現中、tail -F は何に役立ちますか？",
+    "options": [
+      "通常の rotation で置き換わった後も、名前付きファイルを追うこと。",
+      "ファイルの過去の全版を自動的に復元する。",
+      "すべてのログ severity を debug へ変更すること。",
+      "別プログラムなしで圧縮 archive を復号すること。"
+    ],
+    "correct": "A",
+    "feedback": "名前による再試行動作により、有効ファイルが rename・再作成された後も追跡を続けやすくなります。"
+  },
+  {
+    "key": "journey/logging/general-logging/general-logs-context-lines",
+    "topic": "108",
+    "stem": "一致した error の周辺行を含めるのはなぜですか？",
+    "options": [
+      "現在の一致行より後の1行だけで発生前の状態まで推定する。",
+      "サービス設定が自動的に変更されるから。",
+      "文脈があれば最初の一致が root cause だと保証されるから。",
+      "先行イベントが後の失敗を説明する可能性があるから。"
+    ],
+    "correct": "D",
+    "feedback": "時間的な文脈により、一つの文字列を障害全体とみなさず、事象の順序を再構築できます。"
+  },
+  {
+    "key": "journey/logging/general-logging/general-logs-rotation-boundary",
+    "topic": "108",
+    "stem": "障害が log rotation をまたぐ場合、何を確認すべきですか？",
+    "options": [
+      "現在の1ファイルに見つからなければそのイベントは発生していない。",
+      "レコード timestamp を無視したファイル名だけ。",
+      "新しく作られた空の有効ファイルだけ。",
+      "イベント時刻順に並べた有効ログと archive ログ。"
+    ],
+    "correct": "D",
+    "feedback": "関係する一連の事象が、現在と rotation 済みファイルに分割されている場合があります。"
+  },
+  {
+    "key": "journey/logging/kernel-logging/kernel-log-ring-buffer-limit",
+    "topic": "108",
+    "stem": "古いカーネルイベントが現在の dmesg 出力にない場合があるのはなぜですか？",
+    "options": [
+      "dmesg が表示後に全行を恒久的に削除するから。",
+      "有限の ring buffer が上書きした可能性があるから。",
+      "古い内容もディスクの空きに関係なく永遠にバッファーに残る。",
+      "カーネルイベントには一文字しか含められないから。"
+    ],
+    "correct": "B",
+    "feedback": "メモリ内 buffer が保持できるカーネルメッセージデータの量には上限があります。"
+  },
+  {
+    "key": "journey/logging/kernel-logging/kernel-log-timestamp-caution",
+    "topic": "108",
+    "stem": "変換済み dmesg の wall-clock timestamp を慎重に扱うべきなのはなぜですか？",
+    "options": [
+      "異なる起動の相対時刻を起動IDなしで直接比較する。",
+      "時刻ではなくファイルシステムの空き容量を示すから。",
+      "常に別のマシンを参照するから。",
+      "変化し得る時計へ boot-relative time を対応付けているから。"
+    ],
+    "correct": "D",
+    "feedback": "時刻同期や手動変更により、表示された wall time が誤解を招く場合があります。"
+  },
+  {
+    "key": "journey/logging/kernel-logging/kernel-log-previous-boot",
+    "topic": "108",
+    "stem": "保存されている一つ前の boot のカーネルメッセージを要求するコマンドはどれですか？",
+    "options": [
+      "journalctl -k -b -1",
+      "dmesg --clear で前回の起動記録に切り替える。",
+      "dmesg --clear",
+      "journalctl -u kernel -f"
+    ],
+    "correct": "A",
+    "feedback": "kernel filter と boot offset のマイナス 1 により、一つ前の保存済み boot を選びます。"
+  },
+  {
+    "key": "journey/logging/kernel-logging/kernel-log-warning-response",
+    "topic": "108",
+    "stem": "一つのカーネル warning 行に対する最善の対応はどれですか？",
+    "options": [
+      "周辺イベントおよび現在の subsystem 状態と相関させる。",
+      "警告の重要度だけから物理故障の原因を確定する。",
+      "マシン全体を交換する必要があると判断する。",
+      "読み込まれている全 driver を直ちに unload する。"
+    ],
+    "correct": "A",
+    "feedback": "修正操作を選ぶ前に、文脈と再現可能な影響が必要です。"
+  },
+  {
+    "key": "journey/logging/managing-log-files/logrotate-not-backup",
+    "topic": "108",
+    "stem": "log rotation が backup や archival の代わりにならないのはなぜですか？",
+    "options": [
+      "ローテーション先が同じディスクでも故障に備えた独立コピーになる。",
+      "rotation が image file しか処理できないから。",
+      "rotation 済みファイルもローカル retention とホスト障害の影響を受けるから。",
+      "すべての rotation が全世代を永久に保持するから。"
+    ],
+    "correct": "C",
+    "feedback": "rotation は作業ログの世代を制御しますが、独立した永続コピーは作りません。"
+  },
+  {
+    "key": "journey/logging/managing-log-files/logrotate-rotate-seven",
+    "topic": "108",
+    "stem": "rotate 7 は何を指定しますか？",
+    "options": [
+      "全 rotation 済みファイルの権限を mode 0007 にする。",
+      "曜日を7番に固定する。",
+      "policy の下で最大 7 世代の rotation 済みファイルを保持する。",
+      "アプリケーションを一日 7 回実行する。"
+    ],
+    "correct": "C",
+    "feedback": "設定された retention を超えると、古い世代が削除されます。"
+  },
+  {
+    "key": "journey/logging/managing-log-files/logrotate-open-descriptor",
+    "topic": "108",
+    "stem": "rotation 後にアプリケーションへ reopen signal が必要な場合があるのはなぜですか？",
+    "options": [
+      "compression が自動的に全アプリケーションプロセスを停止するから。",
+      "開いている descriptor が rename 済みファイルを参照し続けるから。",
+      "カーネルが二つ目のログファイル作成を禁止するから。",
+      "名前を変更すると書き込み中の記述子が自動で新ファイルに移動する。"
+    ],
+    "correct": "B",
+    "feedback": "reopen すると、以後の write が新しく作られた有効パスを使います。"
+  },
+  {
+    "key": "journey/logging/managing-log-files/logrotate-debug-mode",
+    "topic": "108",
+    "stem": "logrotate -d から何が得られますか？",
+    "options": [
+      "log file と state を変更しない診断評価。",
+      "-d はデバッグ結果を表示しつつ実際のログも必ず切り替える。",
+      "policy を無視した強制 production rotation。",
+      "期限切れログすべての恒久的な削除。"
+    ],
+    "correct": "A",
+    "feedback": "構文と判断を最初に確認する適切な方法で、その後に管理された実動検証を行います。"
+  },
+  {
+    "key": "journey/logging/managing-log-files/logrotate-journal-retention",
+    "topic": "108",
+    "stem": "logrotate rule は systemd journal の retention も自動的に強制しますか？",
+    "options": [
+      "テキストログ用のrotate回数だけでjournaldの全履歴を管理する。",
+      "はい。全ログが一つの retention engine を共有するからです。",
+      "はい。ただしテキストログがない場合だけです。",
+      "いいえ。journal storage には独自の設定と上限があります。"
+    ],
+    "correct": "D",
+    "feedback": "logrotate が管理するのは、file policy で選択したパスだけです。"
+  },
+  {
+    "key": "journey/logging/syslog/syslog-warning-selector",
+    "topic": "108",
+    "stem": "従来の daemon.warning という selector は通常何に一致しますか？",
+    "options": [
+      "テキストに daemon という単語を含むメッセージだけ。",
+      "全 facility のすべての debug メッセージ。",
+      "warning および、それより重大な daemon メッセージ。",
+      "warning は数値が大きい全ての重要度だけを選ぶ。"
+    ],
+    "correct": "C",
+    "feedback": "priority selector は指定 severity と、それより緊急度の高い level を含みます。"
+  },
+  {
+    "key": "journey/logging/syslog/syslog-selector-action",
+    "topic": "108",
+    "stem": "従来の rsyslog rule で action に当たるのはどれですか？",
+    "options": [
+      "右側の宛先または操作。",
+      "アクションはTCPポート番号だけを指定する欄である。",
+      "左側の facility と severity の式。",
+      "パッケージバージョンを説明するコメント。"
+    ],
+    "correct": "A",
+    "feedback": "action は、選択済みレコードを file、remote target などのどの出力へ送るか決めます。"
+  },
+  {
+    "key": "journey/logging/syslog/syslog-logger-tag",
+    "topic": "108",
+    "stem": "logger -t lesson-test は送信メッセージへ何を追加しますか？",
+    "options": [
+      "古いテストレコードを削除する要求。",
+      "logger -p のfacility名を指定すると任意のタグが必ず付く。",
+      "lesson-test というメッセージ tag。",
+      "5 分間の配送遅延。"
+    ],
+    "correct": "C",
+    "feedback": "固有 tag によって、設定済み宛先内の管理されたイベントを見つけやすくなります。"
+  },
+  {
+    "key": "journey/logging/syslog/syslog-change-verification",
+    "topic": "108",
+    "stem": "新しい routing rule が機能する十分な証拠はどれですか？",
+    "options": [
+      "検証に合格し、tag 付きテストが全予定宛先へ届く。",
+      "送信側から受信側へ ping が届く。",
+      "設定の構文が通れば転送先での受信も確認済みである。",
+      "設定ファイルの更新時刻が新しい。"
+    ],
+    "correct": "A",
+    "feedback": "静的検証と、観測できるエンドツーエンドのイベントの両方が必要です。"
+  },
+  {
+    "key": "journey/logging/system-logging/system-logging-distinct-roles",
+    "topic": "108",
+    "stem": "受信したメッセージをどこへ保存または転送するか決めるものはどれですか？",
+    "options": [
+      "動作中カーネルイメージのファイル名。",
+      "journaldが起動していればテキストのsyslogファイルも必ずある。",
+      "routing と retention の設定。",
+      "端末の現在の作業ディレクトリ。"
+    ],
+    "correct": "C",
+    "feedback": "収集から保存までの規則が、宛先と保持動作を決めます。"
+  },
+  {
+    "key": "journey/logging/system-logging/system-logging-file-absence",
+    "topic": "108",
+    "stem": "/var/log/syslog がない場合、必ず何を意味しますか？",
+    "options": [
+      "ファイルが見つからなければカーネルがログ機能を持っていない。",
+      "すべてのアプリケーションが停止している。",
+      "カーネルが一度もメッセージを出していない。",
+      "ホストが別の設定済みロギング先を使っている可能性がある。"
+    ],
+    "correct": "D",
+    "feedback": "journal-only system や別の syslog policy では、このファイルを作る必要がありません。"
+  },
+  {
+    "key": "journey/logging/system-logging/system-logging-current-boot",
+    "topic": "108",
+    "stem": "journalctl の問い合わせを現在の boot に限定するオプションはどれですか？",
+    "options": [
+      "-u",
+      "journalctl --list-boots で現在の全メッセージ本文を読む。",
+      "-b",
+      "-f"
+    ],
+    "correct": "C",
+    "feedback": "引数なしの boot selector は現在の boot を選びます。"
+  },
+  {
+    "key": "journey/logging/system-logging/system-logging-export-safety",
+    "topic": "108",
+    "stem": "ログの抜粋を外部共有する前に何をすべきですか？",
+    "options": [
+      "ログの優先度がinfoなら個人情報は含まれないとみなす。",
+      "元のログを誰でも書き込み可能にする。",
+      "秘密情報と機密性の高い識別情報がないか確認する。",
+      "すべての timestamp を無作為な値へ置き換える。"
+    ],
+    "correct": "C",
+    "feedback": "ログには運用情報や個人データが含まれることが多く、管理された redaction が必要です。"
+  },
+  {
+    "key": "journey/network-basics/application-layer/application-layer-protocol-role",
+    "topic": "109",
+    "stem": "アプリケーションプロトコルが主に定義するものは何ですか？",
+    "options": [
+      "インターネット上の各ルーターが独自に選ぶ経路。",
+      "アプリケーションプロトコルが各フレームの宛先MACを決定する。",
+      "すべての Ethernet ケーブルの電圧。",
+      "サービスメッセージの意味と交換規則。"
+    ],
+    "correct": "D",
+    "feedback": "相互運用には、共通の構文、意味、状態の動作が必要です。"
+  },
+  {
+    "key": "journey/network-basics/application-layer/application-layer-client-role",
+    "topic": "109",
+    "stem": "一般的な要求・応答の交換で、プログラムをクライアントにするものは何ですか？",
+    "options": [
+      "サービスへの要求を開始すること。",
+      "サーバーではなくノート PC 上で動くこと。",
+      "宛先 IP プレフィックスを所有すること。",
+      "クライアントとは常にLANで一番小さいIPアドレスの機器である。"
+    ],
+    "correct": "A",
+    "feedback": "クライアントとサーバーは対話の役割で、1つのホストがサービスごとに同時に異なる役割を担えます。"
+  },
+  {
+    "key": "journey/network-basics/application-layer/application-layer-port-limit",
+    "topic": "109",
+    "stem": "開いている TCP ポート 443 だけで証明できることは何ですか？",
+    "options": [
+      "DNS が IPv6 アドレスを返せない。",
+      "ポート番号が一致すればアプリケーションの設定も正しい。",
+      "正しく設定された HTTPS アプリケーションであることが確実である。",
+      "あるプロセスがそこで TCP 端点を受け入れたが、アプリケーション動作はさらにテストが必要である。"
+    ],
+    "correct": "D",
+    "feedback": "プロトコル交換と TLS 検証の方が、より強いアプリケーション層の証拠になります。"
+  },
+  {
+    "key": "journey/network-basics/application-layer/application-layer-tls-limit",
+    "topic": "109",
+    "stem": "TLS 証明書の検証成功は何を確立しますか？",
+    "options": [
+      "TLSによって保存先のファイル権限も自動的に保護される。",
+      "どのルーターも後続パケットを絶対に捨てないこと。",
+      "全ユーザーが全リソースへ許可されること。",
+      "検証した名前に対する通信相手の識別と、認証済みの安全な通信路。"
+    ],
+    "correct": "D",
+    "feedback": "アプリケーションの認可と内容の正しさには、別の検査が必要です。"
+  },
+  {
+    "key": "journey/network-basics/dhcp-overview/dhcp-result-verification",
+    "topic": "109",
+    "stem": "DHCP リースの受け入れ後に確認すべきものは何ですか？",
+    "options": [
+      "アドレス、経路、DNS、リース詳細。",
+      "リースを受けたら経路とDNSの確認は不要になる。",
+      "表示されたインターフェース名だけ。",
+      "キーボードが反応するかだけ。"
+    ],
+    "correct": "A",
+    "feedback": "利用可能な設定は複数のオプションと、適用されたシステム状態に依存します。"
+  },
+  {
+    "key": "journey/network-basics/dhcp-overview/dhcp-ipv6-default-router",
+    "topic": "109",
+    "stem": "IPv6 ホストは通常、既定ルーター情報をどこから得ますか？",
+    "options": [
+      "IPv6 Router Advertisement。",
+      "Ethernet の FCS トレーラー。",
+      "IPv4 の DHCPACK だけ。",
+      "IPv6のデフォルトルーターは常にIPv4用DHCPのrouterオプションで決まる。"
+    ],
+    "correct": "A",
+    "feedback": "DHCPv6 はほかの設定を提供できますが、ルーターは Neighbor Discovery を通じて自身を通知します。"
+  },
+  {
+    "key": "journey/network-basics/link-layer/link-layer-fcs-purpose",
+    "topic": "109",
+    "stem": "Ethernet のフレームチェックシーケンスは何に使いますか？",
+    "options": [
+      "TCP ポートでアプリケーションを選択する。",
+      "ルーティングされる全ホップでペイロードを暗号化する。",
+      "リンク上のフレーム破損を検出する。",
+      "TCPのアプリケーションの身元を検証する。"
+    ],
+    "correct": "C",
+    "feedback": "受信側は整合性検査に失敗したフレームを破棄できます。"
+  },
+  {
+    "key": "journey/network-basics/link-layer/link-layer-switch-learning",
+    "topic": "109",
+    "stem": "Ethernet スイッチは通常、フレームから何を学習しますか？",
+    "options": [
+      "すべてのルーターが持つ完全なインターネット経路表。",
+      "スイッチポートに対応する送信元 MAC アドレス。",
+      "宛先のIPから全ポートのMACを一度に学習する。",
+      "アプリケーションのパスワードと HTTP Cookie。"
+    ],
+    "correct": "B",
+    "feedback": "この学習で、後の既知ユニキャスト通信に使う転送テーブルを構築します。"
+  },
+  {
+    "key": "journey/network-basics/link-layer/link-layer-remote-destination-mac",
+    "topic": "109",
+    "stem": "リンク外の IPv4 宛先に対して、ホストが使う MAC アドレスはどれですか？",
+    "options": [
+      "TCP 宛先ポートから導いた MAC アドレス。",
+      "選択した次ホップルーターの MAC アドレス。",
+      "すべてのルーターを越えたリモートサーバーの MAC アドレス。",
+      "離れたサーバーのMACを全ルーターが最後まで維持する。"
+    ],
+    "correct": "B",
+    "feedback": "IP パケットはリモートホスト宛てのまま、ローカルフレームはルーター宛てになります。"
+  },
+  {
+    "key": "journey/network-basics/link-layer/link-layer-stale-neighbor",
+    "topic": "109",
+    "stem": "STALE の近隣エントリーは何を示しますか？",
+    "options": [
+      "近隣がファイアウォールで永久に遮断されている。",
+      "DNSサーバーのTTLを0にすると近隣キャッシュが必ず直る。",
+      "キャッシュした対応に最近の到達性確認がない。",
+      "MAC アドレスをバックアップとしてディスクへ書き込んだ。"
+    ],
+    "correct": "C",
+    "feedback": "スタックは引き続き利用でき、必要に応じて到達性検出を行います。"
+  },
+  {
+    "key": "journey/network-basics/link-layer/link-layer-router-reframing",
+    "topic": "109",
+    "stem": "ルーターで Ethernet フレームが変わる通常の転送中に、変わらないものはどれですか？",
+    "options": [
+      "NAT などのミドルボックスが変更しない限り、IP 宛先。",
+      "ルーターは各ホップで同じイーサネットヘッダーをそのまま転送する。",
+      "受信フレームのチェックシーケンス。",
+      "全リンク上の宛先 MAC アドレス。"
+    ],
+    "correct": "A",
+    "feedback": "通常のルーターはホップ内のフレームを置き換えながら、最終 IP 宛先へ向けて転送します。"
+  },
+  {
+    "key": "journey/network-basics/network-addressing/network-addressing-mac-scope",
+    "topic": "109",
+    "stem": "パケット配送における Ethernet MAC アドレスの通常の範囲はどこですか？",
+    "options": [
+      "アプリケーションのテキスト符号化だけ。",
+      "最終的なインターネットサーバーまでの全ルーターホップ。",
+      "現在のローカルリンク。",
+      "インターネット全体の経路を選ぶための階層アドレスである。"
+    ],
+    "correct": "C",
+    "feedback": "ルーターは後続ホップ用に新しいリンク層フレームを作ります。"
+  },
+  {
+    "key": "journey/network-basics/network-addressing/network-addressing-ipv4-size",
+    "topic": "109",
+    "stem": "IPv4 アドレスの大きさはどれですか？",
+    "options": [
+      "4オクテットの32ビット。",
+      "16オクテットの128ビット。",
+      "48ビット",
+      "1つの16進数字の4ビット。"
+    ],
+    "correct": "A",
+    "feedback": "表示される各10進要素が8ビットを表します。"
+  },
+  {
+    "key": "journey/network-basics/network-addressing/network-addressing-getent-purpose",
+    "topic": "109",
+    "stem": "名前解決の確認で getent ahosts を使う理由は何ですか？",
+    "options": [
+      "返されたアドレスを全インターフェースへ永久に割り当てる。",
+      "返された全ホスト上でアプリケーションが正常だと保証する。",
+      "DNSの権威ゾーンを転送する。",
+      "システムで設定された名前サービス経路へアドレスを問い合わせる。"
+    ],
+    "correct": "D",
+    "feedback": "ホストの方針に従い、ローカルファイルや DNS などを含められます。"
+  },
+  {
+    "key": "journey/network-basics/network-addressing/network-addressing-ip-link-versus-address",
+    "topic": "109",
+    "stem": "割り当て済み IP アドレスを中心に表示するコマンドはどれですか？",
+    "options": [
+      "pwd",
+      "ip -brief link だけ。",
+      "ip -brief address",
+      "ip linkだけで全IPv4プレフィックスの割り当てまで表示する。"
+    ],
+    "correct": "C",
+    "feedback": "address オブジェクトはインターフェースの IPv4・IPv6 割り当てを表示します。"
+  },
+  {
+    "key": "journey/network-basics/network-basics/network-basics-host-interface",
+    "topic": "109",
+    "stem": "ネットワークインターフェースとは何ですか？",
+    "options": [
+      "ホストがネットワークまたは仮想リンクへ接続する点。",
+      "インターフェースは必ずホスト本体と同じ1個のIPを持つ。",
+      "インターネット上の全パケットを永久保存したコピー。",
+      "ISP の請求書に付ける人間向けの別名。"
+    ],
+    "correct": "A",
+    "feedback": "1つのホストは、別々の設定を持つ複数の物理・仮想インターフェースを持てます。"
+  },
+  {
+    "key": "journey/network-basics/network-basics/network-basics-wlan-relationship",
+    "topic": "109",
+    "stem": "WLAN と LAN はどのような関係ですか？",
+    "options": [
+      "すべての無線LANはIPルーティングを不要にする。",
+      "WLAN は無線形式のローカルエリアネットワークである。",
+      "WLAN はルーターが使うディスクパーティションである。",
+      "WLAN は常に別の世界規模インターネットである。"
+    ],
+    "correct": "B",
+    "feedback": "無線リンクと有線リンクを1つのローカルブロードキャストドメインへブリッジすることもできます。"
+  },
+  {
+    "key": "journey/network-basics/network-basics/network-basics-router-role",
+    "topic": "109",
+    "stem": "ルーターを定義する役割は何ですか？",
+    "options": [
+      "ルーターは送信元のユーザー名で転送先を選ぶ。",
+      "ネットワーク層のネットワーク間でパケットを転送する。",
+      "DNS を参照せず全ホスト名を変換する。",
+      "全利用者のファイルを必ずバックアップとして保存する。"
+    ],
+    "correct": "B",
+    "feedback": "ルーティングは IP ネットワーク境界を越える次のホップを選びます。"
+  },
+  {
+    "key": "journey/network-basics/network-basics/network-basics-router-frame",
+    "topic": "109",
+    "stem": "ルーターホップでは通常、リンク層のフレームに何が起こりますか？",
+    "options": [
+      "受信フレームを外し、次のリンク用のフレームを作る。",
+      "同じ Ethernet フレームがインターネット全体を変更なしで渡る。",
+      "アプリケーションが IP アドレスを永久に削除する。",
+      "別リンクへ転送するときもフレームの宛先MACは書き換わらない。"
+    ],
+    "correct": "A",
+    "feedback": "転送する IP パケットを、送信インターフェースに適した新しいリンク層フレームへ入れます。"
+  },
+  {
+    "key": "journey/network-basics/network-layer/network-layer-ip-service",
+    "topic": "109",
+    "stem": "IP 自体が提供する配送サービスはどれですか？",
+    "options": [
+      "ベストエフォートのパケット配送。",
+      "アプリケーショントランザクションの確定保証。",
+      "1本の物理ケーブルの永久予約。",
+      "すべてのデータグラムの到着と順序をIP単体で保証する。"
+    ],
+    "correct": "A",
+    "feedback": "必要な復旧や順序は上位層またはアプリケーションが追加します。"
+  },
+  {
+    "key": "journey/network-basics/network-layer/network-layer-prefix-decision",
+    "topic": "109",
+    "stem": "IPv4 宛先がリンク上にあるかをホストが判断する助けになるものはどれですか？",
+    "options": [
+      "Ethernet ケーブルの色。",
+      "ホスト名の末尾だけで同一リンクかどうかを決める。",
+      "宛先アプリケーションのパスワード。",
+      "設定済みのプレフィックスとルーティングテーブル。"
+    ],
+    "correct": "D",
+    "feedback": "ホストは接続済みプレフィックスを含む経路と宛先を比較します。"
+  },
+  {
+    "key": "journey/network-basics/network-layer/network-layer-longest-prefix",
+    "topic": "109",
+    "stem": "同じ宛先へ到達できる経路のうち、通常どれが優先されますか？",
+    "options": [
+      "最も具体的に一致するプレフィックスを持つ経路。",
+      "プレフィックスに関係なく最も古い経路。",
+      "インターフェース名がアルファベット順で最初の経路。",
+      "一致する中で最も短いプレフィックスだけが選ばれる。"
+    ],
+    "correct": "A",
+    "feedback": "最長プレフィックス一致は、一致する最も狭いアドレス範囲の経路を選びます。"
+  },
+  {
+    "key": "journey/network-basics/network-layer/network-layer-hop-limit",
+    "topic": "109",
+    "stem": "ルーターが TTL または Hop Limit を減らすのはなぜですか？",
+    "options": [
+      "パケットが永久にループするのを防ぐため。",
+      "アプリケーションのファイル権限を増やすため。",
+      "全パケットを IPv4 から IPv6 へ変換するため。",
+      "ホップごとに1ずつ増え、最大値で破棄される。"
+    ],
+    "correct": "A",
+    "feedback": "有限のホップ数により、継続するルーティングループでも最終的にパケットを破棄できます。"
+  },
+  {
+    "key": "journey/network-basics/osi-model/osi-network-layer-number",
+    "topic": "109",
+    "stem": "論理アドレスとネットワーク間転送を扱う OSI 層はどれですか？",
+    "options": [
+      "第3層、ネットワーク層。",
+      "第1層、物理層。",
+      "第7層、アプリケーション層。",
+      "5"
+    ],
+    "correct": "A",
+    "feedback": "ネットワーク層は論理アドレスとネットワーク間転送を表します。"
+  },
+  {
+    "key": "journey/network-basics/osi-model/osi-model-purpose",
+    "topic": "109",
+    "stem": "日常のトラブルシューティングで OSI モデルが最も役立つ用途はどれですか？",
+    "options": [
+      "OSI参照モデルがすべての実装で単一の通信規格を義務づける。",
+      "ネットワーク機能を分類する共通の方法を提供する。",
+      "すべてのパケットキャプチャーを図へ置き換える。",
+      "すべてのプロトコルに必ず7個のヘッダーがあると保証する。"
+    ],
+    "correct": "B",
+    "feedback": "議論する機能領域をチームが絞り込むのに役立ちます。"
+  },
+  {
+    "key": "journey/network-basics/osi-model/osi-tcpip-mapping",
+    "topic": "109",
+    "stem": "OSI と TCP/IP の層の対応は、どう解釈すべきですか？",
+    "options": [
+      "OSIの各層とTCP/IPの各層が常に1対1に一致する。",
+      "すべてのプロトコルが従う厳密な規則として。",
+      "TCP/IP が通信上で必ず7層を使う証拠として。",
+      "機能モデル間のおおよその比較として。"
+    ],
+    "correct": "D",
+    "feedback": "両モデルは一部の責任を異なる形でまとめます。"
+  },
+  {
+    "key": "journey/network-basics/osi-model/osi-link-success-limit",
+    "topic": "109",
+    "stem": "ローカル Ethernet リンクが動作することで証明できることは何ですか？",
+    "options": [
+      "リンクが上がれば名前解決とアプリケーション認証も成功する。",
+      "関連するローカルリンクの条件だけが動作する。",
+      "すべてのリモート HTTP サービスが正常である。",
+      "DNS に誤ったレコードがない。"
+    ],
+    "correct": "B",
+    "feedback": "ルーティング、トランスポート、名前、安全性、アプリケーションの障害は残り得ます。"
+  },
+  {
+    "key": "journey/network-basics/tcp-ip-model/tcpip-http-layer",
+    "topic": "109",
+    "stem": "HTTP は通常、TCP/IP のどの層に分類されますか？",
+    "options": [
+      "リンク層。",
+      "インターネット層。",
+      "ネットワークインターフェース層。",
+      "アプリケーション層。"
+    ],
+    "correct": "D",
+    "feedback": "HTTP はアプリケーションの要求と応答の意味を定義します。"
+  },
+  {
+    "key": "journey/network-basics/tcp-ip-model/tcpip-udp-property",
+    "topic": "109",
+    "stem": "TCP ではなく UDP の性質はどれですか？",
+    "options": [
+      "異なる IP ネットワーク間でパケットをルーティングする。",
+      "1つのバイトストリームの順序付き配信を保証する。",
+      "組み込みの再送保証を持たない独立したデータグラム。",
+      "UDPは通信開始前に必ず三者間ハンドシェイクを完了する。"
+    ],
+    "correct": "C",
+    "feedback": "UDP を使うアプリケーションが、信頼性を追加するか、どう追加するかを決めます。"
+  },
+  {
+    "key": "journey/network-basics/tcp-ip-model/tcpip-router-layer",
+    "topic": "109",
+    "stem": "ルーターが使う IP 宛先を提供する層はどれですか？",
+    "options": [
+      "アプリケーション層。",
+      "アプリケーションのメッセージ境界だけを見る層。",
+      "リンク層。",
+      "インターネット層。"
+    ],
+    "correct": "D",
+    "feedback": "IP ヘッダーにルーティング転送で使うネットワーク層の宛先が含まれます。"
+  },
+  {
+    "key": "journey/network-basics/tcp-ip-model/tcpip-link-scope",
+    "topic": "109",
+    "stem": "リンク層フレームの通常の範囲はどこですか？",
+    "options": [
+      "送信元プロセスのメモリ内だけ。",
+      "世界中のインターネット上の全アプリケーションセッション。",
+      "1つのローカルリンクまたはホップ。",
+      "端から端まですべてのルーターを跨ぐ単一のMAC配送。"
+    ],
+    "correct": "C",
+    "feedback": "ルーターは受信フレームを外し、次のリンク用のフレームを作ります。"
+  },
+  {
+    "key": "journey/network-basics/transport-layer/transport-layer-many-clients",
+    "topic": "109",
+    "stem": "1つの TCP サーバーポートが複数のクライアントを同時に扱えるのはなぜですか？",
+    "options": [
+      "IP が配送前に全送信元アドレスを削除するから。",
+      "サーバーが各パケットの後にポート名を永久に変更するから。",
+      "接続先ポートが同じなら全クライアントのソケットを区別できない。",
+      "各接続が端点アドレスとポートの異なる組み合わせを持つから。"
+    ],
+    "correct": "D",
+    "feedback": "完全なトランスポートの組み合わせが、同じ待ち受けポートを共有する同時接続を区別します。"
+  },
+  {
+    "key": "journey/network-basics/transport-layer/transport-layer-tcp-boundaries",
+    "topic": "109",
+    "stem": "TCP ではアプリケーションメッセージの境界はどうなりますか？",
+    "options": [
+      "send1回は常にrecv1回と同じ境界で届く。",
+      "書き込み境界を保持せず、順序付きバイトストリームとして公開する。",
+      "各メッセージを DNS レコードへ変換する。",
+      "各書き込みが必ず1個の IP パケットと1回の読み取りになる。"
+    ],
+    "correct": "B",
+    "feedback": "メッセージの区切りやサイズはアプリケーションプロトコルが定義します。"
+  },
+  {
+    "key": "journey/network-basics/transport-layer/transport-layer-handshake-order",
+    "topic": "109",
+    "stem": "通常の TCP 3ウェイハンドシェイクの順序はどれですか？",
+    "options": [
+      "SYN、SYN-ACK、ACK。",
+      "SYN、FIN、RST。",
+      "ACK、FIN、SYNの順。",
+      "ACK、ACK、SYN。"
+    ],
+    "correct": "A",
+    "feedback": "双方向の初期接続状態を同期し、確認応答します。"
+  },
+  {
+    "key": "journey/network-basics/transport-layer/transport-layer-udp-boundaries",
+    "topic": "109",
+    "stem": "UDP がアプリケーションへ提供する性質はどれですか？",
+    "options": [
+      "送信したデータグラム間の境界を保持すること。",
+      "複数のデータグラムを必ず1本のバイトストリームとして連結する。",
+      "自動再送される順序付きバイトストリーム。",
+      "固定期限までの配送保証。"
+    ],
+    "correct": "A",
+    "feedback": "失われない限り、受信 UDP データグラムは送信した1個のデータグラムに対応します。"
+  },
+  {
+    "key": "journey/network-basics/transport-layer/transport-layer-listener-proof",
+    "topic": "109",
+    "stem": "待ち受け中の TCP ソケットが確立する事実は何ですか？",
+    "options": [
+      "ローカルプロセスが一致する TCP 接続を受け入れる準備をしている。",
+      "LISTENなら別ネットワークの全ホストから応答を受け取れる。",
+      "アプリケーションが全ヘルスチェックに合格した。",
+      "すべてのリモートファイアウォールが接続を許可する。"
+    ],
+    "correct": "A",
+    "feedback": "リモート到達性と正しいアプリケーション応答は別の問題です。"
+  },
+  {
+    "key": "journey/network-config/network-manager/networkmanager-device-profile",
+    "topic": "109",
+    "stem": "NetworkManager の接続プロファイルとは何ですか？",
+    "options": [
+      "すべての通信フローから取得したパケット。",
+      "プロファイルはNICの製造番号そのもので変更できない。",
+      "ネットワークカードにはんだ付けされた物理コネクター。",
+      "デバイス上で有効化できる、保存済みの設定一式。"
+    ],
+    "correct": "D",
+    "feedback": "プロファイルは、カーネルのインターフェースオブジェクトとは別に永続設定を保持します。"
+  },
+  {
+    "key": "journey/network-config/network-manager/networkmanager-active-command",
+    "topic": "109",
+    "stem": "有効な NetworkManager プロファイルを一覧表示するコマンドはどれですか？",
+    "options": [
+      "nmcli connection show --active",
+      "ip route flush table all",
+      "nmcli device delete --all",
+      "nmcli connection delete --active"
+    ],
+    "correct": "A",
+    "feedback": "保存済み接続を、現在有効化されているものだけに絞って表示します。"
+  },
+  {
+    "key": "journey/network-config/network-manager/networkmanager-modify-versus-up",
+    "topic": "109",
+    "stem": "connection modify と connection up の違いは何ですか？",
+    "options": [
+      "どちらも読み取り専用の別名で、接続性には影響しない。",
+      "modify はプロファイル設定を変更し、up はプロファイルを有効化する。",
+      "modify はホストを再起動し、up は DNS のソースコードを編集する。",
+      "保存したプロファイルの変更がすべての稼働中の接続に必ず即時反映される。"
+    ],
+    "correct": "B",
+    "feedback": "永続設定と実行時の有効化は、関連していますが別々の操作です。"
+  },
+  {
+    "key": "journey/network-config/network-manager/networkmanager-verification",
+    "topic": "109",
+    "stem": "NetworkManager が「接続済み」と報告する以上の証拠になるものはどれですか？",
+    "options": [
+      "プロファイル名に Wired という単語が含まれること。",
+      "接続名が表示されればDNS経由の疎通も確認済みである。",
+      "目的の DNS テストとアプリケーションテストが成功すること。",
+      "端末ウィンドウが開いたままであること。"
+    ],
+    "correct": "C",
+    "feedback": "マネージャーの状態は、カーネルとサービスの動作と照合する必要があります。"
+  },
+  {
+    "key": "journey/network-sharing/network-file-sharing/file-sharing-one-time-ssh-copy",
+    "topic": "110",
+    "stem": "SSH 経由で一度だけファイルをコピーするのに適したツールはどれですか？",
+    "options": [
+      "uptime",
+      "scp",
+      "rsync --version を実行するだけでファイルが転送される。",
+      "logrotate"
+    ],
+    "correct": "B",
+    "feedback": "SCP は SSH の認証とトランスポートを使ってファイルをコピーします。"
+  },
+  {
+    "key": "journey/network-sharing/network-file-sharing/file-sharing-scp-pull-source",
+    "topic": "110",
+    "stem": "scp でファイルを取得する場合、リモート指定はどこに置きますか？",
+    "options": [
+      "すべてのオプションより後の、ローカルコピー先として。",
+      "リモートのコピー元を常にローカルの絶対パスだけで指定する。",
+      "ユーザーの SSH 設定ファイル内だけに。",
+      "ローカルのコピー先より前の、コピー元として。"
+    ],
+    "correct": "D",
+    "feedback": "コピー方向は、コピー元からコピー先へというオペランド順で決まります。"
+  },
+  {
+    "key": "journey/network-sharing/network-file-sharing/file-sharing-scp-recursive",
+    "topic": "110",
+    "stem": "scp -r は何を要求しますか？",
+    "options": [
+      "コピー前にリモートのコピー先を削除する。",
+      "ディレクトリツリーを再帰的にコピーする。",
+      "SSH 設定への読み取り専用アクセスを行う。",
+      "scp -p だけでディレクトリ階層を再帰コピーする。"
+    ],
+    "correct": "B",
+    "feedback": "選択したコピー元がディレクトリの場合に必要なフラグです。"
+  },
+  {
+    "key": "journey/network-sharing/network-file-sharing/file-sharing-host-key-change",
+    "topic": "110",
+    "stem": "SSH が予期しないホスト鍵の変更を報告したら、どうすべきですか？",
+    "options": [
+      "DNSで同じIPが返れば新しいホスト鍵の検証も完了である。",
+      "秘密の認証鍵をコマンド出力で公開する。",
+      "今後の全転送でホスト鍵確認を無効にする。",
+      "続行前に、信頼できる情報源で新しい鍵を検証する。"
+    ],
+    "correct": "D",
+    "feedback": "警告は、ホスト再構築、宛先間違い、通信の傍受を示す可能性があるため、調査が必要です。"
+  },
+  {
+    "key": "journey/process-utilization/cron-jobs/cron-daily-eight-thirty",
+    "topic": "107",
+    "stem": "30 8 * * * command はいつ実行されますか？",
+    "options": [
+      "8時間にわたって30分ごと。",
+      "8 30 * * * command",
+      "毎月8日の 30:08。",
+      "毎日 08:30。"
+    ],
+    "correct": "D",
+    "feedback": "分を30、時を8に固定し、3つの日付フィールドではすべての値を許可しています。"
+  },
+  {
+    "key": "journey/process-utilization/cron-jobs/cron-list-current-user",
+    "topic": "107",
+    "stem": "現在のユーザーにインストールされている cron エントリーを一覧表示するコマンドはどれですか？",
+    "options": [
+      "crontab -r",
+      "crontab -e を表示専用の一覧操作として使う。",
+      "crontab -l",
+      "crontab -e"
+    ],
+    "correct": "C",
+    "feedback": "一覧表示オプションは、確認できるようインストール済みエントリーを出力します。"
+  },
+  {
+    "key": "journey/process-utilization/cron-jobs/cron-absolute-paths",
+    "topic": "107",
+    "stem": "cron コマンドで明示的なパスと環境設定を使うべきなのはなぜですか？",
+    "options": [
+      "Cron の環境は対話型シェルと異なる場合があるから。",
+      "Cron は常にユーザーの現在の端末内で実行されるから。",
+      "cronが対話ログインと同じPATHを常に自動で引き継ぐ。",
+      "絶対パスを使うと、すべてのコマンドが root として実行されるから。"
+    ],
+    "correct": "A",
+    "feedback": "依存関係を明示すれば、PATH、ディレクトリ、起動ファイルへの思い込みによる失敗を防げます。"
+  },
+  {
+    "key": "journey/process-utilization/cron-jobs/cron-overlapping-runs",
+    "topic": "107",
+    "stem": "ジョブの実行時間がスケジュール間隔より長い場合、どのような危険がありますか？",
+    "options": [
+      "前回のジョブの終了をcronが標準で必ず待つ。",
+      "5つのスケジュールフィールドに、6つ目のロックフィールドが自動追加される。",
+      "スクリプトが恒久的にカーネルスレッドへ変換される。",
+      "複数のインスタンスが重複し、リソースを奪い合う可能性がある。"
+    ],
+    "correct": "D",
+    "feedback": "前のプロセスがまだ動いている間に、cron が次の実行を開始することがあります。"
+  },
+  {
+    "key": "journey/process-utilization/cron-jobs/cron-cluster-exactly-once",
+    "topic": "107",
+    "stem": "ホストごとに動く通常の cron が、クラスタ全体で厳密に1回だけ実行するジョブに適さない場合があるのはなぜですか？",
+    "options": [
+      "同じcrontabを各ノードへ置けば自動で一台だけが選ばれる。",
+      "Cron はディスク上のスクリプトを実行できないから。",
+      "cron の各エントリーが1文字に制限されているから。",
+      "各ホストが独立して自分のコピーを起動できるから。"
+    ],
+    "correct": "D",
+    "feedback": "ホスト全体で1回の実行を強制するには、分散協調の仕組みが必要です。"
+  },
+  {
+    "key": "journey/security-logs/security-events/security-events-event-versus-record",
+    "topic": "108",
+    "stem": "この例のうち、イベントそのものはどれですか？",
+    "options": [
+      "ログインの試行が拒否されたこと。",
+      "拒否を記載した、保存済みの行。",
+      "保存した行を後で確認すること。",
+      "記録が1行あればそのイベントの全操作が必ず含まれる。"
+    ],
+    "correct": "A",
+    "feedback": "サーバーで実際に起きたのは拒否です。ログの行は、その出来事を残したものです。"
+  },
+  {
+    "key": "journey/security-logs/security-events/security-events-field-host",
+    "topic": "108",
+    "stem": "拒否されたログインを記録したのはどのマシンか調べたいとします。そのマシンを示す値はどれですか？",
+    "options": [
+      "account フィールドの alex。",
+      "source フィールドの ssh。",
+      "host フィールドの web-01。",
+      "ログファイルの文字コードで発生ホストを特定する。"
+    ],
+    "correct": "C",
+    "feedback": "host はイベントが発生したマシンを示します。"
+  },
+  {
+    "key": "journey/security-logs/security-events/security-events-alert-interpretation",
+    "topic": "108",
+    "stem": "web-01 の alex で 3 回失敗したため、アラートが出ました。ここから何が分かりますか？",
+    "options": [
+      "アラート1件で原因や操作した人物まで断定する。",
+      "記録された失敗がルールの条件を満たした。",
+      "3 人がそれぞれログインを試した。",
+      "誰かが 3 回試した後で、ログインに成功した。"
+    ],
+    "correct": "B",
+    "feedback": "アラートは調べる価値のあるパターンを示します。誰が起こしたかは、このルールでは分かりません。"
+  },
+  {
+    "key": "journey/security-logs/security-events/security-events-next-record",
+    "topic": "108",
+    "stem": "手元のエクスポートは 09:00 までです。09:05 に成功したログインがあったかを確認するには、何を探しますか？",
+    "options": [
+      "09:00 より前の失敗回数をもう一度集計したもの。",
+      "09:05 を含む web-01 のログイン記録。",
+      "最も大きいログファイルだけを対象にする。",
+      "同じエクスポートを新しい順に並べたもの。"
+    ],
+    "correct": "B",
+    "feedback": "確認するイベントに対応する情報源と、その時刻を含む記録が必要です。"
+  },
+  {
+    "key": "journey/security-logs/security-session-records/security-session-records-two-openings",
+    "topic": "108",
+    "stem": "二つの開始記録から何が分かりますか？",
+    "options": [
+      "二つ目のセッションが始まった時点で、最初のセッションが終了した。",
+      "別々のアカウントがホストにログインした。",
+      "同じアカウントで二つの別々のセッションが始まった。",
+      "開始行の個数を、すべて別の人がログインした証拠とみなす。"
+    ],
+    "correct": "C",
+    "feedback": "どちらも alex で、web-01 上のセッション ID が異なります。"
+  },
+  {
+    "key": "journey/security-logs/security-session-records/security-session-records-pair-ids",
+    "topic": "108",
+    "stem": "ホストと時刻はそのままで、終了の行が session=43 だった場合、そのセッションが始まったのはいつですか？",
+    "options": [
+      "09:14:05。",
+      "09:17:00。",
+      "利用者名が同じなら同時刻の別セッションも同一とみなす。",
+      "09:20:05。"
+    ],
+    "correct": "B",
+    "feedback": "web-01 と ID 43 で二つ目の開始記録に一致します。開始は 09:17:00 です。"
+  },
+  {
+    "key": "journey/security-logs/security-session-records/security-session-records-missing-close",
+    "topic": "108",
+    "stem": "この抜粋だけから、セッション 43 について何が言えますか？",
+    "options": [
+      "この抜粋には、セッションの終了時刻が記録されていない。",
+      "抜粋が終わった時点で、まだ有効だった。",
+      "終了記録がなければセッションは現在も絶対に有効である。",
+      "セッション 42 と同時に終了した。"
+    ],
+    "correct": "A",
+    "feedback": "手元の記録についてはそう言えます。後の時刻の記録や別の情報源に終了時刻があるかもしれません。"
+  },
+  {
+    "key": "journey/security-logs/security-session-records/security-session-records-current-status",
+    "topic": "108",
+    "stem": "セッション 43 が今も有効かを知る必要があります。どの情報源が最も役立ちますか？",
+    "options": [
+      "開始記録の古いコピー。",
+      "web-01 のセッション 42 の終了記録。",
+      "以前のログイン成功行だけで今の接続状態を確定する。",
+      "web-01 の現在のセッション一覧。"
+    ],
+    "correct": "D",
+    "feedback": "ホストが今も有効と報告するセッションが分かります。"
+  },
+  {
+    "key": "journey/security-logs/ssh-login-events/ssh-login-events-outcome-order",
+    "topic": "108",
+    "stem": "二つの記録からどんなことが分かりますか？",
+    "options": [
+      "後の試行はログイン時の確認を通過した。",
+      "同じアカウント名の失敗行はすべて成功行より後に扱う。",
+      "両方の試行がログイン時の確認を通過した。",
+      "後の試行はログイン時の確認を通過しなかった。"
+    ],
+    "correct": "A",
+    "feedback": "二つ目には 09:14:02 に login=accepted と記録されています。"
+  },
+  {
+    "key": "journey/security-logs/ssh-login-events/ssh-login-events-method-evidence",
+    "topic": "108",
+    "stem": "受け入れられた試行について、どの結論を記録が裏付けていますか？",
+    "options": [
+      "送信元ポートだけでどの認証方式を使ったかを断定する。",
+      "サーバーはパスワードを使ったログインを受け入れた。",
+      "サーバーは鍵を使ったログインを受け入れた。",
+      "サーバーは、そのアドレスを使った人物を特定した。"
+    ],
+    "correct": "C",
+    "feedback": "login=accepted と method=publickey の両方が記録されています。"
+  },
+  {
+    "key": "journey/security-logs/ssh-login-events/ssh-login-events-group-connection",
+    "topic": "108",
+    "stem": "web-01 の接続 18 に当たるのはどの記録ですか？",
+    "options": [
+      "09:13:55 の試行だけ。",
+      "09:13:48 と 09:14:02 の試行。",
+      "192.0.2.10 からの三つの試行すべて。",
+      "同じ日付の全接続を1回のSSH接続にまとめる。"
+    ],
+    "correct": "A",
+    "feedback": "web-01 で接続 18 を示すのはこの行だけです。"
+  },
+  {
+    "key": "journey/security-logs/ssh-login-events/ssh-login-events-after-accepted",
+    "topic": "108",
+    "stem": "ログインが受け入れられた後に、セッションが開始したかを知るには、どの記録が役立ちますか？",
+    "options": [
+      "別のホストで過去にそのアカウントが拒否された記録。",
+      "そのログインに対してセッションが開始したことを示す記録。",
+      "Acceptedの行だけでログイン後に実行した全コマンドまで判明する。",
+      "同じログインを受け入れたとする別の記録。"
+    ],
+    "correct": "B",
+    "feedback": "開始の記録は、ログイン成功の次に何が起きたかを示し、元のログインと関連付けられます。"
+  },
+  {
+    "key": "journey/security-logs/sudo-events/sudo-events-account-target",
+    "topic": "108",
+    "stem": "account=sam target=backup とある場合、誰がどのアカウントでコマンドを実行するよう求めましたか？",
+    "options": [
+      "backup が sam として実行するよう求めた。",
+      "sam が backup として実行するよう求めた。",
+      "sam が root として実行するよう求めた。",
+      "sudoのターゲットが常にコマンドを要求した本人である。"
+    ],
+    "correct": "B",
+    "feedback": "account で要求元を、target でコマンドが使うアカウントを確認します。"
+  },
+  {
+    "key": "journey/security-logs/sudo-events/sudo-events-command-scope",
+    "topic": "108",
+    "stem": "Web サービスの稼働状態を変えるよう求めているのはどれですか？",
+    "options": [
+      "どちらも nginx を指定しているので、両方。",
+      "1つの許可記録だけでその利用者の全コマンドが許可されたと判断する。",
+      "systemctl status nginx",
+      "systemctl restart nginx"
+    ],
+    "correct": "D",
+    "feedback": "restart は、サービスを停止して起動し直す操作です。稼働状態が変わることがあります。"
+  },
+  {
+    "key": "journey/security-logs/sudo-events/sudo-events-denied-request",
+    "topic": "108",
+    "stem": "二つ目の例では、再起動の要求はどうなりましたか？",
+    "options": [
+      "サービスの再起動が成功した。",
+      "sudo が再起動の要求を拒否した。",
+      "前の状態確認も拒否された。",
+      "要求が記録されていれば、拒否でもコマンド本体が実行済みである。"
+    ],
+    "correct": "B",
+    "feedback": "コマンドは要求された操作、denied は許可の判断を示しています。"
+  },
+  {
+    "key": "journey/security-logs/sudo-events/sudo-events-session-interpretation",
+    "topic": "108",
+    "stem": "最初の例に合う説明はどれですか？",
+    "options": [
+      "Alex がセッション内のすべてのコマンドを root 権限で実行するよう求めた。",
+      "root が直接ログインし、セッション 42 を開始した。",
+      "セッションの開始記録だけでファイルの内容が変わったと確定する。",
+      "Alex がセッション 42 で、指定した一つのコマンドを root として実行するよう求めた。"
+    ],
+    "correct": "D",
+    "feedback": "要求元、実行先、コマンド、セッションの各項目が、この説明を裏付けています。"
+  },
+  {
+    "key": "journey/service-monitoring/service-logs/service-logs-matching-request",
+    "topic": "108",
+    "stem": "Web サービスの r17 の失敗に対応するカタログの結果はどれですか？",
+    "options": [
+      "件数が多いサービスの最後の1行だけを選ぶ。",
+      "r18 の成功です。",
+      "r17 のタイムアウトです。",
+      "カタログの両方の結果です。"
+    ],
+    "correct": "C",
+    "feedback": "共通の ID で、同じリクエストの二つの記録を結び付けられます。"
+  },
+  {
+    "key": "journey/service-monitoring/service-logs/service-logs-choose-filter",
+    "topic": "108",
+    "stem": "timeout という単語だけで検索する場合と比べ、リクエストのフィールド全体で検索する利点は何ですか？",
+    "options": [
+      "すべてのトラフィックで同じエラーが起きたと確認できます。",
+      "ログが書き換わり、後の検索で正しい結果が出るようになります。",
+      "timeout が片方にしかなくても、Web とカタログの両方から該当する記録を得られます。",
+      "その月の全ホストを絞り込みなしで同じ要求として扱う。"
+    ],
+    "correct": "C",
+    "feedback": "共通の ID を使うと、両方のサービスでそのリクエストを追えます。"
+  },
+  {
+    "key": "journey/service-monitoring/service-logs/service-logs-evidence-limit",
+    "topic": "108",
+    "stem": "最初の報告には何を記載しますか？",
+    "options": [
+      "1つの成功ログで他の依存サービスもすべて正常と判断する。",
+      "データベースの特定のディスクが故障しました。",
+      "r17 の処理中にカタログがタイムアウトしたため、カタログ側を詳しく調べる必要があります。",
+      "カタログへのリクエストはすべてタイムアウトしました。"
+    ],
+    "correct": "C",
+    "feedback": "関連する記録から分かることを、原因を推測せずにまとめています。"
+  },
+  {
+    "key": "journey/subnetting/classless-interdomain-routing-cidr/cidr-prefix-meaning",
+    "topic": "109",
+    "stem": "IPv4 の CIDR 値にある /24 は何を指定しますか？",
+    "options": [
+      "先頭から24個のネットワークプレフィックスビット。",
+      "ネットワークの TCP 宛先ポート。",
+      "スラッシュの数は使用可能ホストの台数そのものを示す。",
+      "すべてのサブネットで利用可能な24個のアドレス。"
+    ],
+    "correct": "A",
+    "feedback": "IPv4 の32ビットのうち、残り8ビットがプレフィックス内で変化します。"
+  },
+  {
+    "key": "journey/subnetting/classless-interdomain-routing-cidr/cidr-23-total",
+    "topic": "109",
+    "stem": "/23 に含まれる IPv4 アドレスの総数はいくつですか？",
+    "options": [
+      "512",
+      "510",
+      "23",
+      "128個"
+    ],
+    "correct": "A",
+    "feedback": "変化する9ビットから 2^9 通りの組み合わせが得られます。"
+  },
+  {
+    "key": "journey/subnetting/classless-interdomain-routing-cidr/cidr-canonical-25",
+    "topic": "109",
+    "stem": "123.12.25.0 を含む正規の /23 ネットワークはどれですか？",
+    "options": [
+      "25から始まる 123.12.25.0/23 だけ。",
+      "123.12.0.0/23",
+      "123.12.24.0/23",
+      "ホスト部に1を残した任意のアドレスがネットワークの正規表記になる。"
+    ],
+    "correct": "C",
+    "feedback": "第3オクテットの24と25は、境界の揃った同じ23ビットプレフィックスを共有します。"
+  },
+  {
+    "key": "journey/subnetting/classless-interdomain-routing-cidr/cidr-aggregate-two-25s",
+    "topic": "109",
+    "stem": "192.0.2.0/24 の前半と後半の両方を含む集約経路はどれですか？",
+    "options": [
+      "192.0.2.0/24",
+      "2個の/25をまとめると常に/26になる。",
+      "192.0.2.0/26",
+      "192.0.3.0/25"
+    ],
+    "correct": "A",
+    "feedback": "連続して境界の揃った二つの /25 範囲は次の1ビットだけが異なり、/24 プレフィックスを共有します。"
+  },
+  {
+    "key": "journey/subnetting/classless-interdomain-routing-cidr/cidr-route-specificity",
+    "topic": "109",
+    "stem": "宛先 10.42.3.8 に対して、より具体的な適用可能経路はどれですか？",
+    "options": [
+      "0.0.0.0/0",
+      "10.0.0.0/8",
+      "10.42.3.0/24",
+      "メトリックだけを先に比べ、プレフィックス長は常に無視する。"
+    ],
+    "correct": "C",
+    "feedback": "24ビットの一致は /8 より長いため、より具体的です。"
+  },
+  {
+    "key": "journey/subnetting/ipv4/ipv4-address-size",
+    "topic": "109",
+    "stem": "IPv4 アドレスの大きさはいくつですか？",
+    "options": [
+      "16ビット",
+      "4個のオクテットから成る32ビット。",
+      "コロンで区切られた128バイト。",
+      "すべてのネットワークで24ビット。"
+    ],
+    "correct": "B",
+    "feedback": "8ビットのグループ4個がドット区切り10進表記を構成します。"
+  },
+  {
+    "key": "journey/subnetting/ipv4/ipv4-private-reuse",
+    "topic": "109",
+    "stem": "なぜ 10.0.0.1 は多くの組織で使えるのですか？",
+    "options": [
+      "プライベートアドレスは世界中で各端末に1度しか割り当てられない。",
+      "プライベートネットワークでの再利用を目的としたアドレス範囲だから。",
+      "どの 10.0.0.1 も同じ物理ルーターを識別するから。",
+      "IPv4 ルーターは先頭のオクテットを無視するから。"
+    ],
+    "correct": "B",
+    "feedback": "別々のプライベートネットワークは、同じアドレスをグローバルに広告せずに利用できます。"
+  },
+  {
+    "key": "journey/subnetting/ipv4/ipv4-ip-output-prefix",
+    "topic": "109",
+    "stem": "192.0.2.165/24 の /24 は何を意味しますか？",
+    "options": [
+      "インターフェースが TCP ポート24である。",
+      "アドレスの先頭24ビットがネットワークプレフィックスを構成する。",
+      "アドレスが24秒後に失効する。",
+      "スラッシュの後の数字はそのインターフェースのMTUを表す。"
+    ],
+    "correct": "B",
+    "feedback": "残りの8ビットは、そのプレフィックス内の位置を識別します。"
+  },
+  {
+    "key": "journey/subnetting/ipv4/ipv4-route-get-purpose",
+    "topic": "109",
+    "stem": "ip route get DESTINATION では何を確認できますか？",
+    "options": [
+      "IPの重複を持つホストを必ず一覧表示する。",
+      "インターフェースや優先送信元を含む、ローカルホストのルーティング判断。",
+      "宛先ユーザーのパスワード。",
+      "インターネット上の経路にある全ルーターの設定。"
+    ],
+    "correct": "B",
+    "feedback": "指定した宛先に対して、現在のホストのルーティングポリシーを評価します。"
+  },
+  {
+    "key": "journey/subnetting/ipv6/ipv6-double-colon-rule",
+    "topic": "109",
+    "stem": "IPv6 アドレスで :: を一度しか使えないのはなぜですか？",
+    "options": [
+      "複数の :: があると展開方法が曖昧になるから。",
+      "この記号が TCP ポート0を選択するから。",
+      "IPv6 アドレスには0ビットが一つしかないから。",
+      "省略した16進数グループの個数をアドレスの外で別途送る。"
+    ],
+    "correct": "A",
+    "feedback": "圧縮記号が一つなら、8グループに達するために必要な正確な数のグループへ展開できます。"
+  },
+  {
+    "key": "journey/subnetting/ipv6/ipv6-link-local-scope",
+    "topic": "109",
+    "stem": "fe80::/10 アドレスの通常のスコープはどれですか？",
+    "options": [
+      "どのルーターでも標準で別のリンクへ転送する。",
+      "一つのローカルリンク。",
+      "グローバルインターネット上のすべてのホスト。",
+      "DNS ゾーンファイルだけ。"
+    ],
+    "correct": "B",
+    "feedback": "ルーターは通常のリンクローカルトラフィックをリンク間で転送しません。"
+  },
+  {
+    "key": "journey/subnetting/ipv6/ipv6-address-multiplicity",
+    "topic": "109",
+    "stem": "一つのインターフェースに複数の IPv6 アドレスが表示されることがあるのはなぜですか？",
+    "options": [
+      "異なるスコープや、プライバシー、有効期間上の役割を併存させられるから。",
+      "各アドレスが別々の物理ネットワークカードを識別するから。",
+      "1つのNICに同時に持てるIPv6アドレスは1つだけである。",
+      "IPv6 では16進数の各桁に一つのアドレスが必要だから。"
+    ],
+    "correct": "A",
+    "feedback": "リンクローカルと、一つ以上のグローバルまたは一時アドレスがあるのは正常です。"
+  },
+  {
+    "key": "journey/subnetting/ipv6/ipv6-default-router-source",
+    "topic": "109",
+    "stem": "IPv6 ホストは通常、動的にデフォルトルーターをどう学習しますか？",
+    "options": [
+      "Ethernet のブロードキャストアドレスから。",
+      "TCP の3ウェイハンドシェイクから。",
+      "DNSサーバーのAAAAレコードだけで経路が通知される。",
+      "Router Advertisement を通じて。"
+    ],
+    "correct": "D",
+    "feedback": "Router Discovery は ICMPv6 Neighbor Discovery の一部です。"
+  },
+  {
+    "key": "journey/subnetting/ipv6/ipv6-dual-stack-test",
+    "topic": "109",
+    "stem": "デュアルスタックサービスで IPv4 と IPv6 を別々にテストするのはなぜですか？",
+    "options": [
+      "二つのアドレスファミリーでは DNS、経路、フィルター、障害が異なる場合があるから。",
+      "すべての IPv6 パケットを最初に IPv4 ブロードキャストへ変換する必要があるから。",
+      "IPv4が成功すればIPv6の経路も検証済みである。",
+      "IPv6 用ツールではインターフェース状態を表示できないから。"
+    ],
+    "correct": "A",
+    "feedback": "フォールバックが成功すると、優先されるアドレスファミリーの障害が隠れることがあります。"
+  },
+  {
+    "key": "journey/subnetting/subnet-math/subnet-math-network-operation",
+    "topic": "109",
+    "stem": "IPv4 アドレスとマスクからネットワークアドレスを求める演算はどれですか？",
+    "options": [
+      "ホストアドレスとマスクを排他的論理和で結合する。",
+      "10進文字列の連結。",
+      "トランスポート層ポートの減算。",
+      "ビット単位の AND。"
+    ],
+    "correct": "D",
+    "feedback": "ネットワークビットは残り、マスクが0のホスト位置は消去されます。"
+  },
+  {
+    "key": "journey/subnetting/subnet-math/subnet-math-24-total",
+    "topic": "109",
+    "stem": "IPv4 の /24 に含まれる総アドレス数はいくつですか？",
+    "options": [
+      "24",
+      "254",
+      "256",
+      "512個"
+    ],
+    "correct": "C",
+    "feedback": "8個のホストビットから 2^8 通りの異なるアドレス値が得られます。"
+  },
+  {
+    "key": "journey/subnetting/subnet-math/subnet-math-165-network",
+    "topic": "109",
+    "stem": "192.168.1.165/26 のネットワークアドレスはどれですか？",
+    "options": [
+      "192.168.1.128",
+      "192.168.1.0",
+      "ネットワークアドレスは常に最後のオクテットを255にする。",
+      "192.168.1.165"
+    ],
+    "correct": "A",
+    "feedback": "165 は 128 から 191 までのブロックに入ります。"
+  },
+  {
+    "key": "journey/subnetting/subnet-math/subnet-math-31-exception",
+    "topic": "109",
+    "stem": "すべての IPv4 プレフィックスでアドレス数から2を引くべきではないのはなぜですか？",
+    "options": [
+      "/31 のポイントツーポイントリンクでは両方のアドレスをエンドポイントに使えるから。",
+      "すべての IPv4 ネットワークがユニキャストではなくマルチキャストを使うから。",
+      "どのプレフィックスでも IPv4 アドレスにはホストビットがないから。",
+      "/31は通常のLANと同様に常に2個とも使用不能である。"
+    ],
+    "correct": "A",
+    "feedback": "ポイントツーポイントモデルでは、従来のネットワークアドレスとディレクテッドブロードキャストの予約は不要です。"
+  },
+  {
+    "key": "journey/subnetting/subnet-math/subnet-math-valid-not-safe",
+    "topic": "109",
+    "stem": "サブネット計算が正しいだけでは証明できないことはどれですか？",
+    "options": [
+      "与えられたアドレスとマスクからネットワーク部を求められること。",
+      "アドレス計画に重複やポリシー上の競合がないこと。",
+      "IPv4 アドレスが32ビットであること。",
+      "ブロック数が2の累乗で決まること。"
+    ],
+    "correct": "B",
+    "feedback": "実際の割り当てとルーティングの証拠も必要です。"
+  },
+  {
+    "key": "journey/subnetting/subnets/subnets-mask-24",
+    "topic": "109",
+    "stem": "/24 に対応するドット区切り10進表記のマスクはどれですか？",
+    "options": [
+      "255.255.255.128",
+      "255.255.255.0",
+      "255.255.0.255",
+      "0.0.0.24"
+    ],
+    "correct": "B",
+    "feedback": "完全なオクテット3個に、先頭から連続する24個の1ビットが入っています。"
+  },
+  {
+    "key": "journey/subnetting/subnets/subnets-on-link-decision",
+    "topic": "109",
+    "stem": "Linux ホストは、直接送信するかルーター経由で送信するかをどう判断しますか？",
+    "options": [
+      "接続後、宛先アプリケーションにサブネットマスクを問い合わせる。",
+      "末尾が .1 のアドレスは常にローカルだと見なす。",
+      "プレフィックスとルーティングポリシーを参照する。",
+      "サブネット判定にはMACの先頭3バイトだけを使う。"
+    ],
+    "correct": "C",
+    "feedback": "選択された経路によって、宛先が同一リンク上にあるか、どのインターフェースまたはネクストホップを使うかが決まります。"
+  },
+  {
+    "key": "journey/subnetting/subnets/subnets-security-boundary",
+    "topic": "109",
+    "stem": "サブネットを二つ作るだけで、その間のトラフィックは自動的に遮断されますか？",
+    "options": [
+      "いいえ。許可されるトラフィックはルーティングとフィルタリングのポリシーで決まる。",
+      "プレフィックスを分けるだけで全方向のアクセス制御が完成する。",
+      "はい。ルーターは異なるプレフィックスを接続できないから。",
+      "はい。ただし両方でホストアドレス .1 を使う場合を除く。"
+    ],
+    "correct": "A",
+    "feedback": "セグメンテーションはポリシーを適用可能にしますが、それ自体がポリシーを定義するわけではありません。"
+  },
+  {
+    "key": "journey/subnetting/subnets/subnets-design-tradeoff",
+    "topic": "109",
+    "stem": "サブネット化に実際に伴うトレードオフはどれですか？",
+    "options": [
+      "サブネットを細かくしてもルートと利用可能アドレスの設計に影響しない。",
+      "セグメンテーションで構成を整理できる一方、ポリシーは複雑になる場合がある。",
+      "どのサブネットでもインターネットまでの遅延は必ず等しくなる。",
+      "ブロードキャストドメインを小さくすれば、ルーティングも文書化も不要になる。"
+    ],
+    "correct": "B",
+    "feedback": "サブネット境界は制御に役立ちますが、保守すべき運用状態も増やします。"
+  },
+  {
+    "key": "journey/subnetting/subnetting-cheats/subnet-cheats-binary-192",
+    "topic": "109",
+    "stem": "10進数の192を8ビットの2進数で表したものはどれですか？",
+    "options": [
+      "11111111",
+      "11000000",
+      "10100000",
+      "10101000"
+    ],
+    "correct": "B",
+    "feedback": "128と64の位置が1で、残りの位置が0です。"
+  },
+  {
+    "key": "journey/subnetting/subnetting-cheats/subnet-cheats-prefix-19",
+    "topic": "109",
+    "stem": "IPv4 の /19 に対応するマスクはどれですか？",
+    "options": [
+      "255.255.255.19",
+      "255.255.192.255",
+      "255.255.19.0",
+      "255.255.224.0"
+    ],
+    "correct": "D",
+    "feedback": "完全な16ビットに3ビットを加えると、255、255、224になります。"
+  },
+  {
+    "key": "journey/subnetting/subnetting-cheats/subnet-cheats-77-network",
+    "topic": "109",
+    "stem": "198.51.100.77/27 のネットワークアドレスはどれですか？",
+    "options": [
+      "198.51.100.64",
+      "どのプレフィックスでも末尾77がネットワークアドレスになる。",
+      "198.51.100.77",
+      "198.51.100.32"
+    ],
+    "correct": "A",
+    "feedback": "64から始まる /27 ブロックは64から95までを含みます。"
+  },
+  {
+    "key": "journey/subnetting/subnetting-cheats/subnet-cheats-binary-123",
+    "topic": "109",
+    "stem": "10進数の123に等しい8ビットの値はどれですか？",
+    "options": [
+      "1111011",
+      "01111011",
+      "10000111",
+      "01111100"
+    ],
+    "correct": "B",
+    "feedback": "1になっている位置を足すと 64 + 32 + 16 + 8 + 2 + 1 になります。"
+  },
+  {
+    "key": "journey/text-fu/env-environment/env-print-home-value",
+    "topic": "105",
+    "stem": "HOME の値を 1 つの引数として保ちながら表示する Bash コマンドはどれですか？",
+    "options": [
+      "printf '%s\\n' '$HOME'",
+      "printf '%s\\n' HOME",
+      "which HOME",
+      "printf '%s\\n' \"$HOME\""
+    ],
+    "correct": "D",
+    "feedback": "Bash は二重引用符内の $HOME を展開し、printf は完全な値を 1 つの引数として受け取ります。"
+  },
+  {
+    "key": "journey/text-fu/env-environment/env-list-exported-values",
+    "topic": "105",
+    "stem": "新しく起動したプロセスから見える環境を表示するコマンドはどれですか？",
+    "options": [
+      "jobs -l",
+      "history",
+      "env",
+      "alias"
+    ],
+    "correct": "C",
+    "feedback": "コマンドや代入を指定しない env は、受け取った環境の名前と値を表示します。"
+  },
+  {
+    "key": "journey/text-fu/env-environment/env-prepend-path-directory",
+    "topic": "105",
+    "stem": "現在の Bash と今後の子プロセスで、既存の PATH の前に /opt/coolapp/bin を追加するコマンドはどれですか？",
+    "options": [
+      "PATH='$PATH:/opt/coolapp/bin'",
+      "export PATH=\"/opt/coolapp/bin:$PATH\"",
+      "PATH=\"$PATH:$HOME/bin\" でホームのbinを最初にする。",
+      "export PATH=\"/opt/coolapp/bin\""
+    ],
+    "correct": "B",
+    "feedback": "新しいディレクトリを先頭へ加え、以前の値を残し、結果を子プロセスへエクスポートします。"
+  },
+  {
+    "key": "journey/text-fu/env-environment/env-export-inheritance",
+    "topic": "105",
+    "stem": "Bash で export TEST=test を実行する主な効果は何ですか？",
+    "options": [
+      "すでに起動済みの親プロセスにも変数が逆向きに引き継がれる。",
+      "すでに動作中のプロセスの環境を変更する。",
+      "今後の子プロセスが TEST=test を継承できるようにする。",
+      "すべてのユーザーのシステム設定へ TEST を書き込む。"
+    ],
+    "correct": "C",
+    "feedback": "export は、Bash が起動するコマンドへ渡す環境にシェル変数を追加します。"
+  },
+  {
+    "key": "journey/text-fu/env-environment/env-one-command-value",
+    "topic": "105",
+    "stem": "現在のシェルの LANG を恒久的に変えず、sort names.txt を LANG=C で実行するコマンドはどれですか？",
+    "options": [
+      "設定を必ず ~/.profile に保存してから1回だけ実行する。",
+      "env -i sort names.txt",
+      "export LANG=C; sort names.txt",
+      "env LANG=C sort names.txt"
+    ],
+    "correct": "D",
+    "feedback": "env は起動するコマンドの環境へ代入を追加し、親シェルは以前の値を保ちます。"
+  },
+  {
+    "key": "journey/user-management/etc-group-file/group-query-resolved-database",
+    "topic": "107",
+    "stem": "NSS が解決するグループデータベースを問い合わせるコマンドはどれですか？",
+    "options": [
+      "groups /etc/group",
+      "cat /etc/group",
+      "getent group",
+      "cat /etc/passwd をNSSのグループ検索として使う。"
+    ],
+    "correct": "C",
+    "feedback": "getent は設定済みの NSS 情報源からグループレコードを参照します。"
+  },
+  {
+    "key": "journey/user-management/etc-group-file/group-gid-field",
+    "topic": "107",
+    "stem": "developers:x:1500:alice,bob で GID を含むフィールドはどれですか？",
+    "options": [
+      "第4フィールドの alice,bob",
+      "第2フィールドの x",
+      "第1フィールドの developers",
+      "第3フィールドの 1500"
+    ],
+    "correct": "D",
+    "feedback": "コロンで区切られた第3フィールドが数値のグループ ID です。"
+  },
+  {
+    "key": "journey/user-management/etc-group-file/group-explicit-member-field",
+    "topic": "107",
+    "stem": "ローカルグループレコードで、明示的なメンバー名はどのように表されますか？",
+    "options": [
+      "第4フィールドのコンマ区切り一覧。",
+      "グループ名に埋め込まれた数値 UID。",
+      "第2フィールドの空白区切り一覧。",
+      "グループ名と同じ文字列のホームディレクトリ名。"
+    ],
+    "correct": "A",
+    "feedback": "最後のフィールドに、明示的な補助メンバー名をコンマで区切って記録します。"
+  },
+  {
+    "key": "journey/user-management/etc-group-file/group-primary-membership-visibility",
+    "topic": "107",
+    "stem": "Alice の passwd レコードでは GID 1500 がプライマリ GID ですが、グループ1500の第4フィールドに名前がありません。Alice はそのグループのメンバーですか？",
+    "options": [
+      "その欄が空ならそのGIDをプライマリに持つ人も必ずゼロである。",
+      "グループパスワードフィールドに Alice のユーザー名がある場合だけ。",
+      "いいえ。すべての所属は /etc/group の第4フィールドに現れなければならない。",
+      "はい。プライマリ所属は passwd レコードの GID フィールドから得られる。"
+    ],
+    "correct": "D",
+    "feedback": "グループファイルの明示的な一覧は主に補助所属用で、プライマリ所属はアカウント側に記録されます。"
+  },
+  {
+    "key": "journey/user-management/etc-group-file/group-current-process-credentials",
+    "topic": "107",
+    "stem": "現在のプロセスの UID、プライマリ GID、補助グループを報告するコマンドはどれですか？",
+    "options": [
+      "/etc/groupが更新された瞬間にすべての稼働中プロセスの補助GIDが変わる。",
+      "cat /etc/group",
+      "id",
+      "getent passwd"
+    ],
+    "correct": "C",
+    "feedback": "ユーザー引数なしの id は、現在のプロセスの識別資格情報を報告します。"
+  },
+  {
+    "key": "journey/user-management/etc-passwd-file/passwd-query-resolved-database",
+    "topic": "107",
+    "stem": "ローカルファイルだけを読むのではなく、NSS が解決する passwd データベースを問い合わせるコマンドはどれですか？",
+    "options": [
+      "grepだけでLDAPを含むすべてのNSS情報源を検索する。",
+      "getent passwd",
+      "cat /etc/passwd",
+      "cat /etc/shadow"
+    ],
+    "correct": "B",
+    "feedback": "getent は NSS を通じて設定済みの passwd データベース情報源を参照します。"
+  },
+  {
+    "key": "journey/user-management/etc-passwd-file/passwd-uid-field",
+    "topic": "107",
+    "stem": "root:x:0:0:root:/root:/bin/bash で UID を含むフィールドはどれですか？",
+    "options": [
+      "第3フィールドの最初の 0",
+      "第4フィールドの2番目の 0",
+      "第5フィールド。",
+      "第2フィールドの x"
+    ],
+    "correct": "A",
+    "feedback": "第3フィールドが UID なので、最初の0はこのレコードが UID 0 であることを示します。"
+  },
+  {
+    "key": "journey/user-management/etc-passwd-file/passwd-primary-gid-field",
+    "topic": "107",
+    "stem": "passwd レコードでアカウントのプライマリ GID を保存するフィールドはどれですか？",
+    "options": [
+      "第5フィールド",
+      "第7フィールド",
+      "第6フィールド。",
+      "第4フィールド"
+    ],
+    "correct": "D",
+    "feedback": "コロン区切りの第4フィールドがプライマリグループを数値で識別します。"
+  },
+  {
+    "key": "journey/user-management/etc-passwd-file/passwd-x-placeholder",
+    "topic": "107",
+    "stem": "ローカルの /etc/passwd レコードで、第2フィールドの x は一般に何を意味しますか？",
+    "options": [
+      "その利用者のログイン名を暗号化した1文字がxである。",
+      "保護されたパスワードデータが shadow データベースに保存されている。",
+      "そのアカウントには認証方法が一切ないと保証される。",
+      "アカウントのホームディレクトリが削除された。"
+    ],
+    "correct": "B",
+    "feedback": "公開 passwd レコードにはプレースホルダーを置き、パスワードハッシュと有効期限フィールドは保護された shadow データに保存します。"
+  },
+  {
+    "key": "journey/user-management/etc-passwd-file/passwd-nologin-shell",
+    "topic": "107",
+    "stem": "第7フィールドで /usr/sbin/nologin のようなログインプログラムを指定する一般的な目的は何ですか？",
+    "options": [
+      "アカウントへ UID 0 と同じ権限を与える。",
+      "サービス停止時にアカウントのファイルを削除する。",
+      "nologinを指定すると所有するファイルも自動削除される。",
+      "このフィールドを尊重するログイン経路から、通常の対話的シェルを開始できないようにする。"
+    ],
+    "correct": "D",
+    "feedback": "非ログインプログラムは、通常のログインで対話的シェルを与えるべきでないサービスアカウントによく使われます。"
+  },
+  {
+    "key": "journey/user-management/etc-shadow-file/shadow-restricted-reason",
+    "topic": "107",
+    "stem": "ローカルの shadow データが通常、一般ユーザーから読み取れないよう保護されるのはなぜですか？",
+    "options": [
+      "パスワードハッシュが漏れると、オフラインで攻撃できるから。",
+      "ファイルの内容がシステムの再起動のたびに変わるため。",
+      "全ユーザーの現在のパスワードが平文で含まれるから。",
+      "読み取るだけですべてのパスワード有効期限が変わるから。"
+    ],
+    "correct": "A",
+    "feedback": "攻撃者はログインサービスと通信せず、盗んだハッシュに対してパスワード候補を試せます。"
+  },
+  {
+    "key": "journey/user-management/etc-shadow-file/shadow-account-expiration-field",
+    "topic": "107",
+    "stem": "1970-01-01からの日数としてアカウント失効日を保存する shadow フィールドはどれですか？",
+    "options": [
+      "最終ログインに使ったプロセスIDを入れる欄。",
+      "第5フィールド",
+      "第8フィールド",
+      "第3フィールド"
+    ],
+    "correct": "C",
+    "feedback": "第8フィールドが、アカウント失効日の絶対日数です。"
+  },
+  {
+    "key": "journey/user-management/etc-shadow-file/shadow-password-lock-scope",
+    "topic": "107",
+    "stem": "! で始まる shadow のパスワードフィールドから、安全に結論付けられることは何ですか？",
+    "options": [
+      "公開鍵や現在のセッションまですべて無条件に終了する。",
+      "そのアカウントのあらゆるログイン方法が無効である。",
+      "すべての識別情報データベースからアカウントが削除された。",
+      "保存された Unix パスワードハッシュが、通常のパスワード検証では使えない状態になっている。"
+    ],
+    "correct": "D",
+    "feedback": "ハッシュの先頭に ! を付けると、shadow パスワード経路で入力パスワードと一致しなくなります。"
+  },
+  {
+    "key": "journey/user-management/etc-shadow-file/shadow-max-age-versus-expire",
+    "topic": "107",
+    "stem": "shadow の第5フィールドと第8フィールドの違いは何ですか？",
+    "options": [
+      "第5フィールドはパスワードの最大使用日数、第8フィールドは絶対的なアカウント失効日。",
+      "第5フィールドはパスワードハッシュ、第8フィールドはそのソルト。",
+      "第5フィールドはユーザー名、第8フィールドはログインシェル。",
+      "パスワードの最長日数とアカウント自体の失効日は同じ値である。"
+    ],
+    "correct": "A",
+    "feedback": "パスワード使用日数は最終変更日に対して相対的で、アカウント失効日は絶対日数として保存されます。"
+  },
+  {
+    "key": "journey/user-management/etc-shadow-file/shadow-list-aging-policy",
+    "topic": "107",
+    "stem": "ローカルアカウント alice のパスワード有効期限情報を読みやすく一覧表示するためのコマンドはどれですか？",
+    "options": [
+      "passwd -d alice",
+      "cat /etc/shadow",
+      "id -G",
+      "chage -l alice"
+    ],
+    "correct": "D",
+    "feedback": "小文字の -l オプションは、アカウントのパスワード有効期限フィールドを読みやすく表示するよう chage へ要求します。"
+  },
+  {
+    "key": "journey/user-management/root-user/root-su-login-shell",
+    "topic": "107",
+    "stem": "ユーザー operator としてログイン形式のシェルを要求するコマンドはどれですか？",
+    "options": [
+      "su operator",
+      "sudo -l operator",
+      "su - operator",
+      "su -c id を使えば実行対象が必ずログインシェルになる。"
+    ],
+    "correct": "C",
+    "feedback": "ハイフンは、operator 用のログインシェル動作と対象指向の環境を要求します。"
+  },
+  {
+    "key": "journey/user-management/root-user/root-sudo-target-user",
+    "topic": "107",
+    "stem": "sudo -u postgres id は何を要求しますか？",
+    "options": [
+      "sudo -l を対象ユーザーの切替指定とみなす。",
+      "ポリシーに従い、postgres を対象ユーザーとして id を実行する。",
+      "現在のユーザーより UID が大きい全ユーザーを一覧表示する。",
+      "現在のアカウントを postgres へ恒久的に改名する。"
+    ],
+    "correct": "B",
+    "feedback": "-u オプションが対象識別情報を選び、sudoers ポリシーが要求を許可するか決めます。"
+  },
+  {
+    "key": "journey/user-management/root-user/root-persistent-shell-risk",
+    "topic": "107",
+    "stem": "長時間維持する root シェルが、理解したコマンドを一つずつ昇格するより危険なのはなぜですか？",
+    "options": [
+      "シェルを終了するまで、後続コマンドが昇格した影響を持ち続けるから。",
+      "シェルが複数要素から成るファイルパスを無効にするから。",
+      "コマンドごとに自動で最低権限の利用者へ戻る。",
+      "root シェルがすべての監査システムから全コマンドを自動削除するから。"
+    ],
+    "correct": "A",
+    "feedback": "特権識別情報を維持すると、入力ミスや信頼できないコマンドが保護資源を変更できる時間が広がります。"
+  },
+  {
+    "key": "journey/user-management/root-user/root-list-sudo-rules",
+    "topic": "107",
+    "stem": "現在の呼び出し元ユーザーが利用できる sudo 権限を一覧表示するコマンドはどれですか？",
+    "options": [
+      "sudo -l",
+      "id root で現在の利用者のsudo許可コマンドを一覧表示する。",
+      "su -l",
+      "sudo -i"
+    ],
+    "correct": "A",
+    "feedback": "小文字の -l オプションは、現在のポリシーで許可されたコマンドの一覧を sudo へ要求します。"
+  },
+  {
+    "key": "journey/user-management/root-user/root-edit-sudoers-safely",
+    "topic": "107",
+    "stem": "主要な sudoers ポリシーを編集し、構文を確認するために使うべきツールはどれですか？",
+    "options": [
+      "echo と >",
+      "cat",
+      "sudo -v でsudoersの編集と保存時検査を行う。",
+      "visudo"
+    ],
+    "correct": "D",
+    "feedback": "visudo は sudoers ポリシーの変更用に、ロックと構文検証を提供します。"
+  },
+  {
+    "key": "journey/user-management/user-management-tools/user-tools-create-home",
+    "topic": "107",
+    "stem": "新しいアカウントのホームディレクトリ作成を明示的に要求する useradd オプションはどれですか？",
+    "options": [
+      "-M",
+      "useradd -s のみでホーム作成を明示する。",
+      "-m",
+      "-s"
+    ],
+    "correct": "C",
+    "feedback": "小文字の -m は、ローカルの既定値に従ってホームディレクトリを作成し内容を配置するよう useradd へ要求します。"
+  },
+  {
+    "key": "journey/user-management/user-management-tools/user-tools-change-own-password",
+    "topic": "107",
+    "stem": "現在のユーザーが通常、対話的プロンプトを通じて自身のパスワードを変更するコマンドはどれですか？",
+    "options": [
+      "useradd",
+      "passwd -S で自分のパスワードを変更する。",
+      "userdel",
+      "passwd"
+    ],
+    "correct": "D",
+    "feedback": "ユーザー名を指定しない passwd は、PAM ポリシーの下で呼び出し元ユーザーのローカルパスワードを操作します。"
+  },
+  {
+    "key": "journey/user-management/user-management-tools/user-tools-append-group",
+    "topic": "107",
+    "stem": "bob の他の補助グループ所属を置き換えず、補助グループ developers へ追加するコマンドはどれですか？",
+    "options": [
+      "usermod -G group user のみでほかの補助グループも必ず維持する。",
+      "groupdel developers bob",
+      "usermod -G developers bob",
+      "usermod -aG developers bob"
+    ],
+    "correct": "D",
+    "feedback": "-a オプションは -G で指定したグループを追加し、他の補助グループ所属を保持します。"
+  },
+  {
+    "key": "journey/user-management/user-management-tools/user-tools-password-lock-scope",
+    "topic": "107",
+    "stem": "passwd -l bob が主にロックするものは何ですか？",
+    "options": [
+      "パスワードロックで既存の全ログインセッションが直ちに切断される。",
+      "そのアカウントのあらゆる認証経路と実行経路。",
+      "Bob の UID が現在所有するすべてのファイル。",
+      "パスワード認証で使われるローカルの Unix パスワードハッシュ。"
+    ],
+    "correct": "D",
+    "feedback": "このコマンドはローカルパスワードハッシュへ接頭辞を付けるなどして無効化し、その経路での通常検証を防ぎます。"
+  },
+  {
+    "key": "journey/user-management/user-management-tools/user-tools-userdel-r-scope",
+    "topic": "107",
+    "stem": "一般的な userdel -r bob は、単なる userdel bob に加えて何の削除を要求しますか？",
+    "options": [
+      "ユーザー名が同じ bob であるすべてのリモートアカウント。",
+      "指定UIDの全ファイルがすべてのマウントから必ず消える。",
+      "マウントされた全ファイルシステム上で Bob の UID を持つすべてのファイル。",
+      "アカウントレコードに加えて、Bob のホームディレクトリとローカルメールスプール。"
+    ],
+    "correct": "D",
+    "feedback": "再帰的なアカウント削除オプションは設定済みのホームとメールスプールを対象にしますが、Bob が別の場所で所有するすべてのオブジェクトではありません。"
+  },
+  {
+    "key": "journey/user-management/users-and-groups/users-uid-purpose",
+    "topic": "107",
+    "stem": "カーネルがユーザー識別情報を表すために主に使う識別子はどれですか？",
+    "options": [
+      "数値の UID",
+      "ユーザー名の文字数を表す。",
+      "端末ウィンドウの番号",
+      "ホームディレクトリのパス名"
+    ],
+    "correct": "A",
+    "feedback": "アカウントデータベースは名前を数値 UID に対応付け、UID はプロセス資格情報と所有権記録で使われます。"
+  },
+  {
+    "key": "journey/user-management/users-and-groups/users-primary-supplementary-groups",
+    "topic": "107",
+    "stem": "一つの Linux アカウントは通常、どのようにグループへ参加しますか？",
+    "options": [
+      "一つのプライマリグループを持ち、補助グループにも所属できる。",
+      "読み取れるファイルを所有するすべてのグループに所属する。",
+      "補助グループがあるとプライマリグループは使われなくなる。",
+      "存続期間中、厳密に一つのグループだけに所属できる。"
+    ],
+    "correct": "A",
+    "feedback": "プライマリ GID はアカウント記録の一部で、補助グループは追加のグループ識別情報を提供します。"
+  },
+  {
+    "key": "journey/user-management/users-and-groups/users-process-access-identity",
+    "topic": "107",
+    "stem": "カーネルがプロセスとファイル権限を照合するとき、一般に考慮する情報はどれですか？",
+    "options": [
+      "コマンドファイルの所有者名だけで常に実行中のアクセス権が決まる。",
+      "プロセスを起動した端末の配色テーマ。",
+      "プロセスの実効 UID、実効 GID、補助グループ。",
+      "アカウントのユーザー名の文字数。"
+    ],
+    "correct": "C",
+    "feedback": "通常の任意アクセス制御では、これらの資格情報を所有権と権限データに照合します。"
+  },
+  {
+    "key": "journey/user-management/users-and-groups/users-root-uid",
+    "topic": "107",
+    "stem": "伝統的に root アカウントを識別する数値 UID はどれですか？",
+    "options": [
+      "0",
+      "65534",
+      "1000",
+      "1"
+    ],
+    "correct": "A",
+    "feedback": "Linux と Unix 系システムでは、伝統的に UID 0 をスーパーユーザー識別情報として予約します。"
+  },
+  {
+    "key": "journey/user-management/users-and-groups/users-sudo-policy",
+    "topic": "107",
+    "stem": "sudo は要求されたコマンドを実行する前に何をしますか？",
+    "options": [
+      "要求された対象識別情報の使用が許可されるか、設定済みポリシーへ問い合わせる。",
+      "sudoは管理者の設定に関係なく誰でもどのコマンドも許可する。",
+      "呼び出したアカウントの UID を恒久的に0へ変更する。",
+      "すべてのローカルユーザーへ常に無制限の root アクセスを与える。"
+    ],
+    "correct": "A",
+    "feedback": "sudo はポリシーに従って認可し、許可された場合に設定された対象の資格情報を確立します。"
+  }
+]

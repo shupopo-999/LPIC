@@ -1,0 +1,362 @@
+[
+  {
+    "objective": "101.1",
+    "prompt": "PCI接続のNICについて、現在この機器に結び付いているカーネルドライバーを調べたい。lspci にどのオプションを付け、出力のどの欄を読むか。",
+    "model_answer": "lspci -k を実行し、対象のNICの「Kernel driver in use」を読む。",
+    "explanation": "「Kernel modules」には対応候補のモジュールも表示される。複数の候補がある場合でも、使用中のドライバーは「Kernel driver in use」で特定できる。"
+  },
+  {
+    "objective": "101.1",
+    "prompt": "USBメモリーを挿すと、機器の属性に応じて /dev/disk/by-id/ の下にリンクができた。カーネルからの機器イベントに応じてルールを適用する仕組みはどれか。\nA. D-Bus\nB. udev\nC. GRUB\nD. ldconfig",
+    "model_answer": "B. udev",
+    "explanation": "udevは機器の追加・削除などのイベントを受け、sysfsで取得できる属性などとルールを照合し、デバイスのリンク名やパーミッションを設定する。"
+  },
+  {
+    "objective": "101.2",
+    "prompt": "一般的なUEFI環境で、GRUBがカーネルとinitramfsをロードした。実際のルートファイルシステムがLVM上にある場合、initramfsの初期ユーザー空間は何を準備するか。",
+    "model_answer": "必要なドライバーを読み込み、LVMの論理ボリュームを利用可能にして、実際のルートファイルシステムをマウントする。",
+    "explanation": "圧縮された初期ファイルシステムには、実際のルートに到達するためのツールやモジュールが入る。その後、実際のルートで通常の初期化処理を開始する。"
+  },
+  {
+    "objective": "101.2",
+    "prompt": "永続ジャーナルがあるsystemd環境で、直前の起動時に限ってカーネルのメッセージを読みたい。どのコマンドを使うか。",
+    "model_answer": "journalctl -k -b -1",
+    "explanation": "-k はカーネルの記録を選ぶ。-b -1 は現在から一つ前の起動を指定するため、再起動前に出ていたディスクの警告などを確認できる。"
+  },
+  {
+    "objective": "101.2",
+    "prompt": "GRUB 2で今回の起動だけカーネルのメッセージを画面で追いたい。起動項目を編集したところ、linuxで始まる行の末尾に quiet がある。どう変更するか。",
+    "model_answer": "その行から quiet を取り除き、Ctrl+x または F10 で編集した項目を起動する。",
+    "explanation": "quiet は通常のコンソールメッセージを抑えるカーネル引数。GRUBのメニューで行った編集は、その起動にだけ適用される。"
+  },
+  {
+    "objective": "101.3",
+    "prompt": "systemdを使うサーバーで、現在のセッションを維持したまま、次回以降の既定の起動先を multi-user.target に設定したい。どのコマンドを使うか。",
+    "model_answer": "systemctl set-default multi-user.target",
+    "explanation": "set-default は default.target が指す先を変更する。現在の稼働状態もすぐに切り替える操作は isolate である。"
+  },
+  {
+    "objective": "101.3",
+    "prompt": "SysVinitの端末で runlevel を実行すると「3 1」と表示された。現在のランレベルはどちらで、一般にどのような作業に使うか。",
+    "model_answer": "現在は1。一般にシングルユーザーモードでの保守作業に使う。",
+    "explanation": "runlevel の最初の欄は直前、次の欄は現在のランレベルを示す。この例では3から1へ移行した。"
+  },
+  {
+    "objective": "101.3",
+    "prompt": "systemd環境で、ログイン中の利用者に「保守作業」と通知し、10分後の再起動を予約する。後で予約を取り消す操作と併せて答えよう。",
+    "model_answer": "予約は shutdown -r +10 '保守作業'、取消は shutdown -c。",
+    "explanation": "-r は再起動、+10 は現在から10分後を指定する。末尾のメッセージはログイン中の端末に配信される。"
+  },
+  {
+    "objective": "102.1",
+    "prompt": "ログが急増してもルートファイルシステムの空き容量を使い切らないようにしたい。アプリが全ログを /var/log に書くとき、パーティション設計でどこを分離すればよいか。",
+    "model_answer": "/var/log を専用のファイルシステムにする。/var 全体を専用にする構成でもルートと分離できる。",
+    "explanation": "同じファイルシステム上でディレクトリを分けるだけでは空き容量は共通になる。別ファイルシステムをマウントすると、ログが消費できる領域を分けられる。"
+  },
+  {
+    "objective": "102.1",
+    "prompt": "複数ディスクをLVMにまとめ、用途別の領域を切り出したい。PV・VG・LVを、ディスク側からファイルシステム側への順に並べ、それぞれの役割を説明しよう。",
+    "model_answer": "PV（物理ボリューム）→ VG（ボリュームグループ）→ LV（論理ボリューム）。PVをVGにまとめ、VGの容量からLVを割り当てる。",
+    "explanation": "ファイルシステムは通常LV上に作成する。VGに空きがあれば既存LVを拡張でき、必要に応じてその上のファイルシステムも拡張する。"
+  },
+  {
+    "objective": "102.2",
+    "prompt": "DebianでGRUB 2のメニュー待ち時間を5秒にする設定を、次にメニューが再生成された後も維持したい。どのファイルの値を変更し、何を実行するか。",
+    "model_answer": "/etc/default/grub の GRUB_TIMEOUT を 5 にして update-grub を実行する。",
+    "explanation": "update-grub は設定元を読み、通常 /boot/grub/grub.cfg を生成する。生成済みファイルだけを修正すると再生成時に編集内容が失われる。"
+  },
+  {
+    "objective": "102.2",
+    "prompt": "BIOS起動に使うディスク /dev/sda のブートコードを復旧する。インストール済みシステムのルートと /boot が正しく利用でき、GRUB 2のBIOS用モジュールもある。どれを選ぶか。\nA. grub-mkconfig -o /dev/sda\nB. grub-install --target=i386-pc /dev/sda\nC. grub-install --target=x86_64-efi /dev/sda1",
+    "model_answer": "B. grub-install --target=i386-pc /dev/sda",
+    "explanation": "i386-pc はGRUBのPC BIOS向けターゲット。ブートコードをディスクに導入する grub-install と、起動メニューを生成する grub-mkconfig は役割が異なる。"
+  },
+  {
+    "objective": "102.3",
+    "prompt": "管理者がビルドした信頼できる実行ファイルで ldd ./report を実行したところ「libreport.so.1 => not found」と出た。互換性のあるそのファイルは /opt/report/lib にある。全利用者向けにこの場所を登録するにはどうするか。",
+    "model_answer": "/etc/ld.so.conf が /etc/ld.so.conf.d/*.conf を読み込む環境なら、その配下の設定ファイルに /opt/report/lib を1行で記入し、管理者権限で ldconfig を実行する。",
+    "explanation": "動的リンカーの探索対象にディレクトリを加え、キャッシュを更新する。登録後は同じ実行ファイルで ldd を再度実行して解決先を確認できる。"
+  },
+  {
+    "objective": "102.4",
+    "prompt": "Debianで、インストール済みのパッケージのうち /usr/bin/dpkg-query を提供したものを調べたい。絶対パスを使うコマンドは何か。",
+    "model_answer": "dpkg -S /usr/bin/dpkg-query",
+    "explanation": "-S はインストール済みパッケージのファイル一覧をパスで検索する。逆に、あるパッケージが提供するファイル一覧を見る場合は dpkg -L を使う。"
+  },
+  {
+    "objective": "102.4",
+    "prompt": "Debianでリポジトリを追加した。パッケージのインストールやアップグレードを行う前に、利用可能なパッケージの一覧だけを最新にするコマンドは何か。",
+    "model_answer": "apt-get update（または apt update）",
+    "explanation": "update は設定済みの取得先からパッケージ索引を取り込む。インストール済みソフトウェアのアップグレードは別の操作で行う。"
+  },
+  {
+    "objective": "102.4",
+    "prompt": "APT対応のDebianで、カレントディレクトリの viewer.deb をインストールしたい。リポジトリにある依存パッケージも解決するには、ファイル名をどう指定するか。",
+    "model_answer": "apt install ./viewer.deb",
+    "explanation": "./ を付けてローカルファイルへのパスであることを示す。APTはそのパッケージの依存関係を調べ、必要なパッケージを設定済みの取得先から用意する。"
+  },
+  {
+    "objective": "102.5",
+    "prompt": "RPM系のマシンに /usr/bin/curl がインストール済みである。このファイルの所有パッケージをローカルのRPMデータベースで調べるコマンドは何か。",
+    "model_answer": "rpm -qf /usr/bin/curl",
+    "explanation": "-q が照会、-f がファイル名からの照会を指定する。ファイルパスが分かっているとき、管理元のパッケージ名とバージョンを確認できる。"
+  },
+  {
+    "objective": "102.5",
+    "prompt": "インストール前の widget.rpm に含まれるファイルを、パッケージを展開せず一覧表示するには、rpm にどの引数を渡すか。",
+    "model_answer": "rpm -qpl widget.rpm",
+    "explanation": "-q は照会、-p は未インストールのパッケージファイルを対象にする指定、-l は収録ファイルの一覧を表示する指定である。"
+  },
+  {
+    "objective": "102.5",
+    "prompt": "openSUSEでリポジトリの情報を更新してから tree を依存関係ごと導入したい。zypper で順に実行する二つのコマンドは何か。",
+    "model_answer": "zypper refresh を実行してから zypper install tree を実行する。",
+    "explanation": "refresh は取得先のメタデータを更新し、install は依存関係を計算して導入する。インストールには通常、管理者権限が必要になる。"
+  },
+  {
+    "objective": "102.6",
+    "prompt": "同じ仮想マシンのテンプレートから2台を複製した。SSHクライアントから見てそれぞれ別のサーバーであることを識別できるよう、各ゲストに固有のどの鍵を初回起動時に用意すべきか。",
+    "model_answer": "各ゲスト固有のSSHホスト鍵。",
+    "explanation": "SSHホスト鍵はサーバーの身元を示す。テンプレートに同じ秘密鍵を残したまま複製すると、2台が同じ鍵を提示するため個別に識別できない。"
+  },
+  {
+    "objective": "103.1",
+    "prompt": "対話中のBashで SITE=west と設定した。これから起動するプログラムにもこの値を渡すには、同じシェルで何を実行するか。SITE はまだ環境変数ではないものとする。",
+    "model_answer": "export SITE",
+    "explanation": "シェル変数に export 属性を付けると、以後、このシェルから起動した子プロセスの環境に含まれる。"
+  },
+  {
+    "objective": "103.1",
+    "prompt": "Bashで実行権限のある report が作業ディレクトリにある。PATH にそのディレクトリが含まれず、report と入力すると見つからない。PATH を変更せずに実行する書き方は何か。",
+    "model_answer": "./report",
+    "explanation": "名前にスラッシュが含まれると、シェルは指定されたパスを直接使う。先頭の ./ が現在のディレクトリを示す。"
+  },
+  {
+    "objective": "103.1",
+    "prompt": "Bashで REGION=east を設定した後、次のコマンドが出力する2行を答えよう。\nprintf '%s\\n' '$REGION' \"$REGION\"",
+    "model_answer": "1行目は $REGION、2行目は east。",
+    "explanation": "単一引用符の中は文字どおりに扱われる。二重引用符の中では変数が展開され、printf が二つの引数を順に出力する。"
+  },
+  {
+    "objective": "103.1",
+    "prompt": "同じBashで ls と入力したとき、エイリアス、関数、外部コマンドのどれが優先して呼ばれるかを知りたい。シェルによる名前解決を確認するには何を実行するか。",
+    "model_answer": "type ls",
+    "explanation": "type はそのシェルが解釈した名前の種類や定義を表示する。type -a ls とすると、同じ名前で見つかる別の候補も一覧にできる。"
+  },
+  {
+    "objective": "103.2",
+    "prompt": "1行に一つずつホスト名が書かれた hosts.txt がある。同じ名前が離れた行にも現れる。名前ごとの出現回数を表示するパイプラインは何か。",
+    "model_answer": "sort hosts.txt | uniq -c",
+    "explanation": "uniq は隣り合う同じ行をまとめる。先に sort で同じホスト名を連続させると、各ホスト名の総出現回数が得られる。"
+  },
+  {
+    "objective": "103.2",
+    "prompt": "引用符付きフィールドのないコロン区切りファイル members.txt がある。各行から2番目と4番目の項目だけを、元の区切りのまま抽出するにはどうするか。",
+    "model_answer": "cut -d ':' -f 2,4 members.txt",
+    "explanation": "-d で区切り文字を指定し、-f で1を起点とするフィールド番号を選ぶ。出力にも既定で入力と同じ区切り文字が使われる。"
+  },
+  {
+    "objective": "103.3",
+    "prompt": "/srv/notes 配下から、名前が .md で終わる通常ファイルだけを再帰的に表示する。大文字の拡張子は対象外とする。find でどう書くか。",
+    "model_answer": "find /srv/notes -type f -name '*.md'",
+    "explanation": "-type f は通常ファイルに絞る。パターンを引用符で囲むと、シェルが現在のディレクトリで先に展開するのを防げる。"
+  },
+  {
+    "objective": "103.3",
+    "prompt": "展開前に、受け取ったgzip圧縮のアーカイブ manual.tar.gz の収録パスだけを確認したい。GNU tar のコマンドは何か。",
+    "model_answer": "tar -tzf manual.tar.gz",
+    "explanation": "-t は内容の一覧表示、-z はgzip、-f は次の引数をアーカイブ名にする指定である。一覧表示では作業ディレクトリにファイルを展開しない。"
+  },
+  {
+    "objective": "103.3",
+    "prompt": "backup がまだ存在しない状態で、同じ権限情報を設定できる十分な権限を持っている。GNU cp を使ってディレクトリ project を backup に複製し、シンボリックリンク、時刻、パーミッションも保持したい。どうするか。",
+    "model_answer": "cp -a project backup",
+    "explanation": "-a はアーカイブモードで再帰的にコピーし、属性を可能な限り保持する。シンボリックリンクはリンクとして複製される。"
+  },
+  {
+    "objective": "103.3",
+    "prompt": "Bashの標準設定で run1.log、run2.log、run10.log、runA.log がある。パターン run[0-9].log に一致するファイルをすべて答えよう。",
+    "model_answer": "run1.log と run2.log。",
+    "explanation": "[0-9] はその位置の数字1文字に一致する。run10.log には2桁あり、runA.log のその位置には英字がある。"
+  },
+  {
+    "objective": "103.4",
+    "prompt": "scan の通常出力で毎回 result.txt を作り直し、エラー出力は過去の内容を残したまま error.log に追記したい。Bashでどう書くか。",
+    "model_answer": "scan > result.txt 2>> error.log",
+    "explanation": "> は標準出力のファイルを作成または切り詰める。2>> はファイル記述子2の標準エラー出力を追記する。"
+  },
+  {
+    "objective": "103.4",
+    "prompt": "Bashで cmd の標準出力と標準エラー出力を一つのファイル run.log にまとめたい。どちらが適切か。\nA. cmd > run.log 2>&1\nB. cmd 2>&1 > run.log",
+    "model_answer": "A. cmd > run.log 2>&1",
+    "explanation": "リダイレクトは左から処理する。Aでは標準出力の行き先をファイルにしてから標準エラーを同じ行き先に複製する。Bでは標準エラーは元の標準出力の行き先を保持する。"
+  },
+  {
+    "objective": "103.4",
+    "prompt": "collect の標準出力を端末で確認しながら、同じ内容を monitor.log に追記したい。端末表示を維持するパイプラインは何か。",
+    "model_answer": "collect | tee -a monitor.log",
+    "explanation": "tee は標準入力を標準出力と指定ファイルの両方に書く。-a を付けると過去のログを保持できる。"
+  },
+  {
+    "objective": "103.4",
+    "prompt": "GNU find とGNU xargs を使い、/srv/docs 配下の全通常ファイルを sha256sum に渡したい。空白や改行を含むファイル名も扱い、該当ファイルがゼロなら実行しないパイプラインを書こう。",
+    "model_answer": "find /srv/docs -type f -print0 | xargs -0 -r sha256sum",
+    "explanation": "-print0 と -0 を組み合わせると、パス名をNUL文字で確実に区切れる。GNU xargs の -r は空の入力でコマンドを実行することを防ぐ。"
+  },
+  {
+    "objective": "103.5",
+    "prompt": "対話中のBashでジョブ制御が有効である。Ctrl+z で停止した処理を jobs で見ると「[2]+ Stopped」とある。プロンプトを使い続けながら処理を再開するにはどうするか。",
+    "model_answer": "bg %2",
+    "explanation": "%2 はこのシェルのジョブ番号2を指す。bg は停止中のジョブをバックグラウンドで再開する。"
+  },
+  {
+    "objective": "103.5",
+    "prompt": "自分が起動した処理のPIDは 4812。終了処理を実行する機会を与えてから停止したい。最初に送るシグナルとコマンド例は何か。",
+    "model_answer": "SIGTERM。例は kill -TERM 4812。",
+    "explanation": "SIGTERM はアプリケーションが受け取って終了処理を行えるシグナル。シグナルを指定しない kill でも通常はSIGTERMが送られる。"
+  },
+  {
+    "objective": "103.5",
+    "prompt": "特定の端末と切り離して集計したい。標準入出力を端末に依存しないようにし、通常のログアウトで送られるSIGHUPを無視して batch.sh をバックグラウンドで走らせるコマンド例は何か。",
+    "model_answer": "nohup ./batch.sh </dev/null >batch.log 2>&1 &",
+    "explanation": "nohup はSIGHUPを無視するようにしてコマンドを起動する。& はバックグラウンド起動を指示し、リダイレクトで入力元とログの出力先を決める。"
+  },
+  {
+    "objective": "103.5",
+    "prompt": "Linuxの ps で全プロセスのPID、コマンド名、常駐メモリー量（RSS）を表示し、RSSの大きい順に並べたい。procps版で使える例は何か。",
+    "model_answer": "ps -eo pid,comm,rss --sort=-rss",
+    "explanation": "-e は全プロセスを対象にする。-o は出力項目を選び、--sort の先頭のマイナスは降順を表す。rss の値はKiB単位で表示される。"
+  },
+  {
+    "objective": "103.6",
+    "prompt": "nice値が0のシェルから、CPUを譲りやすくして ./convert を開始したい。nice値を10だけ増やして起動するコマンドは何か。",
+    "model_answer": "nice -n 10 ./convert",
+    "explanation": "nice の -n は起動元のnice値からの調整量を指定する。通常のスケジューリングでは数値が大きいほどCPU割り当ての優先度が下がる。"
+  },
+  {
+    "objective": "103.6",
+    "prompt": "同じ通常スケジューリング条件の二つのCPU処理を top で確認すると、AのNIは0、BのNIは12だった。これらが同一CPUを取り合うとき、よりCPU時間を割り当てられやすいのはどちらか。",
+    "model_answer": "A。",
+    "explanation": "小さいnice値に大きいスケジューリングの重みが付く。nice値は競合したときの相対的な配分に影響し、CPU使用率の固定上限を設定する値ではない。"
+  },
+  {
+    "objective": "103.7",
+    "prompt": "ids.txt から、英大文字2文字と数字3桁だけで構成される行を選びたい。ASCIIを想定し、GNU grep の拡張正規表現で書こう。",
+    "model_answer": "LC_ALL=C grep -E '^[A-Z]{2}[0-9]{3}$' ids.txt",
+    "explanation": "^ と $ で行全体を対象にし、{2} と {3} で直前の文字クラスの繰り返し数を指定する。Cロケールで英字の範囲が明確になる。"
+  },
+  {
+    "objective": "103.7",
+    "prompt": "hosts.log から文字列「node.1」を含む行を探したい。「nodeA1」は一致させたくない。正規表現の記号をそのまま文字として扱う grep のオプションは何か。",
+    "model_answer": "grep -F 'node.1' hosts.log",
+    "explanation": "-F は固定文字列として検索する。通常の正規表現ではピリオドは任意の1文字に一致する。"
+  },
+  {
+    "objective": "103.7",
+    "prompt": "設定ファイル app.conf を変更せず、先頭が timeout= で、その後が数字のみの行を timeout=30 に置き換えた結果を標準出力に表示したい。GNU sed のコマンド例は何か。",
+    "model_answer": "sed -E 's/^timeout=[0-9]+$/timeout=30/' app.conf",
+    "explanation": "-E により + は1回以上の反復を表す。行の先頭と末尾を指定しているため、コメントや単位が後ろに付く行は変更されない。"
+  },
+  {
+    "objective": "103.8",
+    "prompt": "viのノーマルモードで、カーソルがある1行を複製してその直下に置きたい。続けて入力するキーは何か。",
+    "model_answer": "yy に続けて p。",
+    "explanation": "yy は行単位で現在行をヤンクする。行単位でヤンクした直後の p は現在行の下に貼り付ける。"
+  },
+  {
+    "objective": "103.8",
+    "prompt": "viのノーマルモードで次に現れる文字列 listen を大文字小文字を区別して前方検索したい。設定は既定の大文字小文字を区別する状態とする。検索を始める操作と、同じ向きの次の一致へ進むキーは何か。",
+    "model_answer": "/listen と入力してEnterを押し、次の一致には n を押す。",
+    "explanation": "/ は前方にパターンを検索する。n は直前の検索と同じ方向、N は逆の方向へ進む。"
+  },
+  {
+    "objective": "103.8",
+    "prompt": "viで誤って複数行を変更した。挿入モードにいるかもしれないので、モードを確実に戻したうえで、ファイルへの変更をすべて破棄して終了する操作を答えよう。",
+    "model_answer": "Esc を押し、:q! と入力してEnterを押す。",
+    "explanation": "Esc でノーマルモードに戻る。:q に ! を付けることで、未保存の編集があっても書き込まずに終了する。"
+  },
+  {
+    "objective": "104.1",
+    "prompt": "論理セクターサイズが512バイトの6 TiBディスクを単一パーティションで使いたい。MBRとGPTのどちらを選ぶか。その理由も答えよう。",
+    "model_answer": "GPTを選ぶ。512バイトセクターを使う通常のMBRでは、おおむね2 TiBがアドレス指定の限界となる。",
+    "explanation": "MBRのパーティション表では開始位置やセクター数の表現に32ビットの値を使う。GPTのより広いアドレス範囲なら、このディスク全体を利用できる。"
+  },
+  {
+    "objective": "104.1",
+    "prompt": "未使用で内容を消去してよい /dev/vdb2 を新たなスワップ領域として使う。領域を準備するコマンドと、現在のシステムで直ちに有効にするコマンドを順に答えよう。",
+    "model_answer": "mkswap /dev/vdb2 を実行し、続いて swapon /dev/vdb2 を実行する。",
+    "explanation": "mkswap はデバイスにスワップ用の管理情報を書き込む。カーネルが実際に使い始めるのは swapon により有効にした後である。"
+  },
+  {
+    "objective": "104.2",
+    "prompt": "ext4の /srv/cache で小さいファイルを大量に作った。df -h では空き容量があるのに「No space left on device」となる。容量とは別に確認する資源と、そのためのコマンドは何か。",
+    "model_answer": "空きinode数を df -i /srv/cache で確認する。",
+    "explanation": "ファイルの作成にはデータブロックに加え、メタデータを保持するinodeが必要になる。inodeを使い切ると、バイト単位での空きがあっても新しいファイルを作れない。"
+  },
+  {
+    "objective": "104.2",
+    "prompt": "保守用システムに接続したext4の /dev/vdc1 はアンマウント済みである。修正を一切書き込まず、クリーンと記録されていても整合性を検査するには、e2fsck にどのオプションを付けるか。",
+    "model_answer": "e2fsck -f -n /dev/vdc1",
+    "explanation": "-f はクリーンと記録されたファイルシステムでも検査を実施する。-n は読み取り専用で開き、修正の問い合わせには「いいえ」とする。"
+  },
+  {
+    "objective": "104.3",
+    "prompt": "ディスク増設後、デバイス名 /dev/sdb1 が変わる可能性がある。ext4を /srv/media に起動時マウントする /etc/fstab の第1欄には何を指定できるか。値を調べるコマンドも答えよう。",
+    "model_answer": "UUID=<ファイルシステムのUUID> と指定する。UUIDは blkid /dev/sdb1 などで調べる。",
+    "explanation": "UUIDはファイルシステムに記録され、通常はディスクの検出順に左右されない。同じUUIDを持つ複製を同時接続する場合には一意性に注意する。"
+  },
+  {
+    "objective": "104.3",
+    "prompt": "次の /etc/fstab の設定がある。通常の起動時にはマウントせず、一般ユーザーが必要なときに mount /media/archive で読み取り専用マウントできるようにする3つのオプションは何か。\nLABEL=ARCHIVE /media/archive ext4 <オプション> 0 0",
+    "model_answer": "noauto,user,ro",
+    "explanation": "noauto は mount -a による自動マウントから外す。user は一般ユーザーによるマウントを許可し、ro は読み取り専用を指定する。"
+  },
+  {
+    "objective": "104.3",
+    "prompt": "/mnt/usb の取り外し前に umount /mnt/usb が「target is busy」となった。別端末のシェルの作業ディレクトリが /mnt/usb/photos である。このシェルではどう対処するか。",
+    "model_answer": "そのシェルで cd / などを実行してマウントの外に移動し、ほかにも使用中のプロセスがないことを確かめてから umount を再実行する。",
+    "explanation": "プロセスの作業ディレクトリもファイルシステムへの参照になる。ファイルの読み書きがなくても、マウント内に留まるシェルが取り外しを妨げることがある。"
+  },
+  {
+    "objective": "104.5",
+    "prompt": "通常ファイルはモード0666、ディレクトリは0777で作成を要求するアプリがある。デフォルトACLがなく、umask が027のとき、それぞれ実際のパーミッションは何か。",
+    "model_answer": "通常ファイルは0640、ディレクトリは0750。",
+    "explanation": "umask のビットが立っている権限は取り除かれる。グループの書き込みとその他の全権限が落ち、元からなかった通常ファイルの実行権限は増えない。"
+  },
+  {
+    "objective": "104.5",
+    "prompt": "共同作業ディレクトリ /srv/team の所有グループは team で、すでにメンバーは書き込める。新規ファイルが作成者のプライマリグループにかかわらず team を継承するよう、どのモードを追加するか。",
+    "model_answer": "chmod g+s /srv/team でディレクトリにsetgidを付ける。",
+    "explanation": "setgidの付いたディレクトリ直下に作るファイルのグループは、親ディレクトリのグループを継承する。ファイルの読み書き権限自体は作成モードやumaskで決まる。"
+  },
+  {
+    "objective": "104.5",
+    "prompt": "/tmp のモードは1777。一般ユーザーのhanaは、別の一般ユーザーが所有する /tmp/memo を削除できない。/tmp の所有者はrootで、hanaには特別な権限がない。この制限を設ける特殊ビットは何か。",
+    "model_answer": "スティッキービット。",
+    "explanation": "書き込み可能な共有ディレクトリでも、スティッキービットがあると、通常ファイルの削除や名前変更はそのファイルの所有者、ディレクトリの所有者、または必要な特権のあるプロセスに限られる。"
+  },
+  {
+    "objective": "104.6",
+    "prompt": "同一ファイルシステムで ln notes.txt notes.keep を実行した後、notes.txt という名前だけを削除した。notes.keep で内容を引き続き読める理由を説明しよう。",
+    "model_answer": "notes.keep が同じinodeへのハードリンクとして残るため。",
+    "explanation": "ハードリンクの一方に元と複製の区別はない。ディレクトリエントリが一つ消えても別のリンクから同じファイルの内容に到達できる。"
+  },
+  {
+    "objective": "104.6",
+    "prompt": "/opt/releases/v2 と /srv/app は異なるファイルシステム上にある。/srv/app/current という新しい名前でディレクトリ /opt/releases/v2 を参照したい。リンクを作るコマンドは何か。",
+    "model_answer": "ln -s /opt/releases/v2 /srv/app/current",
+    "explanation": "シンボリックリンクには対象のパスが格納されるので、別のファイルシステム上のディレクトリも参照できる。指定したパスがなくなるとリンク先の解決に失敗する。"
+  },
+  {
+    "objective": "104.7",
+    "prompt": "管理者がそのホスト専用にビルドした実行ファイルを、一般ユーザーも利用できるよう配置したい。ディストリビューションのパッケージ管理領域と分けるFHS上の標準的な場所はどこか。\nA. /usr/share\nB. /usr/local/bin\nC. /var/cache\nD. /etc/skel",
+    "model_answer": "B. /usr/local/bin",
+    "explanation": "/usr/local はサイト管理者が導入したソフトウェア用の階層で、bin は利用者向けの実行ファイルを置く場所である。"
+  },
+  {
+    "objective": "104.7",
+    "prompt": "/srv/manual に今作ったファイルを locate で検索しても結果に出ない。読み取り権限はある。索引の更新を待たず、このディレクトリの実態を調べて notes.txt を探すにはどうするか。",
+    "model_answer": "find /srv/manual -name 'notes.txt' を実行する。",
+    "explanation": "locate は通常 updatedb が作成した索引を検索するため、新しいパスがすぐには現れない。find は検索時点のディレクトリをたどる。"
+  }
+]

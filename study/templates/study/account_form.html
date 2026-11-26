@@ -1,0 +1,28 @@
+{% extends "study/base.html" %}
+{% block title %}{% if signup %}アカウント作成{% else %}ログイン{% endif %} | LPIC Lab{% endblock %}
+{% block content %}
+<div class="container account-page">
+  <section class="account-card" aria-labelledby="account-title">
+    <h1 id="account-title">{% if signup %}アカウント作成{% else %}ログイン{% endif %}</h1>
+    <p class="account-intro">{% if signup %}このブラウザーで解いた問題や復習記録も、新しいアカウントに引き継げます。{% else %}ユーザー名とパスワードを入力して、学習を再開しましょう。{% endif %}</p>
+    <form method="post" class="account-form">
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      {% if form.non_field_errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+      <div class="account-field">
+        {{ field.label_tag }}
+        {{ field }}
+        {% if field.errors %}<div role="alert">{{ field.errors }}</div>{% endif %}
+        {% if field.help_text %}<div class="account-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+      </div>
+      {% endfor %}
+      <button class="btn btn-primary account-submit" type="submit">{% if signup %}アカウントを作成{% else %}ログイン{% endif %}</button>
+    </form>
+    <div class="account-switch">
+      {% if signup %}登録済みの方は <a href="{% url 'study:login' %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}">ログイン</a>
+      {% else %}初めての方は <a href="{% url 'study:signup' %}{% if next %}?next={{ next|urlencode:'' }}{% endif %}">アカウント作成</a>{% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

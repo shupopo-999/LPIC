@@ -1,0 +1,362 @@
+[
+  {
+    "objective": "105.1",
+    "prompt": "ユーザー専用の実行ファイルを ~/bin に置いた。Bashの現在の検索パスを残し、同名の外部コマンドが複数あれば ~/bin のものを先に見つける設定を1行で書いてください。",
+    "model_answer": "export PATH=\"$HOME/bin:$PATH\"",
+    "explanation": "シェルは PATH の各ディレクトリを左から順に調べます。元の $PATH を末尾に展開するので、システムのコマンドも引き続き検索できます。"
+  },
+  {
+    "objective": "105.1",
+    "prompt": "Bash の設定ファイル ~/.workenv にはシェル変数の代入が書かれている。その値を今開いているシェルで使うためのコマンドは何ですか。",
+    "model_answer": "source ~/.workenv（または . ~/.workenv）",
+    "explanation": "source は指定したファイルを現在のシェルで読み込みます。別の bash プロセスで実行すると、そこで変更した変数は親シェルに引き継がれません。"
+  },
+  {
+    "objective": "105.1",
+    "prompt": "Bash を通常の対話型ログインシェルとして起動する。ホームには読み取り可能な .bash_profile と .profile があり、互いに読み込む記述はない。この2ファイルのうち Bash が自動的に読むのはどれですか。",
+    "model_answer": "~/.bash_profile",
+    "explanation": "ログイン時のユーザーファイルは ~/.bash_profile、~/.bash_login、~/.profile の順で調べ、最初に見つかった読み取り可能なものを読みます。"
+  },
+  {
+    "objective": "105.1",
+    "prompt": "useradd -m で作る今後のユーザー全員に、自作の .bashrc を初期配布したい。スケルトンディレクトリが既定のシステムでは、どのパスにこのファイルを用意しますか。",
+    "model_answer": "/etc/skel/.bashrc",
+    "explanation": "ホームディレクトリの新規作成時に /etc/skel の内容がコピーされます。既存ユーザーのホームを一括編集する仕組みとは別です。"
+  },
+  {
+    "objective": "105.2",
+    "prompt": "シェルスクリプトを ./report '東 京' 大阪 と実行する。引数を分割し直さず、1引数につき1行だけ出力する for ループを書いてください。",
+    "model_answer": "for city in \"$@\"; do printf '%s\\n' \"$city\"; done",
+    "explanation": "二重引用符で囲んだ \"$@\" は各引数を個別に保ちます。最初の引数の空白も残るので、出力は「東 京」と「大阪」の2行になります。"
+  },
+  {
+    "objective": "105.2",
+    "prompt": "シェル変数 dir が指す場所について、ディレクトリであること、現在のユーザーに書き込み権と探索権があることの3点を検査する条件式を書いてください。",
+    "model_answer": "[ -d \"$dir\" ] && [ -w \"$dir\" ] && [ -x \"$dir\" ]",
+    "explanation": "-d はディレクトリであることを、-w は書き込み権を、-x はディレクトリ内の名前をたどる探索権を調べます。&& を使うと3つとも成功した場合に条件が成立します。"
+  },
+  {
+    "objective": "105.2",
+    "prompt": "日次レポートのファイル名に使うため、実行時の日付を YYYYMMDD の形で変数 stamp に代入してください。外部ファイルは使いません。",
+    "model_answer": "stamp=$(date +%Y%m%d)",
+    "explanation": "コマンド置換 $(...) は date の標準出力の末尾の改行を取り除いて値にします。代入の等号の前後には空白を置きません。"
+  },
+  {
+    "objective": "105.2",
+    "prompt": "設定検査のコマンド check_config が成功した場合だけ apply_config を実行したい。正しい1行を選んでください。\nA. check_config || apply_config\nB. check_config | apply_config\nC. check_config && apply_config\nD. check_config ; apply_config",
+    "model_answer": "C. check_config && apply_config",
+    "explanation": "&& の右側は左側の終了ステータスが 0 の場合に実行されます。パイプは標準入出力をつなぐため、検査結果を待って適用の可否を判断する用途には合いません。"
+  },
+  {
+    "objective": "106.1",
+    "prompt": "X11 で、計算用ホストで動く画像ビューアーのウィンドウを手元の端末に表示している。この構成で X サーバーが動作し、画面やキーボードを管理するのはどちらですか。",
+    "model_answer": "手元の端末。計算用ホスト上の画像ビューアーは X クライアント。",
+    "explanation": "X11 のサーバーは画面や入力機器をアプリケーションに提供します。アプリケーションが別のホストで動いていても、この役割分担は同じです。"
+  },
+  {
+    "objective": "106.1",
+    "prompt": "Xorg を使う端末で、管理者がキーボード配列だけを変更する設定断片 30-keyboard.conf を追加する。ローカル管理用の設定断片を置く標準ディレクトリはどこですか。",
+    "model_answer": "/etc/X11/xorg.conf.d/",
+    "explanation": "Xorg はこのディレクトリの .conf ファイルを読み込みます。対象の入力機器を指定する InputClass セクションに XkbLayout を設定できます。"
+  },
+  {
+    "objective": "106.2",
+    "prompt": "受付端末から仮想マシンのデスクトップに接続する。接続先は VNC サーバーとして構成済みである。接続に使うソフトを選んでください。\nA. GNOME Shell\nB. VNC ビューアー\nC. Xfce パネル\nD. KDE のウィンドウマネージャー",
+    "model_answer": "B. VNC ビューアー",
+    "explanation": "VNC ビューアーは接続先の画面更新を受信し、キーボードやマウスの入力を送ります。デスクトップ環境やウィンドウマネージャーは画面を構成する側のソフトウェアです。"
+  },
+  {
+    "objective": "106.3",
+    "prompt": "利用者は複数のキーを同時に押すことが難しい。Ctrl を押して離し、その後 C を押して Ctrl+C として入力したい。どのアクセシビリティ機能を有効にしますか。",
+    "model_answer": "固定キー（Sticky Keys）",
+    "explanation": "固定キーは修飾キーの状態を次のキー入力まで保持します。長押しの判定時間を変えるスローキーとは、解決する操作上の課題が異なります。"
+  },
+  {
+    "objective": "107.1",
+    "prompt": "ユーザー aki を既存の補助グループ editors に追加する。ほかの補助グループの所属を保持する usermod コマンドを書いてください。",
+    "model_answer": "usermod -aG editors aki",
+    "explanation": "-G は補助グループのリストを指定し、-a は既存リストに追加します。新しい所属は通常、次に開始するログインセッションで有効になります。"
+  },
+  {
+    "objective": "107.1",
+    "prompt": "社内のアカウント情報を LDAP でも管理している。/etc/passwd だけでなく、システムに設定されたユーザー情報の検索先を通じて mika のエントリを取得するコマンドは何ですか。",
+    "model_answer": "getent passwd mika",
+    "explanation": "getent は名前サービススイッチの設定を使います。passwd データベースを指定すれば、ローカルファイル以外の設定済み提供元の情報も検索対象になります。"
+  },
+  {
+    "objective": "107.1",
+    "prompt": "ローカルユーザー yui が次回のパスワード認証によるログインで新しいパスワードを設定するように、最終変更日を操作する chage コマンドを書いてください。",
+    "model_answer": "chage -d 0 yui",
+    "explanation": "最終変更日を 0 にするとパスワード変更が要求されます。アカウントそのものの有効期限を指定する chage -E とは対象が異なります。"
+  },
+  {
+    "objective": "107.1",
+    "prompt": "/etc/passwd に sora:x:1502:210:Sora:/home/sora:/bin/bash とある。このユーザーの UID とプライマリグループの GID はそれぞれいくつですか。",
+    "model_answer": "UID は 1502、プライマリ GID は 210。",
+    "explanation": "コロンで区切った第3フィールドは数値ユーザーID、第4フィールドはプライマリグループIDです。追加のグループ所属はこの行には並びません。"
+  },
+  {
+    "objective": "107.1",
+    "prompt": "ローカルシステムにプロジェクト用グループ archive を作る。未使用であることを確認済みの GID 4400 を明示するコマンドを書いてください。",
+    "model_answer": "groupadd -g 4400 archive",
+    "explanation": "groupadd の -g は数値のグループIDを指定します。ファイル所有権には数値IDが保存されるので、共有ストレージを扱う複数ホストでは GID をそろえる意味があります。"
+  },
+  {
+    "objective": "107.2",
+    "prompt": "ユーザー用 crontab から、毎週月曜から金曜の午前6時15分に /usr/local/bin/report を実行したい。1行分の設定を書いてください。",
+    "model_answer": "15 6 * * 1-5 /usr/local/bin/report",
+    "explanation": "時刻フィールドは分、時、日、月、曜日の順です。ユーザー自身の crontab では、曜日フィールドに続けて実行コマンドを書きます。"
+  },
+  {
+    "objective": "107.2",
+    "prompt": "個人用 crontab の「30 2 * * * /usr/local/bin/check」を /etc/crontab に移し、backup ユーザーとして動かしたい。新しい設定行はどうなりますか。",
+    "model_answer": "30 2 * * * backup /usr/local/bin/check",
+    "explanation": "/etc/crontab はシステム用の書式で、5つの時刻フィールドの直後に実行ユーザーを指定します。この欄が個人用 crontab との違いです。"
+  },
+  {
+    "objective": "107.2",
+    "prompt": "一度だけ実行するため at に登録した作業を取り消したい。自分の予約一覧を表示するコマンドと、番号 12 の予約だけを取り消すコマンドを書いてください。",
+    "model_answer": "atq で一覧を確認し、atrm 12 で取り消す。",
+    "explanation": "atq の一覧には予約番号と実行予定時刻が表示されます。atrm はこの番号を使うため、同じ時刻の別の予約を指定せずに済みます。"
+  },
+  {
+    "objective": "107.2",
+    "prompt": "日次処理 index.service と、その開始時刻を定める index.timer を作成した。次回起動時からもタイマーを有効にし、今すぐ待機を開始させるコマンドは何ですか。タイマーには適切な [Install] 設定があるものとします。",
+    "model_answer": "systemctl enable --now index.timer",
+    "explanation": "enable が今後の起動時の有効化を行い、--now がタイマーを直ちに起動します。タイマーは指定時刻になると既定で同じ基本名のサービスを起動します。"
+  },
+  {
+    "objective": "107.3",
+    "prompt": "LANG=ja_JP.UTF-8 の端末で、スクリプト内の sort names.txt を実行する間だけすべてのロケール分類を C に固定したい。コマンドを1行で書いてください。",
+    "model_answer": "LC_ALL=C sort names.txt",
+    "explanation": "LC_ALL は個別の LC_* と LANG より優先されます。コマンドの直前で指定すれば、そのコマンドに限って C ロケールの照合順序が使われます。"
+  },
+  {
+    "objective": "107.3",
+    "prompt": "サーバーの既定タイムゾーンを変更せずに、日本時間の現在日時を1回だけ表示したい。TZ と date を使うコマンドを書いてください。",
+    "model_answer": "TZ=Asia/Tokyo date",
+    "explanation": "date はプロセス環境の TZ を参照して表示時刻を変換します。コマンドの前に置いた変数代入はその実行にだけ適用されます。"
+  },
+  {
+    "objective": "107.3",
+    "prompt": "ISO-8859-1 の名簿 old.txt を、元のファイルを残して UTF-8 の new.txt に変換したい。iconv のコマンドを書いてください。",
+    "model_answer": "iconv -f ISO-8859-1 -t UTF-8 old.txt > new.txt",
+    "explanation": "-f で入力の文字コード、-t で出力の文字コードを指定します。異なるファイルへ標準出力を保存するため、入力を読み終える前に上書きする事故を避けられます。"
+  },
+  {
+    "objective": "108.1",
+    "prompt": "chrony を使用しているサーバーで chronyc sources -v を実行した。時刻源の行頭に ^* と ^+ がある。現在の同期元として選ばれているのはどちらですか。",
+    "model_answer": "^* の行。",
+    "explanation": "^ はネットワーク上の NTP サーバーを示し、* は選択中の時刻源を示します。+ の時刻源も利用可能で、時刻の推定に組み合わせて使われます。"
+  },
+  {
+    "objective": "108.1",
+    "prompt": "システムクロックを正しい時刻に合わせたあと、その値を UTC 運用のハードウェアクロックへ書き戻したい。hwclock のコマンドを書いてください。",
+    "model_answer": "hwclock --systohc --utc",
+    "explanation": "--systohc はシステムクロックからハードウェアクロックに向けて時刻をコピーします。--utc はハードウェアクロックの時刻を UTC として扱う指定です。"
+  },
+  {
+    "objective": "108.1",
+    "prompt": "標準的な NTP サーバーへ時刻同期要求を送るクライアントがある。ファイアウォールの設定で確認する宛先のトランスポートプロトコルとポートの組み合わせはどれですか。\nA. TCP 25\nB. UDP 53\nC. TCP 443\nD. UDP 123",
+    "model_answer": "D. UDP 123",
+    "explanation": "通常の NTP による時刻交換では、クライアントがサーバーの UDP 123 番へ問い合わせ、その応答を使って時刻のずれを推定します。"
+  },
+  {
+    "objective": "108.2",
+    "prompt": "前回起動時に worker.service で発生したエラーを調べる。前回のジャーナルが保存されているとき、優先度 err 以上の重大なメッセージだけを表示する journalctl コマンドは何ですか。",
+    "model_answer": "journalctl -b -1 -u worker.service -p err",
+    "explanation": "-b -1 は1つ前のブート、-u は対象ユニットを指定します。-p に単一の優先度を渡すと、その値と、それより重大な優先度が表示されます。"
+  },
+  {
+    "objective": "108.2",
+    "prompt": "再起動後も systemd-journald の記録を読み返せるよう、永続保存を明示する。journald.conf の [Journal] セクションで指定する設定と、通常の保存先ディレクトリを答えてください。",
+    "model_answer": "Storage=persistent を指定する。通常の保存先は /var/log/journal/。",
+    "explanation": "永続ジャーナルは利用可能な /var 上に記録されます。起動初期など /var がまだ使えない間は /run に一時保存し、後から永続領域へ移せます。"
+  },
+  {
+    "objective": "108.2",
+    "prompt": "rsyslog の従来形式で「mail.warning /var/log/mail-alerts」と設定した。次のうち記録される組み合わせはどれですか。\nA. mail.info と mail.debug\nB. mail.warning と mail.err\nC. daemon.err と mail.info\nD. mail.notice と daemon.warning",
+    "model_answer": "B. mail.warning と mail.err",
+    "explanation": "mail はファシリティを指定します。warning はしきい値なので、同じファシリティの warning と、それより重大な err などが対象になります。"
+  },
+  {
+    "objective": "108.2",
+    "prompt": "テキストログ /var/log/harvest.log を週単位で切り替え、過去4世代を残したい。logrotate の当該ログの設定ブロック内に書く、頻度と世代数の指示を答えてください。",
+    "model_answer": "weekly と rotate 4 を別々の行に記述する。",
+    "explanation": "weekly はローテーションの周期を、rotate 4 は切り替え後に残す古いログの数を指定します。設定が適用されるには logrotate 自体が定期実行されている必要があります。"
+  },
+  {
+    "objective": "108.3",
+    "prompt": "Postfix がローカルエイリアスに /etc/aliases のハッシュデータベースを使っている。alerts 宛てのメールをローカルユーザー aki と yui の両方へ届けたい。追加する行と反映用コマンドを書いてください。",
+    "model_answer": "/etc/aliases に「alerts: aki, yui」を追加し、newaliases を実行する。",
+    "explanation": "コロンの左側が受信名、右側が展開先です。newaliases が検索用データベースを再構築すると、新しい宛先への配送に反映されます。"
+  },
+  {
+    "objective": "108.3",
+    "prompt": "Postfix で外部宛てメールが遅延している。まだ配送待ちのメッセージのキューIDや配送先を調べるための表示コマンドを1つ挙げてください。",
+    "model_answer": "mailq（または postqueue -p）",
+    "explanation": "配送に失敗したメッセージは再試行のためにキューに残ることがあります。表示されたキューIDでログを絞れば、同じメッセージの配送履歴を追えます。"
+  },
+  {
+    "objective": "108.3",
+    "prompt": "ユーザーごとのメール転送が有効なホストで、sora が自分宛てのローカルメールを別アドレスに転送したい。ホームディレクトリ直下で転送先を指定する標準的なファイル名は何ですか。",
+    "model_answer": "~/.forward",
+    "explanation": "ローカル配送時に MTA が受取人の .forward を参照し、記載された宛先へ配送を振り向けます。適用には MTA の設定と、所有者・パーミッションが適切であることが必要です。"
+  },
+  {
+    "objective": "108.4",
+    "prompt": "CUPS の既定プリンターは受付にある。既定値は変更せず、今回だけ図面 plan.pdf を plotter キューへ2部印刷する lp コマンドを書いてください。",
+    "model_answer": "lp -d plotter -n 2 plan.pdf",
+    "explanation": "-d はこのジョブの宛先、-n は部数です。プリンターを指定しても、ほかのジョブで利用する既定の宛先は変わりません。"
+  },
+  {
+    "objective": "108.4",
+    "prompt": "CUPS の lpstat -o で、自分が誤って投入した未完了ジョブのIDが office-37 と分かった。ほかのジョブを残してこれだけを取り消すコマンドは何ですか。",
+    "model_answer": "cancel office-37",
+    "explanation": "cancel にジョブIDを渡すと取り消し対象を特定できます。ジョブIDにはキュー名とジョブ番号が含まれます。"
+  },
+  {
+    "objective": "109.1",
+    "prompt": "端末には 192.0.2.78/27 が割り当てられている。この端末が属する IPv4 サブネットのネットワークアドレスとブロードキャストアドレスを答えてください。",
+    "model_answer": "ネットワークアドレスは 192.0.2.64、ブロードキャストアドレスは 192.0.2.95。",
+    "explanation": "/27 はホスト部分が5ビットなので、アドレスは32個ずつまとまります。末尾が78のアドレスは64～95のブロックに含まれ、その両端が答えです。"
+  },
+  {
+    "objective": "109.1",
+    "prompt": "社内専用の IPv4 アドレス候補から、RFC 1918 のプライベートアドレスを1つ選んでください。\nA. 172.15.8.4\nB. 169.254.8.4\nC. 172.23.8.4\nD. 172.32.8.4",
+    "model_answer": "C. 172.23.8.4",
+    "explanation": "172.16.0.0/12 の第2オクテットは16～31です。169.254.0.0/16 はリンクローカル用で、RFC 1918 のプライベートアドレス範囲には含まれません。"
+  },
+  {
+    "objective": "109.1",
+    "prompt": "二つのプロセス間で、送信したバイト列を欠けることなく順番どおりに受け取りたい。TCP と UDP のうち、この性質をトランスポート層で提供するのはどちらですか。",
+    "model_answer": "TCP。",
+    "explanation": "TCP はシーケンス番号、確認応答、再送などによって順序を保ったバイトストリームを提供します。UDP の各データグラムについて、再送や到着順序を保証する仕組みはありません。"
+  },
+  {
+    "objective": "109.1",
+    "prompt": "管理端末の二つのネットワークインターフェースに、それぞれ fe80::/10 の IPv6 アドレスがある。相手のリンクローカルアドレスへ送信するとき、宛先に加えてインターフェースを指定するのはなぜですか。",
+    "model_answer": "リンクローカルアドレスの有効範囲は各リンク内に限られ、アドレスだけでは使うリンクを特定できないことがあるため。",
+    "explanation": "異なるリンクで同じアドレスが使えます。例えば fe80::20%enp1s0 の %enp1s0 は対象インターフェースを示すゾーン識別子です。"
+  },
+  {
+    "objective": "109.2",
+    "prompt": "systemd を使う端末で、静的ホスト名を kiosk-07 に変更し再起動後も使いたい。hostnamectl で行うコマンドは何ですか。",
+    "model_answer": "hostnamectl set-hostname kiosk-07",
+    "explanation": "静的ホスト名は通常 /etc/hostname に保存されます。hostnamectl を使うと設定の保存と稼働中のホスト名への反映をまとめて行えます。"
+  },
+  {
+    "objective": "109.2",
+    "prompt": "NetworkManager に保存された接続プロファイルを、現在使っていないものも含めて一覧表示したい。デバイス一覧と区別して、正しいコマンドを選んでください。\nA. nmcli connection show\nB. nmcli device status\nC. ip link show\nD. hostnamectl status",
+    "model_answer": "A. nmcli connection show",
+    "explanation": "connection show は接続設定の名前や UUID を一覧にします。休止中のプロファイルも含まれ、--active を加えた場合にだけアクティブな接続に限定されます。"
+  },
+  {
+    "objective": "109.2",
+    "prompt": "NetworkManager の接続プロファイル Office は DHCP で IPv4 アドレスを取得する。次に接続するとき、IPv4 DNS は DHCP から受け取らず 192.0.2.53 だけを使うようプロファイルに保存したい。nmcli の設定コマンドを書いてください。",
+    "model_answer": "nmcli connection modify Office ipv4.ignore-auto-dns yes ipv4.dns 192.0.2.53",
+    "explanation": "ignore-auto-dns で DHCP 由来の DNS 情報を無視し、ipv4.dns を目的の値に置き換えます。IP アドレスの取得方式である ipv4.method は変更しません。"
+  },
+  {
+    "objective": "109.2",
+    "prompt": "画面のない端末で Wi-Fi を設定している。NetworkManager の管理下で、周辺のアクセスポイントの SSID と電波強度をターミナルに一覧表示するコマンドは何ですか。",
+    "model_answer": "nmcli device wifi list",
+    "explanation": "一覧には SSID、信号強度、セキュリティ方式などが含まれます。表示するだけなら、保存済みプロファイルを変更したり Wi-Fi に接続したりする必要はありません。"
+  },
+  {
+    "objective": "109.3",
+    "prompt": "ネットワーク設定を確認するため、enp2s0 に実際に付いている IPv4 アドレスとプレフィックス長だけを調べたい。ip コマンドで IPv4 に絞って表示してください。",
+    "model_answer": "ip -4 address show dev enp2s0",
+    "explanation": "-4 は IPv4 を、dev enp2s0 は対象インターフェースを指定します。inet の行で稼働中のアドレスとプレフィックス長を読めます。"
+  },
+  {
+    "objective": "109.3",
+    "prompt": "通常の宛先ルーティングを使う端末に次の経路がある。198.51.100.40 宛てに使うインターフェースと、その選択理由を答えてください。\ndefault via 192.0.2.1 dev eth0\n198.51.100.0/24 via 192.0.2.2 dev eth0\n198.51.100.32/27 dev eth1",
+    "model_answer": "eth1。宛先に一致する中で 198.51.100.32/27 が最も長いプレフィックスを持つため。",
+    "explanation": "末尾40は /27 の32～63の範囲に含まれます。経路表でより具体的な宛先が一致すると、/24 やデフォルト経路より優先されます。"
+  },
+  {
+    "objective": "109.3",
+    "prompt": "IPv4 の Web サービスについて、サーバー上の ss -ltn の待受アドレスが 127.0.0.1:8080 のみだった。このソケットには同じ LAN の別端末からサーバーの LAN アドレスを指定して直接接続できますか。理由も答えてください。",
+    "model_answer": "接続できない。待受ソケットがループバックアドレスだけに結び付いているため。",
+    "explanation": "127.0.0.1 はサーバー自身のループバックです。LAN インターフェースのアドレスを宛先とする接続は、このアドレスにだけバインドされたソケットには届きません。"
+  },
+  {
+    "objective": "109.3",
+    "prompt": "traceroute の第3ホップは「* * *」だが、第4ホップ以降には応答があり、最後に目的のホストが表示された。第3ホップが通信をすべて遮断していると判断できますか。",
+    "model_answer": "判断できない。第3ホップの装置が経路調査用の応答を返さなくても、パケットを中継できるため。",
+    "explanation": "アスタリスクはその試行への応答が待ち時間内に得られなかったことを意味します。後続ホップや宛先から応答があることは、転送自体が続いている手掛かりです。"
+  },
+  {
+    "objective": "109.4",
+    "prompt": "DNS サーバー 192.0.2.53 に直接問い合わせ、host.example.net の IPv4 アドレスのレコードを確認したい。問い合わせ先とレコード型を明示した dig コマンドを書いてください。",
+    "model_answer": "dig @192.0.2.53 host.example.net A",
+    "explanation": "@ で始まる引数が問い合わせ先サーバーです。A は IPv4 アドレス用で、IPv6 アドレス用のレコード型は AAAA です。"
+  },
+  {
+    "objective": "109.4",
+    "prompt": "/etc/nsswitch.conf の設定は「hosts: files dns」で、/etc/hosts に「192.0.2.20 app.example.net」がある。同名の DNS A レコードは 192.0.2.99 を指す。標準の名前解決を使う IPv4 アプリケーションは通常どちらを使いますか。",
+    "model_answer": "192.0.2.20。",
+    "explanation": "この hosts 行は files を先に調べ、検索に成功した時点で結果を返します。DNS を直接調べる dig では 192.0.2.99 が見えても、アプリケーションの結果と矛盾しません。"
+  },
+  {
+    "objective": "110.1",
+    "prompt": "管理者が「昨日の深夜に誰が端末にログインしたか」を調べている。現在のセッションだけでなく、保存された過去のログイン履歴を表示するコマンドを選んでください。\nA. who\nB. last\nC. w\nD. id",
+    "model_answer": "B. last",
+    "explanation": "last は通常 /var/log/wtmp の記録を読み、ログイン・ログアウトの履歴を表示します。調査できる期間は、その環境に保存されている記録の範囲によります。"
+  },
+  {
+    "objective": "110.1",
+    "prompt": "sudo の許可設定を編集する際、同時編集を防ぎ、保存時に構文を点検したい。/etc/sudoers の編集に使う専用コマンドは何ですか。",
+    "model_answer": "visudo",
+    "explanation": "visudo は編集用にファイルをロックし、編集結果を構文チェックします。構文に問題がある場合は再編集でき、管理作業に必要な sudo を設定ミスで使えなくするリスクを抑えます。"
+  },
+  {
+    "objective": "110.1",
+    "prompt": "バックグラウンド処理がファイルを大量に開くので、現在の Bash に適用されているオープンファイル数のソフトリミットを確認したい。設定を変えずに表示するコマンドを書いてください。",
+    "model_answer": "ulimit -Sn",
+    "explanation": "-S はソフトリミット、-n はオープンできるファイル記述子数の上限を指定します。このシェルから起動するプロセスは、通常この制限を継承します。"
+  },
+  {
+    "objective": "110.2",
+    "prompt": "シャドウパスワードを使う端末で /etc/passwd の第2フィールドに x があった。ローカルユーザーのパスワードハッシュを保存するファイルと、通常その読み取りを制限する理由を答えてください。",
+    "model_answer": "/etc/shadow。ハッシュを一般ユーザーに公開せず、オフラインでのパスワード推測に使われる機会を減らすため。",
+    "explanation": "ユーザー名や UID は多くのプログラムが参照します。一方、パスワードの照合に必要なハッシュは保護された別ファイルで管理できます。"
+  },
+  {
+    "objective": "110.2",
+    "prompt": "不要になった legacy.service を停止しても、対応する legacy.socket が接続を受けるとサービスが起動する。待受を今すぐ終了し、次回の起動時にもこのソケットを自動で有効にしない systemctl コマンドは何ですか。",
+    "model_answer": "systemctl disable --now legacy.socket",
+    "explanation": "ソケットアクティベーションでは .socket ユニットが待受を担当します。--now は現在の待受を停止し、disable は起動時の有効化リンクを解除します。"
+  },
+  {
+    "objective": "110.2",
+    "prompt": "旧来のTCP Wrappersに対応したデーモンで、ある接続元が /etc/hosts.allow と /etc/hosts.deny の両方の規則に一致した。どちらも追加オプションのない通常の規則である。この接続はTCP Wrappersの判定では許可されますか。",
+    "model_answer": "許可される。/etc/hosts.allow の一致が先に適用される。",
+    "explanation": "対応サービスでは hosts.allow を先に評価し、一致すれば許可として判定が終了します。TCP Wrappers と連携しないサービスには、これらのファイルは効きません。"
+  },
+  {
+    "objective": "110.3",
+    "prompt": "クライアントで作った id_ed25519 と id_ed25519.pub のどちらを、接続先の自分の ~/.ssh/authorized_keys に登録しますか。登録対象と、もう一方の保管場所を答えてください。",
+    "model_answer": "id_ed25519.pub の公開鍵を登録する。秘密鍵 id_ed25519 はクライアント側で保護して保持する。",
+    "explanation": "SSH クライアントは秘密鍵で署名し、サーバーは登録した公開鍵で署名を検証します。サーバーへ秘密鍵を渡す必要はありません。"
+  },
+  {
+    "objective": "110.3",
+    "prompt": "保守後、管理用サーバーへ SSH 接続すると「ホスト鍵が変わった」と警告された。新しい鍵を信頼する前に、どの情報をどう照合すべきですか。",
+    "model_answer": "新しいホスト公開鍵のフィンガープリントを、サーバーの管理コンソールなど信頼できる別経路で得た値と照合する。",
+    "explanation": "ホスト鍵は接続先の身元確認に使います。再構築で鍵が変わる場合もあるため、変更の正当性とフィンガープリントを確認してから known_hosts の該当エントリを更新します。"
+  },
+  {
+    "objective": "110.3",
+    "prompt": "配布物 release.tar と分離署名 release.tar.sig を受け取った。発行者の公開鍵はフィンガープリントを確認して取り込み済みである。GnuPG で検証するコマンドを書いてください。",
+    "model_answer": "gpg --verify release.tar.sig release.tar",
+    "explanation": "分離署名では署名ファイルを先、元データを後に指定します。確認済みの発行者の鍵による有効な署名なら、署名時点からデータが改変されていないことを検証できます。"
+  },
+  {
+    "objective": "110.3",
+    "prompt": "設計メモを受取人だけが復号できるよう GnuPG の公開鍵暗号で送りたい。送信者が暗号化時に指定する鍵と、受取人が復号時に必要とする鍵を答えてください。",
+    "model_answer": "暗号化には受取人の公開鍵、復号にはそれに対応する受取人の秘密鍵を使う。",
+    "explanation": "GnuPG は本文をセッション鍵で暗号化し、そのセッション鍵を受取人の公開鍵で保護します。受取人の秘密鍵を保持する側がセッション鍵を取り出して本文を復号できます。"
+  }
+]

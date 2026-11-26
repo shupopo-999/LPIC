@@ -1,0 +1,362 @@
+[
+  {
+    "objective": "207.1",
+    "prompt": "BINDの設定に社内用ゾーンを追加した。稼働中のnamedに反映する前に、/etc/named.conf の構文を検査するコマンドは何か。",
+    "model_answer": "named-checkconf /etc/named.conf",
+    "explanation": "named-checkconf は include 先も含めて設定を解析する。個々のゾーンファイルのレコードを検証するには named-checkzone が使える。"
+  },
+  {
+    "objective": "207.1",
+    "prompt": "dig @192.0.2.53 example.net SOA +norecurse の応答が「flags: qr aa」となった。aa は、問い合わせ先のサーバーについて何を示すか。",
+    "model_answer": "問い合わせた名前について、そのサーバーが権威を持つ応答を返した。",
+    "explanation": "AA は Authoritative Answer を示す。キャッシュから取得した応答と、権威サーバーが自身のゾーン情報に基づいて返した応答を区別できる。"
+  },
+  {
+    "objective": "207.1",
+    "prompt": "BINDのプライマリで既存の example.test ゾーンを編集し、SOAシリアルを更新した。構文確認後、ほかのゾーンに影響を広げず、このゾーンだけを再読み込みするコマンドは何か。ビューは使っていない。",
+    "model_answer": "rndc reload example.test",
+    "explanation": "rndc は稼働中の named に制御指示を送る。reload にゾーン名を指定すると、指定ゾーンのデータが読み直される。"
+  },
+  {
+    "objective": "207.2",
+    "prompt": "ゾーンファイルの $ORIGIN は lab.example. である。「web IN CNAME app.example.net」と書くと、転送先が意図した app.example.net. にならない。レコードを1行で直すにはどうするか。",
+    "model_answer": "web IN CNAME app.example.net.",
+    "explanation": "BINDのゾーンファイルでは末尾にドットがない名前を相対名として扱う。元の記述では app.example.net.lab.example. を指してしまう。"
+  },
+  {
+    "objective": "207.2",
+    "prompt": "192.0.2.0/24 の逆引きゾーン 2.0.192.in-addr.arpa. を管理している。192.0.2.45 を mail.lab.example. に逆引きさせるレコードを、ゾーン原点からの相対名で書け。",
+    "model_answer": "45 IN PTR mail.lab.example.",
+    "explanation": "IPv4の逆引きではアドレスのオクテットを逆順に並べる。ネットワーク部分はすでにゾーン原点に含まれるので、所有者名には 45 を書く。"
+  },
+  {
+    "objective": "207.2",
+    "prompt": "親ゾーン example. から dev.example. を委任する。子ゾーンの権威サーバーのうち1台が ns.dev.example.（192.0.2.8）である。このサーバーについて、親側で用意する2種類のレコードは何か。",
+    "model_answer": "dev.example. の NS レコードと、ns.dev.example. のグルー用 A レコード。",
+    "explanation": "委任先サーバー名が子ゾーンの中にあるため、そのIPアドレスを知るためにも委任先への問い合わせが必要になる。親がグルーを一緒に返すと、この循環を解消できる。"
+  },
+  {
+    "objective": "207.3",
+    "prompt": "2台のBINDサーバー間でゾーン転送を行う。共有鍵で転送要求の送信元とメッセージの完全性を確認する仕組みはどれか。\nA. DNSSEC\nB. TSIG\nC. PTR\nD. TTL",
+    "model_answer": "B. TSIG",
+    "explanation": "TSIG は当事者が共有する秘密鍵でDNSメッセージを認証する。ゾーン転送の許可条件にその鍵を指定できる。"
+  },
+  {
+    "objective": "207.3",
+    "prompt": "DNSSECの委任で、親ゾーンのDSレコードは、子ゾーンのどの情報を信頼の連鎖に結び付けるか。",
+    "model_answer": "子ゾーンのDNSKEYレコード。",
+    "explanation": "DSには対象のDNSKEYを識別する鍵タグ、アルゴリズム、ダイジェストなどが入る。検証側は親が署名したDSと子の鍵を照合できる。"
+  },
+  {
+    "objective": "208.1",
+    "prompt": "Apache 2.4で同じIPとポートを使う2サイトのうち、一方の名前で別サイトが表示される。読み込まれた仮想ホストと既定ホストの対応を確認するコマンドは何か。",
+    "model_answer": "apachectl -S（環境により apache2ctl -S）。",
+    "explanation": "設定を解析してIP・ポートと名前ベースの仮想ホストの対応を表示する。該当アドレスで先頭の仮想ホストや宣言元ファイルも確認できる。"
+  },
+  {
+    "objective": "208.1",
+    "prompt": "Apache 2.4の <Directory> 内で、192.0.2.0/24 からのアクセスだけを許可したい。ほかの認可条件はない。記述するディレクティブを1行で答えよ。",
+    "model_answer": "Require ip 192.0.2.0/24",
+    "explanation": "mod_authz_host の ip 条件で接続元を照合する。CIDRで指定したネットワークに含まれるクライアントに許可が与えられる。"
+  },
+  {
+    "objective": "208.1",
+    "prompt": "ApacheのBasic認証で使用中のファイル /etc/apache2/team.passwd に利用者 yuki を追加したい。既存ユーザーを残し、パスワードを対話入力するコマンドは何か。",
+    "model_answer": "htpasswd /etc/apache2/team.passwd yuki",
+    "explanation": "既存ファイルへの追加ではファイル名とユーザー名を渡す。-c はファイルを新規作成するオプションなので、既存ファイルに指定すると登録内容を失う。"
+  },
+  {
+    "objective": "208.1",
+    "prompt": "ApacheのMPMが同時に処理できるリクエスト数の上限を調整したい。直接関係するディレクティブはどれか。\nA. KeepAliveTimeout\nB. ServerName\nC. DirectoryIndex\nD. MaxRequestWorkers",
+    "model_answer": "D. MaxRequestWorkers",
+    "explanation": "MaxRequestWorkers は同時に処理できるリクエスト数を制限する。上限到達後の接続は通常キューで待つため、応答遅延の調査で確認する値になる。"
+  },
+  {
+    "objective": "208.2",
+    "prompt": "社内Webサイトの証明書をCAに申請する。サーバー上に秘密鍵がすでにある場合、CAに提出するファイルは何か。また、秘密鍵はどこで管理するか。",
+    "model_answer": "CSR（証明書署名要求）を提出し、秘密鍵はサーバー側で厳重に保管する。",
+    "explanation": "CSRには公開鍵と申請情報が含まれ、対応する秘密鍵で署名される。CAは秘密鍵を受け取らずに証明書を発行できる。"
+  },
+  {
+    "objective": "208.2",
+    "prompt": "Apache 2.4.8以降でHTTPSを設定した。サーバー証明書だけを配信したところ、一部クライアントが中間CAを見つけられない。SSLCertificateFile が参照するPEMに証明書をどう並べるか。",
+    "model_answer": "先頭にサーバー証明書を置き、続いて発行元の中間CA証明書を上位に向かって並べる。",
+    "explanation": "このバージョンのApacheは同じファイルから中間証明書も送信できる。信頼の起点となるルートCAは通常クライアントが保持する。"
+  },
+  {
+    "objective": "208.2",
+    "prompt": "同じIPの443番ポートで api.example.test と shop.example.test に別々の証明書を使う。HTTPのHostヘッダーを読む前にサーバーが証明書を選べる理由は何か。",
+    "model_answer": "クライアントがTLSのClientHelloでSNI拡張を使い、接続先のホスト名を通知するため。",
+    "explanation": "TLSのハンドシェイクはHTTPリクエストより先に進む。ApacheはSNIに含まれる名前から該当する仮想ホストの証明書を選択できる。"
+  },
+  {
+    "objective": "208.3",
+    "prompt": "Squidの規則が次の順で並んでいる。ほかの規則はない。office に属する端末からのリクエストが拒否される理由と修正方法を答えよ。\nhttp_access deny all\nhttp_access allow office",
+    "model_answer": "先頭の deny all に一致するため。allow office を先に置き、deny all を最後に置く。",
+    "explanation": "Squidは http_access を上から評価し、最初に一致した規則を採用する。包括的な拒否を末尾に置けば、許可した端末だけが通る。"
+  },
+  {
+    "objective": "208.3",
+    "prompt": "Squidで送信元が 192.0.2.0/24 の端末群を office というACL名で定義したい。squid.conf に書くACL定義を1行で答えよ。",
+    "model_answer": "acl office src 192.0.2.0/24",
+    "explanation": "src はリクエスト元のIPアドレスを条件にする。ACLの定義と、そのACLに対する http_access の許可・拒否は別の設定である。"
+  },
+  {
+    "objective": "208.4",
+    "prompt": "Nginxに次の設定がある。/app/orders?id=7 へのリクエストを受けたとき、バックエンドに渡るパスとクエリは何か。\nlocation /app/ {\n    proxy_pass http://127.0.0.1:9000/;\n}",
+    "model_answer": "/orders?id=7",
+    "explanation": "proxy_pass にURI部の / があるので、一致した /app/ が / に置き換わる。この設定では元のクエリ文字列も引き継がれる。"
+  },
+  {
+    "objective": "208.4",
+    "prompt": "Nginxで site.conf を編集した。配信中の接続をできるだけ維持しながら反映したい。設定の検査に成功したときだけ再読み込みするシェルコマンドは何か。",
+    "model_answer": "nginx -t && nginx -s reload",
+    "explanation": "-t は構文を検査し、参照するファイルを開けるかも確認する。reload では新しいワーカーが起動し、従来のワーカーは処理中の接続を終えて終了する。"
+  },
+  {
+    "objective": "209.1",
+    "prompt": "Sambaの共有で read only = no、valid users = @design と設定した。design所属でも書き込めず、共有先ディレクトリは root:root 所有、モード0755、追加ACLはない。作成操作を妨げる理由は何か。",
+    "model_answer": "実際のUNIXユーザーには共有先ディレクトリへの書き込み権がないため。",
+    "explanation": "Samba側の書き込み許可と、ファイルシステム上の権限の両方が必要になる。0755で所有者以外が持つのは読み取りと探索の権限である。"
+  },
+  {
+    "objective": "209.1",
+    "prompt": "smb.conf の編集後、サービスに反映する前に、ファイルを解析して有効な共有定義を表示したい。対話待ちを省略するコマンドは何か。",
+    "model_answer": "testparm -s /etc/samba/smb.conf",
+    "explanation": "testparm はSambaの設定を読み込み、解釈した内容を表示する。-s で表示前のEnter入力を省略できる。"
+  },
+  {
+    "objective": "209.1",
+    "prompt": "Sambaサーバー上で、現在どのクライアントが接続しており、どのファイルがロックされているか調べたい。適切なコマンドはどれか。\nA. smbstatus\nB. smbpasswd\nC. testparm\nD. mount.cifs",
+    "model_answer": "A. smbstatus",
+    "explanation": "smbstatus は実行中のセッション、共有への接続、ファイルロックを表示する。設定ファイルの検査とは別に、利用中の状態を確認できる。"
+  },
+  {
+    "objective": "209.1",
+    "prompt": "Linux端末から files.example.test の共有一覧を、利用者 aki としてSMBで取得したい。パスワードを引数に書かずに実行するコマンドは何か。",
+    "model_answer": "smbclient -L files.example.test -U aki",
+    "explanation": "-L はサーバーのサービス一覧を要求し、-U はユーザー名を指定する。認証が必要な場合、通常はパスワードの入力を求められる。"
+  },
+  {
+    "objective": "209.1",
+    "prompt": "SambaをActive Directoryのメンバーとして運用するLinuxサーバーで、ドメインユーザーのSIDとローカルのUID/GIDの対応を扱うデーモンは何か。",
+    "model_answer": "winbindd",
+    "explanation": "winbindd はドメインからユーザーやグループの情報を取得し、設定したidmapバックエンドを使ってSIDとUNIXの数値IDを対応付ける。"
+  },
+  {
+    "objective": "209.2",
+    "prompt": "NFSサーバーで /srv/docs を 192.0.2.0/24 に読み取り専用で公開したい。同期書き込み方針も明示する場合、/etc/exports の1行はどうなるか。",
+    "model_answer": "/srv/docs 192.0.2.0/24(ro,sync)",
+    "explanation": "公開先の指定と丸括弧の間に空白を入れずにオプションを結び付ける。ro により対象クライアントからの書き込みを制限する。"
+  },
+  {
+    "objective": "209.2",
+    "prompt": "NFSで root_squash が有効なとき、クライアントのUID 0から届いたファイル操作はサーバー側でどのようなユーザーとして扱われるか。",
+    "model_answer": "通常は匿名ユーザーのUID/GIDにマッピングされる。",
+    "explanation": "クライアント側のroot権限がそのままサーバーのroot権限として働くのを防ぐ。匿名ユーザーに適用される権限の範囲で操作できる。"
+  },
+  {
+    "objective": "209.2",
+    "prompt": "/etc/exports を編集したあと、NFSサーバーを再起動せず設定を再適用し、続いて公開ディレクトリと有効なオプションを表示する2つのコマンドは何か。",
+    "model_answer": "exportfs -ra で再適用し、exportfs -v で確認する。",
+    "explanation": "-r は設定とエクスポート表を同期し、-a は全対象を扱う。-v による一覧で、どのクライアントにどの条件で公開したかを確認できる。"
+  },
+  {
+    "objective": "210.1",
+    "prompt": "ISC DHCPのサーバーが別のネットワークにあり、IPv4端末のDHCPDISCOVERが届かない。各端末側のネットワークに何を配置すれば、1台のサーバーからアドレスを配れるか。",
+    "model_answer": "DHCPリレーエージェントを配置する。ルーターのDHCPリレー機能でもよい。",
+    "explanation": "初回のDHCPDISCOVERはブロードキャストで送られる。リレーが要求をサーバーへ転送し、サーバーはリレーから渡された情報を使って割り当て元のサブネットを判断する。"
+  },
+  {
+    "objective": "210.1",
+    "prompt": "ISC DHCPの動的配布範囲は 192.0.2.100～192.0.2.150 である。同じ /24 にあるプリンターに 192.0.2.30 を予約したい。既知のMACアドレスと予約IPを host 宣言内で関連付ける2つの指定は何か。",
+    "model_answer": "hardware ethernet にMACアドレスを、fixed-address に 192.0.2.30 を指定する。",
+    "explanation": "サーバーは照合した端末に予約IPを提示する。予約IPを動的な range の外に置くと、別端末への動的割り当てとの競合を防げる。"
+  },
+  {
+    "objective": "210.2",
+    "prompt": "Linux-PAMのauthスタックで最初の required モジュールが失敗し、続く required モジュールは成功した。この2行だけの場合、認証の結果はどうなるか。",
+    "model_answer": "後続モジュールも評価されるが、最終結果は失敗になる。",
+    "explanation": "required はそのモジュールの成功を必須とする。通常、失敗してもそこで処理を打ち切らず、残りのスタックを評価する。"
+  },
+  {
+    "objective": "210.2",
+    "prompt": "SSHログイン時に /etc/security/limits.conf のファイル記述子数制限を適用したい。PAMを使う構成で、session スタックに組み込むモジュールはどれか。\nA. pam_unix.so\nB. pam_listfile.so\nC. pam_limits.so\nD. pam_deny.so",
+    "model_answer": "C. pam_limits.so",
+    "explanation": "pam_limits はセッションの開始時に資源制限を設定する。適用の確認は、設定を読み込んだ後に新しく開いたセッションで行う。"
+  },
+  {
+    "objective": "210.2",
+    "prompt": "ディレクトリに登録された利用者をLinuxで認証するため、SSSDの設定が完了している。PAMからSSSDに認証処理を渡すモジュール名は何か。",
+    "model_answer": "pam_sss.so",
+    "explanation": "pam_sss はPAMとSSSDを接続する。ユーザー名やUIDの検索に使うNSSと、パスワードなどで本人確認するPAMは役割が異なる。"
+  },
+  {
+    "objective": "210.3",
+    "prompt": "LDAPサーバー ldap.example.test のTLS証明書は信頼済みで、匿名検索が許可されている。LDAPSで ou=People,dc=example,dc=test 以下の uid=mika に一致するエントリの mail 属性を検索するコマンドを示せ。",
+    "model_answer": "ldapsearch -x -H ldaps://ldap.example.test -b 'ou=People,dc=example,dc=test' '(uid=mika)' mail",
+    "explanation": "-H で接続先URI、-b で検索の起点を指定する。フィルターの後ろに属性名を置くと、出力する属性を絞れる。"
+  },
+  {
+    "objective": "210.3",
+    "prompt": "新規エントリを記述した staff.ldif を稼働中のLDAPに追加したい。接続先は ldaps://ldap.example.test、更新用DNは cn=editor,dc=example,dc=test とする。パスワードを対話入力するコマンドは何か。",
+    "model_answer": "ldapadd -x -H ldaps://ldap.example.test -D 'cn=editor,dc=example,dc=test' -W -f staff.ldif",
+    "explanation": "ldapadd はサーバーに追加操作を要求するクライアントである。-D は認証に使うDN、-W はパスワードの入力要求、-f はLDIFファイルを指定する。"
+  },
+  {
+    "objective": "210.4",
+    "prompt": "OpenLDAPが動的設定を使用している。設定をLDIFで変更する際、設定ディレクトリ中の生成ファイルを直接書き換える代わりに、LDAP操作で対象にする設定ツリーのDNは何か。",
+    "model_answer": "cn=config",
+    "explanation": "slapdは cn=config 以下のエントリとして設定を公開する。管理権限で ldapmodify を使えば、スキーマや設定値の検査を受けながら更新できる。"
+  },
+  {
+    "objective": "210.4",
+    "prompt": "「uid=sora,ou=People,dc=example,dc=test」というDNで、エントリ自身を親の直下で識別する相対識別名（RDN）はどれか。",
+    "model_answer": "uid=sora",
+    "explanation": "DNはエントリのRDNに上位のDNを順に連ねたもの。この場合、親のDNは ou=People,dc=example,dc=test である。"
+  },
+  {
+    "objective": "210.4",
+    "prompt": "LDAPエントリの mail 属性の値を1つの新しい値で置き換えたい。ldapmodify に渡すLDIFで、dn 行に続く変更種別と属性操作をどう書くか。新しいアドレスは team@example.test とする。",
+    "model_answer": "changetype: modify\nreplace: mail\nmail: team@example.test\n-",
+    "explanation": "modify は既存エントリの変更、replace は指定した属性の値の置き換えを指示する。単独のハイフンの行でこの変更操作を閉じる。"
+  },
+  {
+    "objective": "210.4",
+    "prompt": "OpenLDAPのデータベース管理ツールで、ローカルの対象データベースをLDIFとして書き出すものはどれか。\nA. slapindex\nB. slapcat\nC. slaptest\nD. ldapwhoami",
+    "model_answer": "B. slapcat",
+    "explanation": "slapcat はバックエンドのエントリをLDIFで出力する。復元用のバックアップでは、データと cn=config をどちらも保存するかなど、対象データベースを明確にする。"
+  },
+  {
+    "objective": "211.1",
+    "prompt": "Postfixの配送キューに滞留したメールの件数と、延期中の配送理由を一覧で調べたい。設定を変更せずに使えるコマンドは何か。",
+    "model_answer": "postqueue -p（互換コマンドの mailq でも可）。",
+    "explanation": "キューID、送信元、未配送の宛先などを確認できる。配送を延期した理由が表示される場合は、名前解決・接続・相手側の一時拒否などを切り分けられる。"
+  },
+  {
+    "objective": "211.1",
+    "prompt": "Postfixで部門用ドメインの受信アドレスを別ドメインの実在する宛先へ変換したい。部門用ドメインではローカルメールボックスを作らない。部門用ドメインの指定と、アドレスの変換表の指定には、main.cf のどの2つのパラメーターを使うか。",
+    "model_answer": "virtual_alias_domains と virtual_alias_maps。",
+    "explanation": "virtual_alias_domains で仮想エイリアスドメインを宣言し、virtual_alias_maps で宛先アドレスの変換表を指定する。このドメインをローカル配送用の mydestination にも重ねて登録しない。"
+  },
+  {
+    "objective": "211.1",
+    "prompt": "Postfixで、ローカルから送る外部宛てメールを常に中継ホスト smtp.example.test の25番へ渡したい。このホスト名自体のMX検索は不要である。main.cf の設定を1行で答えよ。",
+    "model_answer": "relayhost = [smtp.example.test]:25",
+    "explanation": "relayhost は通常のリモート配送に使う次の中継先を指定する。角括弧で囲むと、その名前のMXを調べずに指定ホストのアドレスを解決する。"
+  },
+  {
+    "objective": "211.1",
+    "prompt": "PostfixのSMTPクライアントが外部の中継先と通信する際にTLSを必須にしたい。メール受信用の設定と取り違えないように、設定名と値を答えよ。接続先の証明書検証の強制は今回の要件に含めない。",
+    "model_answer": "smtp_tls_security_level = encrypt",
+    "explanation": "smtp_ は送信側のSMTPクライアントを表し、smtpd_ は受信側デーモンを表す。encrypt はTLSを確立できない場合に平文へ切り替えず、配送を保留する。"
+  },
+  {
+    "objective": "211.2",
+    "prompt": "Sieveに次の規則がある。指定フォルダーは作成済みである。件名が「[CI] build finished」のメールはどこに保存され、その後の規則は評価されるか。\nrequire \"fileinto\";\nif header :contains \"Subject\" \"[CI]\" {\n  fileinto \"Build\";\n  stop;\n}",
+    "model_answer": "Build フォルダーに保存され、後続の規則は評価されない。",
+    "explanation": "header :contains は指定したヘッダーを部分一致で検査する。fileinto で保存先を指示し、stop でスクリプトの実行を終える。"
+  },
+  {
+    "objective": "211.2",
+    "prompt": "Sieveで、判定条件に一致したメールを通常の受信箱に明示的に残したい。使うアクションはどれか。\nA. discard\nB. redirect\nC. reject\nD. keep",
+    "model_answer": "D. keep",
+    "explanation": "keep は通常の配送先にメールを保存するアクションである。discard は配送せず破棄し、redirect は指定アドレスへの転送を要求する。"
+  },
+  {
+    "objective": "211.3",
+    "prompt": "Dovecotの設定を引き継いだ。既定値も含む長い一覧ではなく、実際に読み込まれた既定値と異なる設定を表示するコマンドは何か。",
+    "model_answer": "doveconf -n",
+    "explanation": "-n は既定値以外の設定を表示する。複数ファイルに分かれた設定でも、Dovecotがどのように解釈したかをまとめて確認できる。"
+  },
+  {
+    "objective": "211.3",
+    "prompt": "PCとスマートフォンの両方で、サーバー上のメールフォルダーと既読状態を同期したい。Dovecotが提供するIMAPとPOP3のどちらが適するか。接続直後からTLSを使う場合の標準ポートも答えよ。",
+    "model_answer": "IMAP。暗黙的TLSの標準ポートは TCP 993。",
+    "explanation": "IMAPはサーバー上のフォルダーとメッセージのフラグを管理できるため、複数端末での同期に向く。POP3は主にメールを取り出すためのプロトコルである。"
+  },
+  {
+    "objective": "212.1",
+    "prompt": "Linuxルーターで、経路とフィルターの設定は正しいが、sysctl net.ipv4.ip_forward が0を返した。この値の意味と、IPv4の中継に必要な値は何か。",
+    "model_answer": "0 はIPv4転送が無効であることを示す。中継には 1 を設定する。",
+    "explanation": "ローカル宛てのパケットを受けられても、別インターフェースへの転送にはカーネルの転送機能が必要になる。永続化する場合はsysctlの設定ファイルにも指定する。"
+  },
+  {
+    "objective": "212.1",
+    "prompt": "iptablesのfilterテーブルで、LAN端末からルーターを経由して別ネットワークへ向かうパケットを検査する組み込みチェーンはどれか。\nA. INPUT\nB. FORWARD\nC. OUTPUT\nD. POSTROUTING",
+    "model_answer": "B. FORWARD",
+    "explanation": "INPUT はルーター自身への配送、OUTPUT はルーター上で生成したパケットを扱う。FORWARD は中継するパケットを扱う。"
+  },
+  {
+    "objective": "212.1",
+    "prompt": "インターネット接続側のIPv4アドレスが動的に変わるルーターで、LANの送信元アドレスをその時点の外側アドレスに変換したい。iptablesのnatテーブルで用いるチェーンとターゲットは何か。",
+    "model_answer": "POSTROUTING チェーンの MASQUERADE ターゲット。",
+    "explanation": "出力時点で選ばれたインターフェースのアドレスを送信元として使う仕組みである。固定した変換アドレスを明示する場合はSNATも使える。"
+  },
+  {
+    "objective": "212.2",
+    "prompt": "FTPの制御接続は確立したが一覧表示時のデータ接続で問題が起きた。パッシブモードでは、データ接続を開始するのはどちら側か。",
+    "model_answer": "クライアント側。サーバーが通知した待受ポートへクライアントから接続する。",
+    "explanation": "FTPは制御とデータに別の接続を使う。パッシブモードではサーバー側のデータ用ポート範囲とファイアウォールの許可範囲をそろえる必要がある。"
+  },
+  {
+    "objective": "212.2",
+    "prompt": "vsftpdで匿名ユーザーに既存ファイルのダウンロードだけを許可する専用サーバーを作る。全ユーザーのFTP書き込み操作を無効にするディレクティブと値は何か。",
+    "model_answer": "write_enable=NO",
+    "explanation": "この指定はアップロードや削除、ディレクトリ作成など、ファイルシステムを変更するFTPコマンドを制限する。匿名ログインの許可は anonymous_enable で別に指定する。"
+  },
+  {
+    "objective": "212.3",
+    "prompt": "OpenSSHでグループ sshusers に属する利用者だけにSSHログインを許可したい。ほかのユーザー・グループ制限がないとき、sshd_config に書く1行は何か。",
+    "model_answer": "AllowGroups sshusers",
+    "explanation": "利用者のプライマリグループまたは補助グループが条件に一致することを要求する。参加しているだけで認証が完了するわけではなく、許可された認証方式での本人確認も必要になる。"
+  },
+  {
+    "objective": "212.3",
+    "prompt": "sshd_config の変更に誤りがあると唯一の管理経路が失われる。現在のSSH接続を開いたまま、反映前と反映後にそれぞれ何を確認するか。",
+    "model_answer": "反映前に sshd -t で設定を検査し、再読み込み後は別の新規SSH接続で管理ユーザーのログインを確認する。",
+    "explanation": "構文・鍵の検査に通っても、許可ユーザーや認証方式の条件で新規ログインに失敗する場合がある。既存接続を保持しておけば設定を修正できる。"
+  },
+  {
+    "objective": "212.3",
+    "prompt": "秘密鍵によるログインも含め、SSH経由のroot直接ログインを禁止したい。sshd_config のディレクティブと値は何か。",
+    "model_answer": "PermitRootLogin no",
+    "explanation": "no はrootユーザーの直接ログインを禁止する。prohibit-password はrootのパスワード認証などを無効化するが、公開鍵認証を許す場合がある。"
+  },
+  {
+    "objective": "212.3",
+    "prompt": "作業端末で ssh archive と入力した際に、backup.example.test の2222番へユーザー backup で接続したい。~/.ssh/config に書く設定を示せ。",
+    "model_answer": "Host archive\n    HostName backup.example.test\n    Port 2222\n    User backup",
+    "explanation": "Host はコマンドで指定する別名と照合する。HostName は実際の接続先を、Port と User はこの接続先で使用するポートとアカウントを設定する。"
+  },
+  {
+    "objective": "212.4",
+    "prompt": "Fail2banで、特定サービスの失敗ログの照合規則、失敗回数、監視期間、遮断時の処理を組み合わせて有効にする設定単位は何か。",
+    "model_answer": "jail（ジェイル）。",
+    "explanation": "jail はログの取得先、filter、action、maxretry や findtime などの条件を結び付ける。サービス別に検知条件と一時的な遮断方針を調整できる。"
+  },
+  {
+    "objective": "212.4",
+    "prompt": "パケットを監視してルールに一致する通信の警告を出すネットワーク型IDSとして使えるものはどれか。\nA. Snort\nB. Dovecot\nC. chronyd\nD. rpcbind",
+    "model_answer": "A. Snort",
+    "explanation": "Snortは通信を検査して検知ルールに応じたイベントを記録できる。監視モードでの警告と、インライン配置での遮断は動作条件が異なる。"
+  },
+  {
+    "objective": "212.4",
+    "prompt": "ディストリビューターが、上流と同じバージョン番号のパッケージにセキュリティ修正をバックポートしたという。自分のサーバーが修正済みか、何と何を照合すればよいか。",
+    "model_answer": "対象ディストリビューションのセキュリティアドバイザリーが示す修正版と、インストール済みパッケージのリリース番号を含む完全なバージョンを照合する。",
+    "explanation": "バックポートでは上流のバージョン部分を保ったまま配布元のリビジョンが更新されることがある。OSのリリースと配布系列を合わせて比較する。"
+  },
+  {
+    "objective": "212.5",
+    "prompt": "OpenVPNで2拠点の異なるIPサブネットをルーティングで接続する。Ethernetブロードキャストを拠点間に流す必要はない。dev tun と dev tap のどちらが適するか。",
+    "model_answer": "dev tun",
+    "explanation": "TUNはIPパケットを扱うレイヤー3の仮想デバイスで、拠点間ルーティングに適する。TAPはEthernetフレームを扱い、ブリッジ接続にも用いられる。"
+  },
+  {
+    "objective": "212.5",
+    "prompt": "証明書認証のOpenVPNで、退職者1人のクライアント証明書だけを無効にしたい。CAやほかの人の証明書は使い続ける。どの情報を更新し、サーバーは何を検査するか。",
+    "model_answer": "対象証明書を失効させ、更新した証明書失効リスト（CRL）をサーバーに配置する。サーバーは crl-verify で接続時にCRLを検査する。",
+    "explanation": "有効なCA署名があっても、失効リストに載った証明書は以後の認証で拒否できる。利用者ごとに別の証明書を発行しておくと個別に失効させられる。"
+  }
+]

@@ -1,0 +1,41 @@
+{% load static %}<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142f33">
+  <title>{% block title %}学習ダッシュボード | LPIC Lab{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'study/site.css' %}">
+  <link rel="stylesheet" href="{% static 'study/pages.css' %}">
+</head>
+<body>
+  <a class="skip" href="#content">本文へ移動</a>
+  <header class="app-header">
+    <div class="container header-inner">
+      <a class="brand" href="{% url 'study:home' %}" aria-label="LPIC Lab トップ">
+        <span class="brand-logo" aria-hidden="true"><span></span></span>
+        <span>LPIC <b>Lab</b></span>
+      </a>
+      <nav class="main-nav" aria-label="メインメニュー">
+        <a class="nav-link {% if request.resolver_match.url_name != 'history' and request.resolver_match.url_name != 'login' and request.resolver_match.url_name != 'signup' %}active{% endif %}" href="{% url 'study:home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>
+          <span class="icon i-book" aria-hidden="true"></span>問題集
+        </a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'history' %}active{% endif %}" href="{% url 'study:history' %}" {% if request.resolver_match.url_name == 'history' %}aria-current="page"{% endif %}>
+          <span class="icon i-clock" aria-hidden="true"></span>学習履歴
+        </a>
+      </nav>
+      <div class="account-nav">
+        {% if request.user.is_authenticated %}
+          {% if request.user.is_staff %}<a class="admin-link" href="{% url 'admin:index' %}">管理画面</a>{% endif %}
+          <span class="account-name" title="{{ request.user.get_username }}">{{ request.user.get_username }}</span>
+          <form method="post" action="{% url 'study:logout' %}">{% csrf_token %}<button class="account-link" type="submit">ログアウト</button></form>
+        {% elif request.resolver_match.url_name != 'signup' and request.resolver_match.url_name != 'login' %}
+          <a class="account-link" href="{% url 'study:login' %}?next={{ request.get_full_path|urlencode:'' }}">ログイン</a>
+          <a class="btn btn-primary nav-signup" href="{% url 'study:signup' %}?next={{ request.get_full_path|urlencode:'' }}">アカウント作成</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+  <main id="content">{% block content %}{% endblock %}</main>
+</body>
+</html>

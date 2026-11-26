@@ -1,0 +1,1822 @@
+[
+  {
+    "source": "journey",
+    "key": "journey/filesystem/filesystem-repair/filesystem-repair-first-response",
+    "objective": "203.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/filesystem/filesystem-repair.md#L27",
+    "prompt": "ハードウェア障害の可能性がある場合、書き込みを伴うファイルシステム修復より先に何を行うべきですか？\nA. いずれかが終了コード 0 になるまで、すべての修復ツールを繰り返し実行する。\nB. ただちにデバイス上へ新しいパーティションテーブルを作成する。\nC. 回収可能なデータまたはイメージを保全し、デバイスの健全性を調査する。",
+    "answer": "C. 回収可能なデータまたはイメージを保全し、デバイスの健全性を調査する。",
+    "explanation": "A. 適合しないツールの使用や書き込みの繰り返しは、損傷を広げる可能性があります。\nB. 配置メタデータを上書きすると証拠が失われ、復旧が難しくなることがあります。\nC. 修復はメタデータを変更し、故障中のメディアはアクセスを繰り返す間にも悪化する可能性があります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/filesystem/filesystem-repair/filesystem-repair-target-layer",
+    "objective": "203.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/filesystem/filesystem-repair.md#L40",
+    "prompt": "ext4 が /dev/sda1 に格納されている場合、通常、その ext4 チェッカーにはどの層を渡しますか？\nA. パーティションテーブルにかかわらず /dev/sda。\nB. 安全にオフラインにした後の /dev/sda1。\nC. アプリケーションが書き込みを続けている /mnt/data。",
+    "answer": "B. 安全にオフラインにした後の /dev/sda1。",
+    "explanation": "A. ディスク全体にはパーティションテーブルと複数の子領域が含まれ得るため、ext4 インスタンスを直接格納しているとは限りません。\nB. チェッカーは、そのファイルシステムを直接格納するブロックデバイスを対象にします。\nC. マウントポイントのパス名は、チェッカーが想定するオフラインのブロックデバイス対象ではありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/filesystem/filesystem-repair/filesystem-repair-mounted-risk",
+    "objective": "203.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/filesystem/filesystem-repair.md#L53",
+    "prompt": "修復チェッカーが書き込む前に、通常はファイルシステムをアンマウントすべきなのはなぜですか？\nA. カーネルとチェッカーの更新が同時に行われると競合し、メタデータを破損させる可能性があるから。\nB. アンマウントすると、損傷した全ファイルがバックアップから自動復元されるから。\nC. ファイルシステムツールはディレクトリだけを読めて、ブロックデバイスを読めないから。",
+    "answer": "A. カーネルとチェッカーの更新が同時に行われると競合し、メタデータを破損させる可能性があるから。",
+    "explanation": "A. オフラインの表示なら、修復操作の最中にファイルシステムが変化しません。\nB. 切断はチェックの一貫性を確保しますが、データの復元ではありません。\nC. 通常、修復ツールはオフラインのブロックデバイスを直接操作します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/filesystem/filesystem-repair/filesystem-repair-fsck-role",
+    "objective": "203.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/filesystem/filesystem-repair.md#L66",
+    "prompt": "Linux の fsck が一般に担う役割は何ですか？\nA. ファイルシステムの種類に適したヘルパーへチェックを振り分けること。\nB. チェック前に、すべてのファイルシステムを ext4 へ変換すること。\nC. データ損失がないと保証しながら、故障したハードウェアセクタを修復すること。",
+    "answer": "A. ファイルシステムの種類に適したヘルパーへチェックを振り分けること。",
+    "explanation": "A. 実際の検証と修復ロジックは、形式固有のツールと手順に属します。\nB. チェッカーは既存の形式を保持し、その形式を理解する必要があります。\nC. ファイルシステム整合性ツールは物理ハードウェアを修復できず、データ復旧も保証できません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/filesystem/filesystem-repair/filesystem-repair-mountable-proof",
+    "objective": "203.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/filesystem/filesystem-repair.md#L79",
+    "prompt": "修復後に正常にマウントできれば、すべてのアプリケーションデータが正しいと証明できますか？\nA. いいえ。整合性の修復とアプリケーション層のデータ検証は別です。\nB. はい。マウント時に、すべてのファイルをバックアップと暗号学的に照合します。\nC. はい。修復ツールが不明な内容をすべて自動的に再作成します。",
+    "answer": "A. いいえ。整合性の修復とアプリケーション層のデータ検証は別です。",
+    "explanation": "A. ファイルシステムが構造上マウント可能でも、ファイルやトランザクションが失われたり損傷したりしている場合があります。\nB. 通常のマウントでは、バックアップとの完全な比較は行いません。\nC. メタデータの修復から、失われた任意のユーザーデータを推測することはできません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/filesystem/mounting-and-unmounting-filesystems/mount-umount-nonempty-target",
+    "objective": "203.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/filesystem/mounting-and-unmounting-filesystems.md#L32",
+    "prompt": "別のファイルシステムをディレクトリへマウントすると、その中にあったファイルはどうなりますか？\nA. 新しいファイルシステムへ自動的にコピーされます。\nB. カーネルによって完全に消去されます。\nC. マウントを切断するまで隠れます。",
+    "answer": "C. マウントを切断するまで隠れます。",
+    "explanation": "A. マウントは名前空間の接続を変更するだけで、ディレクトリの内容を移行しません。\nB. ファイルは削除されたのではなく隠れているため、通常はアンマウント後に再び見えるようになります。\nC. 元のディレクトリは残りますが、パス探索はマウントされたファイルシステムへ移ります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/filesystem/mounting-and-unmounting-filesystems/mount-umount-mount-role",
+    "objective": "203.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/filesystem/mounting-and-unmounting-filesystems.md#L57",
+    "prompt": "この手順で mount コマンドが行うことは何ですか？\nA. 新しいファイルシステムを作成し、ソースを消去する。\nB. ファイルシステムのソースを、マウント名前空間内のディレクトリへ接続する。\nC. ディスクのパーティション境界を変更する。",
+    "answer": "B. ファイルシステムのソースを、マウント名前空間内のディレクトリへ接続する。",
+    "explanation": "A. ファイルシステムの作成は、別の破壊的な mkfs 操作です。\nB. その後、対象より下のパス探索は接続されたファイルシステムへ入ります。\nC. パーティションテーブルの編集は、名前空間へのマウントとは別の操作です。",
+    "layout": {
+      "context": "ソースの識別情報、検出された種類、想定する内容を確認した後、明示的にマウントします。\n\n```bash\n$ sudo mount -t ext4 /dev/VERIFIED-PARTITION /mnt/mydrive\n```\n\n`-t` オプションはファイルシステムの実装を指定します。`mount` は種類を自動検出できることも多いですが、種類と検討済みのオプションを明示すると意図が明確になります。信頼できない内容やリムーバブルメディアには、ワークロードに適合する場合、`ro`、`nosuid`、`nodev`、`noexec` などの制限オプションを検討してください。ただし、それぞれに限界があり、完全なサンドボックスとして扱うことはできません。\n\n実際にマウントされた内容を確認します。\n\n```bash\n$ findmnt --target /mnt/mydrive -o TARGET,SOURCE,FSTYPE,OPTIONS\n```\n\nマウントは名前空間単位です。コンテナやプライベートなサービス名前空間で作成したマウントは、別プロセスの表示には現れないことがあります。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/filesystem/mounting-and-unmounting-filesystems/mount-umount-uuid-benefit",
+    "objective": "203.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/filesystem/mounting-and-unmounting-filesystems.md#L81",
+    "prompt": "永続的な設定で、/dev/sdX よりファイルシステム UUID が適していることが多いのはなぜですか？\nA. あらゆるストレージデバイスの障害を防ぐから。\nB. 複製したファイルシステムの識別子が必ず異なると保証するから。\nC. 現在の列挙順ではなく、ファイルシステムの識別情報に結び付いているから。",
+    "answer": "C. 現在の列挙順ではなく、ファイルシステムの識別情報に結び付いているから。",
+    "explanation": "A. 識別子は、冗長性、整合性の修復、バックアップを提供しません。\nB. ブロック単位の複製では UUID もコピーされ、競合が生じることがあります。\nC. ブロックデバイスのパスが変わっても、ファイルシステムのメタデータには UUID が残ります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/filesystem/mounting-and-unmounting-filesystems/mount-umount-command-name",
+    "objective": "203.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/filesystem/mounting-and-unmounting-filesystems.md#L100",
+    "prompt": "/mnt/mydrive を切断するコマンドはどれですか？\nA. umount /mnt/mydrive\nB. unmount /mnt/mydrive\nC. mkfs /mnt/mydrive",
+    "answer": "A. umount /mnt/mydrive",
+    "explanation": "A. umount は、指定した対象にマウントされているファイルシステムを切断します。\nB. 標準コマンド名には最初の n がありません。\nC. mkfs はファイルシステム構造を作成するため、切断には使用してはいけません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/filesystem/mounting-and-unmounting-filesystems/mount-umount-busy-cause",
+    "objective": "203.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/filesystem/mounting-and-unmounting-filesystems.md#L118",
+    "prompt": "umount がファイルシステムを使用中だと報告する原因になり得るものはどれですか？\nA. マウントポイントのディレクトリ名に小文字が含まれている。\nB. プロセスの現在の作業ディレクトリがマウント内にある。\nC. ファイルシステム UUID がデバイス名より長い。",
+    "answer": "B. プロセスの現在の作業ディレクトリがマウント内にある。",
+    "explanation": "A. パスの大文字と小文字だけでは、ファイルシステムへのアクティブな参照は生じません。\nB. プロセスがマウントされたファイルシステム内への参照を保持しているため、通常の切断が妨げられます。\nC. 識別子の文字列長は、使用中かどうかの判定とは無関係です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/getting-started/choosing-a-linux-distribution/identify-hardware-manager",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/getting-started/choosing-a-linux-distribution.md#L23",
+    "prompt": "Linux システムの主要部分のうち、ハードウェアを管理するものはどれですか？\nA. ユーザー空間\nB. Linux カーネル\nC. 物理ハードウェア",
+    "answer": "B. Linux カーネル",
+    "explanation": "A. ユーザー空間ではアプリケーションやコマンドラインインターフェースが動き、ハードウェアの操作はカーネルに依存します。\nB. Linux カーネルはハードウェアリソースと、ハードウェア・ソフトウェア間の通信を管理します。ディストリビューションの中核です。\nC. ハードウェアは CPU、メモリ、ストレージを提供し、それらを管理するシステムコンポーネントがカーネルです。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/getting-started/linux-history/recognize-kernel-role",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/getting-started/linux-history.md#L41",
+    "prompt": "オペレーティングシステムのカーネルが担う役割はどれですか？\nA. シェルへ入力されるすべてのコマンドを書く。\nB. インストール済みの全アプリケーションのライセンスを選ぶ。\nC. CPU、メモリ、接続されたデバイスを管理する。",
+    "answer": "C. CPU、メモリ、接続されたデバイスを管理する。",
+    "explanation": "A. シェルコマンドを与えるのは人またはスクリプトです。カーネルは、プログラムがコマンドを実行するときに必要な低水準リソースを提供します。\nB. アプリケーションのライセンスを選ぶのは作者や配布者であり、カーネルのリソース管理タスクではありません。\nC. カーネルはハードウェアリソースを管理し、ソフトウェアが利用できるようにします。CPU 時間、メモリ、デバイスが代表例です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/init/systemd-goals/systemd-goals-install-section",
+    "objective": "202.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/init/systemd-goals.md#L40",
+    "prompt": "WantedBy= など、[Install] のディレクティブが持つ主な目的は何ですか？\nA. サービスのプロセスがすでに実行中であることを保証する。\nB. ユニットの有効化時に作成するリンクまたは関係を記述する。\nC. すべてのコマンドをユーザーの対話型シェルで実行する。",
+    "answer": "B. ユニットの有効化時に作成するリンクまたは関係を記述する。",
+    "explanation": "A. 実行時の有効化には start または別の依存関係によるトリガーが必要です。\nB. インストール用メタデータは有効化操作によって解釈され、現在のプロセス状態とは別です。\nC. ユニットのコマンド解析は、既定では対話型シェルを使いません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/init/systemd-goals/systemd-goals-list-units-versus-files",
+    "objective": "202.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/init/systemd-goals.md#L68",
+    "prompt": "list-unit-files が主に表示し、list-units は主には表示しないものは何ですか？\nA. CPU を最も多く消費しているプロセスだけ。\nB. インストール済みユニットファイルの有効化状態。\nC. ジャーナルへ過去に書かれたすべての行。",
+    "answer": "B. インストール済みユニットファイルの有効化状態。",
+    "explanation": "A. プロセスのリソース順位は、これらのユニット一覧コマンドの対象外です。\nB. ユニットファイルが enabled、disabled、static、masked かといったインストール状態を報告します。\nC. ジャーナルの照会には journalctl を使います。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/init/systemd-goals/systemd-goals-daemon-reload",
+    "objective": "202.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/init/systemd-goals.md#L91",
+    "prompt": "systemctl daemon-reload は何をしますか？\nA. すべてのデーモンへ、アプリケーション設定の再読み込みを強制する。\nB. 新しいリリースのカーネルで再起動する。\nC. systemd のユニット定義と依存関係情報を再読み込みする。",
+    "answer": "C. systemd のユニット定義と依存関係情報を再読み込みする。",
+    "explanation": "A. アプリケーションの再読み込みはサービス固有であり、マネージャー設定とは別です。\nB. カーネルを有効にするには起動が必要であり、ユニット定義の再読み込みではありません。\nC. サービス自体を再起動することなく、マネージャーが持つ設定のビューを更新します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/init/systemd-goals/systemd-goals-start-peanut",
+    "objective": "202.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/init/systemd-goals.md#L121",
+    "prompt": "peanut.service を今すぐ開始し、それ自体では将来の有効化を変えないコマンドはどれですか？\nA. sudo systemctl enable peanut.service\nB. sudo systemctl start peanut.service\nC. sudo systemctl daemon-reload peanut.service",
+    "answer": "B. sudo systemctl start peanut.service",
+    "explanation": "A. enable はインストール用リンクを変更しますが、--now を組み合わせない限りサービスを開始しません。\nB. start は現在の実行時有効化を要求し、永続的な有効化とは別です。\nC. daemon-reload はユニットを有効化する引数を取らず、このサービスを開始しません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/init/systemd-goals/systemd-goals-disable-runtime",
+    "objective": "202.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/init/systemd-goals.md#L141",
+    "prompt": "実行中のサービスに、--now を付けず systemctl disable UNIT を実行するとどうなりますか？\nA. すぐに SIGKILL で終了される。\nB. 実行ファイルがファイルシステムから削除される。\nC. 通常は実行を続け、将来の有効化リンクだけが削除される。",
+    "answer": "C. 通常は実行を続け、将来の有効化リンクだけが削除される。",
+    "explanation": "A. disable だけでは現在の停止を要求しません。\nB. 有効化操作が管理するのはリンクであり、プログラムのパッケージファイルではありません。\nC. 実行時の状態とインストール状態は別々の軸です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/init/systemd-overview/systemd-overview-detection",
+    "objective": "202.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/init/systemd-overview.md#L26",
+    "prompt": "systemd がシステムの init マネージャーであることを最も直接的に示すものはどれですか？\nA. /usr/lib/systemd というディレクトリが存在すること。\nB. あるユーザーが systemctl というコマンドを1回実行したこと。\nC. ホストの PID 1 が systemd であること。",
+    "answer": "C. ホストの PID 1 が systemd であること。",
+    "explanation": "A. systemd が PID 1 でなくても、ライブラリやユニットファイルがインストールされたままの場合があります。\nB. システムの systemd マネージャーを利用できなくても、クライアントバイナリは存在できます。\nC. 実行中の最初のプロセスは、インストール済みファイルやパッケージ名より強い証拠です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/init/systemd-overview/systemd-overview-group-unit",
+    "objective": "202.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/init/systemd-overview.md#L46",
+    "prompt": "ほかのユニットをまとめ、同期点を提供するためによく使うユニットタイプはどれですか？\nA. .socket\nB. .target\nC. .timer",
+    "answer": "B. .target",
+    "explanation": "A. ソケットユニットは IPC またはネットワークのエンドポイントを公開し、サービスを有効化できます。\nB. ターゲットユニットは依存関係を集め、起動や運用上の到達点を表します。\nC. タイマーユニットは、カレンダー時刻または単調時刻に基づいて有効化を予約します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/init/systemd-overview/systemd-overview-local-override",
+    "objective": "202.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/init/systemd-overview.md#L63",
+    "prompt": "永続的なローカルのシステムユニット上書きは、通常どこに置くべきですか？\nA. /proc/systemd/ の中。\nB. /etc/systemd/system/ の下。\nC. ディスクの MBR にあるブートコードのバイト内。",
+    "answer": "B. /etc/systemd/system/ の下。",
+    "explanation": "A. procfs は実行時のカーネルインターフェースであり、永続的なユニット設定ではありません。\nB. 管理者設定の層は、パッケージ化されたベンダーユニットより優先されます。\nC. サービスユニットはユーザー空間の設定ファイルです。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/init/systemd-overview/systemd-overview-after-semantics",
+    "objective": "202.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/init/systemd-overview.md#L76",
+    "prompt": "After=other.service だけでは何を指定しますか？\nA. 相手サービスのアプリケーションエンドポイントが正常であることの保証。\nB. 両方のユニットがトランザクションに含まれる場合の順序。\nC. 将来のすべての起動時に両ユニットを自動的に有効化すること。",
+    "answer": "B. 両方のユニットがトランザクションに含まれる場合の順序。",
+    "explanation": "A. 順序上の完了とアプリケーションの準備完了は異なる概念です。\nB. 相手ユニットを取り込むには、Wants や Requires など別の要件が必要です。\nC. 有効化はインストール時のメタデータであり、順序からは暗黙に設定されません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/init/systemd-overview/systemd-overview-default-target",
+    "objective": "202.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/init/systemd-overview.md#L89",
+    "prompt": "default.target は通常何を選択しますか？\nA. mkfs が消去すべき既定のブロックデバイス。\nB. 常に唯一アクティブになれるターゲット。\nC. 通常のシステム起動に使うターゲットのトランザクション。",
+    "answer": "C. 通常のシステム起動に使うターゲットのトランザクション。",
+    "explanation": "A. ターゲットはユニットの有効化を表し、破壊的なストレージ選択ではありません。\nB. ターゲットはグループであり、1回の起動で複数をアクティブにできます。\nC. 通常は、管理者が選んだマルチユーザーまたはグラフィカル起動ターゲットへの別名です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/init/sysv-services/sysv-services-wrapper-purpose",
+    "objective": "202.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/init/sysv-services.md#L31",
+    "prompt": "service コマンドは通常何をラップしますか？\nA. すべてのサービスファイル上で動くディスクパーティションエディター。\nB. スクリプトによって動的に追加されるカーネルシステムコール。\nC. 名前を指定した init スクリプトと、そのスクリプトが対応する操作。",
+    "answer": "C. 名前を指定した init スクリプトと、そのスクリプトが対応する操作。",
+    "explanation": "A. サービス制御はストレージのパーティション分割とは無関係です。\nB. init スクリプトはユーザー空間のプロセス制御プログラムです。\nC. ラッパーは古いサービススクリプトを見つけ、正規化した環境で呼び出します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/init/sysv-services/sysv-services-stop-peanut",
+    "objective": "202.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/init/sysv-services.md#L51",
+    "prompt": "SysV サービス peanut の停止を要求するコマンドはどれですか？\nA. sudo service stop peanut\nB. sudo stop --partition peanut\nC. sudo service peanut stop",
+    "answer": "C. sudo service peanut stop",
+    "explanation": "A. 一般的な引数の順序では、操作より前にサービス名を置きます。\nB. これは SysV の service ラッパー構文ではありません。\nC. ラッパーにはサービス名、その後に要求する停止操作を渡します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/init/sysv-services/sysv-services-reload-versus-restart",
+    "objective": "202.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/init/sysv-services.md#L69",
+    "prompt": "reload が restart と同じだと思い込んではいけないのはなぜですか？\nA. reload は必ずオペレーティングシステム全体を停止するから。\nB. restart は設定を表示するだけで、プロセスの状態を決して変更しないから。\nC. reload はサービス固有で、プロセスを停止せず設定を読み直せる場合があるから。",
+    "answer": "C. reload はサービス固有で、プロセスを停止せず設定を読み直せる場合があるから。",
+    "explanation": "A. これはサービスの reload 操作が持つ通常の意味ではありません。\nB. restart は通常、サービスを停止してから起動します。\nC. 対応状況と意味は init スクリプトとデーモン次第ですが、restart では通常ライフサイクルが中断します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/init/sysv-services/sysv-services-start-versus-enable",
+    "objective": "202.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/init/sysv-services.md#L82",
+    "prompt": "service SERVICE start を実行すると、将来の起動時にも必ずそのサービスが有効になりますか？\nA. はい。start 操作は常にすべてのランレベルリンクを作成します。\nB. いいえ。実行時の状態とランレベルでの有効化は別です。\nC. はい。実行中の PID がブートセクターへ永久保存されます。",
+    "answer": "B. いいえ。実行時の状態とランレベルでの有効化は別です。",
+    "explanation": "A. ラッパーが永続的な有効化を変更するとは限りません。\nB. 起動リンクやマネージャーの方針が、現在プロセスを開始することとは別に将来の有効化を決めます。\nC. PID は実行時の識別子であり、起動時の有効化メタデータではありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-installation/kernel-installation-uname-release",
+    "objective": "201.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-installation.md#L26",
+    "prompt": "uname -r は何を表示しますか？\nA. 現在動作中カーネルの release string。\nB. 全 repository にあるすべての kernel package。\nC. 接続済み全 device の firmware version。",
+    "answer": "A. 現在動作中カーネルの release string。",
+    "explanation": "A. disk 上の最新 image だけではなく、live kernel state を報告します。\nB. repository inventory は package manager が扱います。\nC. kernel release と device firmware inventory は別のデータです。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-installation/kernel-installation-meta-package",
+    "objective": "201.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-installation.md#L39",
+    "prompt": "対応済み kernel meta-package が役立つのはなぜですか？\nA. 再起動が一切不要だと保証するから。\nB. すべての out-of-tree driver を built-in code へ変換するから。\nC. ディストリビューションが意図する kernel update の系列を追跡するから。",
+    "answer": "C. ディストリビューションが意図する kernel update の系列を追跡するから。",
+    "explanation": "A. 特殊な live-patching の範囲を除き、新しいカーネルはその image を boot して初めて有効になります。\nB. external module には引き続き互換 build と signing が必要です。\nC. update の公開に応じ、dependency が system を新しい対応済み image・module package へ移します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-installation/kernel-installation-initramfs-error",
+    "objective": "201.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-installation.md#L58",
+    "prompt": "initramfs 生成 error があると、成功したと判断してはいけないのはなぜですか？\nA. initramfs 生成がユーザーの shell password を変更するから。\nB. 新カーネルに root storage へ到達する初期 module や tool が不足する可能性があるから。\nC. 現在動作中カーネルがすでに停止したことを証明するから。",
+    "answer": "B. 新カーネルに root storage へ到達する初期 module や tool が不足する可能性があるから。",
+    "explanation": "A. boot archive の workflow は account authentication secret と無関係です。\nB. image が installed でも、必要な early user-space artifact がない、または古い場合があります。\nC. package hook の実行中も、古いカーネルは動作し続けられます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-installation/kernel-installation-activation",
+    "objective": "201.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-installation.md#L77",
+    "prompt": "通常の新しい kernel package が動作中カーネルになるのはいつですか？\nA. uname -r を入力した直後。\nB. その kernel image をマシンが boot した後。\nC. package archive を download し、install する前。",
+    "answer": "B. その kernel image をマシンが boot した後。",
+    "explanation": "A. uname は読み取り専用で、カーネルを切り替えません。\nB. file のインストールだけでは、memory 内ですでに実行中のカーネルを置き換えません。\nC. download 済み archive は live execution へ影響しません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-installation/kernel-installation-old-kernel-removal",
+    "objective": "201.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-installation.md#L90",
+    "prompt": "新カーネルの初期検証中に残すべき kernel はどれですか？\nA. 未テストの新カーネルだけ。\nB. boot path 下には kernel file を一つも残さない。\nC. boot loader から選択できる既知の正常な fallback。",
+    "answer": "C. boot loader から選択できる既知の正常な fallback。",
+    "explanation": "A. テスト前に全 fallback を削除すると、互換性問題が復旧 incident になります。\nB. Linux を boot するには、読み込み可能な kernel artifact が必要です。\nC. 新カーネルが hardware または workload で失敗したとき、fallback が復旧経路になります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-location/kernel-location-vmlinuz",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-location.md#L26",
+    "prompt": "version 付き vmlinuz-* ファイルには通常何が含まれますか？\nA. boot 可能な Linux kernel image。\nB. インストール済み全カーネルのすべての loadable module。\nC. 前回 boot のユーザー shell history。",
+    "answer": "A. boot 可能な Linux kernel image。",
+    "explanation": "A. boot loader または firmware が、この architecture 固有 kernel artifact を読み込みます。\nB. module は release 固有の module tree へ別に保存されます。\nC. boot kernel image に個人の command history は含まれません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-location/kernel-location-initramfs-match",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-location.md#L39",
+    "prompt": "initramfs が特定の kernel release と system configuration に結び付くのはなぜですか？\nA. 全 mounted filesystem の恒久的な内容を保存するから。\nB. boot のたびにユーザーへ新しい UID を割り当てるから。\nC. その boot path に必要な early module と tool を含むから。",
+    "answer": "C. その boot path に必要な early module と tool を含むから。",
+    "explanation": "A. initramfs は小さな early boot environment であり、完全な system backup ではありません。\nB. account identity management は通常の役割ではありません。\nC. module ABI と必要な storage assembly component が、選択 kernel と一致する必要があります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-location/kernel-location-module-tree",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-location.md#L56",
+    "prompt": "動作中 kernel release の module を慣例的に格納する directory はどれですか？\nA. /home/modules/current/\nB. /lib/modules/$(uname -r)/\nC. /proc/modules/files/",
+    "answer": "B. /lib/modules/$(uname -r)/",
+    "explanation": "A. ユーザーの home directory は標準的な system module tree ではありません。\nB. release component が、インストール済み kernel ごとの module ABI と dependency data を分離します。\nC. /proc/modules は loaded module を報告するもので、module binary の directory ではありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-location/kernel-location-uki",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-location.md#L69",
+    "prompt": "Unified Kernel Image が一つにまとめられるものはどれですか？\nA. GPT header 内の全ユーザー home directory。\nB. インストール済み全 package を一つにした shell script。\nC. EFI executable 内の kernel、initrd、command line、metadata。",
+    "answer": "C. EFI executable 内の kernel、initrd、command line、metadata。",
+    "explanation": "A. UKI は boot executable であり、user-data container や partition table ではありません。\nB. まとめるのは boot component であり、OS repository 全体ではありません。\nC. 統合 artifact は、署名済み UEFI boot workflow に参加できます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-modules/kernel-modules-lsmod-purpose",
+    "objective": "201.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-modules.md#L33",
+    "prompt": "lsmod は何を表示しますか？\nA. remote repository で利用可能な全 module package。\nB. kernel image へ直接 compile された driver だけ。\nC. 動作中カーネルに現在 load されている module。",
+    "answer": "C. 動作中カーネルに現在 load されている module。",
+    "explanation": "A. repository inventory には package-manager query が必要です。\nB. built-in feature は loadable module ではなく、通常 lsmod に現れません。\nC. 一覧は live module state と dependency/use information を反映します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-modules/kernel-modules-modprobe-dependencies",
+    "objective": "201.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-modules.md#L52",
+    "prompt": "通常、直接の insmod より modprobe が推奨されるのはなぜですか？\nA. module 全体を非特権ユーザー空間で実行するから。\nB. すべての third-party module が署名済みで安全だと保証するから。\nC. module の alias、dependency、configuration を解決するから。",
+    "answer": "C. module の alias、dependency、configuration を解決するから。",
+    "explanation": "A. insert された module は privileged kernel code として動きます。\nB. 強制は policy に依存し、有効な signature も defect がないことは証明しません。\nC. modprobe は正確な動作中 release の indexed module tree を使います。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-modules/kernel-modules-options-versus-load",
+    "objective": "201.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-modules.md#L75",
+    "prompt": "/etc/modprobe.d/ の options 行は何をしますか？\nA. その行だけで module が毎 boot 必ず load されるようにする。\nB. 指定 module が load されるときに使う parameter を設定する。\nC. インストール済み全 kernel release 向けに module を compile する。",
+    "answer": "B. 指定 module が load されるときに使う parameter を設定する。",
+    "explanation": "A. boot-time load request には modules-load 設定や device alias など別の仕組みを使います。\nB. modprobe が insert 時に設定済み key-value argument を適用します。\nC. configuration は binary module を build しません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-modules/kernel-modules-blacklist-effect",
+    "objective": "201.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-modules.md#L92",
+    "prompt": "基本的な modprobe の blacklist 行が主に抑止するものは何ですか？\nA. module alias を通じた自動 load。\nB. 似た名前を持つ全 user-space program の実行。\nC. image に compile 済みのすべての kernel code。",
+    "answer": "A. module alias を通じた自動 load。",
+    "explanation": "A. この directive は、code がすでに load 済み、または load される全経路を普遍的に禁止するものではありません。\nB. modprobe configuration が適用されるのは kernel module resolution です。\nC. built-in functionality は module として unload・block できません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-modules/kernel-modules-remove-command",
+    "objective": "201.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-modules.md#L111",
+    "prompt": "名前を指定し、dependency を考慮して module の削除を要求するコマンドはどれですか？\nA. lsmod -r MODULE_NAME\nB. uname -r MODULE_NAME\nC. modprobe -r MODULE_NAME",
+    "answer": "C. modprobe -r MODULE_NAME",
+    "explanation": "A. lsmod は読み取り専用の一覧ツールで、削除の役割はありません。\nB. uname は kernel information を報告し、module は管理しません。\nC. remove mode は要求 module 周辺の indexed dependency relationship を考慮します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-overview/kernel-overview-hardware-manager",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-overview.md#L21",
+    "prompt": "Linux で device driver と hardware interrupt を通常調整する層はどれですか？\nA. 各ユーザーの shell history file。\nB. package repository index。\nC. カーネル。",
+    "answer": "C. カーネル。",
+    "explanation": "A. history はコマンドを記録するもので、ハードウェア実行を処理しません。\nB. repository metadata は software package を記述し、動作中の hardware event は扱いません。\nC. 特権カーネルコードが hardware event と driver operation を、管理された system interface へ接続します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-overview/kernel-overview-scheduler-role",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-overview.md#L41",
+    "prompt": "カーネル scheduler は何を管理しますか？\nA. ユーザーが次に読む documentation page。\nB. どの実行可能 thread に CPU 実行時間を与えるか。\nC. 管理者がどの repository signing key を信頼すべきか。",
+    "answer": "B. どの実行可能 thread に CPU 実行時間を与えるか。",
+    "explanation": "A. 学習ページの移動は kernel scheduling の対象外です。\nB. scheduler は policy、priority、affinity、CPU availability に従って実行 context を選びます。\nC. trust configuration は package-management policy に属します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-overview/kernel-overview-root-user-mode",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-overview.md#L56",
+    "prompt": "通常の root 所有アプリケーションは、すべての instruction を kernel mode で実行しますか？\nA. はい。UID 0 が全 instruction を恒久的に ring 0 へ変えるからです。\nB. はい。root application は自動的に loadable kernel module になるからです。\nC. いいえ。通常は user mode で動き、管理された interface を通じて kernel へ入ります。",
+    "answer": "C. いいえ。通常は user mode で動き、管理された interface を通じて kernel へ入ります。",
+    "explanation": "A. 通常の root process も user-space process のままです。\nB. user executable が所有者 UID によって kernel code へ変換されることはありません。\nC. root credential は認可に影響し、processor mode は kernel entry と execution の間だけ変化します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-overview/kernel-overview-system-call-boundary",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-overview.md#L69",
+    "prompt": "system call とは何ですか？\nA. ユーザー空間から kernel service への管理された要求。\nB. すべての access-control check を迂回する直接 command。\nC. device driver を含む package archive。",
+    "answer": "A. ユーザー空間から kernel service への管理された要求。",
+    "explanation": "A. processor が定義済み interface から kernel mode へ入り、カーネルが検証して操作を実行します。\nB. system call は、まさに多くの validation と authorization check が行われる場所です。\nC. package は software を配布できますが、syscall は実行時 interface です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-privilege-levels/kernel-privilege-user-mode-memory",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-privilege-levels.md#L21",
+    "prompt": "user-mode process が通常直接アクセスできる memory はどれですか？\nA. すべての physical RAM address と kernel memory。\nB. process 起動時に選ばれた一つの固定 byte だけ。\nC. 自身の virtual address space 内で許可された mapping。",
+    "answer": "C. 自身の virtual address space 内で許可された mapping。",
+    "explanation": "A. そのようなアクセスは privilege と virtual-memory protection によって防がれます。\nB. 非特権のままでも、多数の mapped region を持てます。\nC. hardware page protection により、適切な access で確立された mapping だけに制限されます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-privilege-levels/kernel-privilege-x86-kernel-ring",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-privilege-levels.md#L34",
+    "prompt": "Linux カーネルを通常実行する x86 protection ring はどれですか？\nA. Ring 3。\nB. Ring 0。\nC. Ring 7。",
+    "answer": "B. Ring 0。",
+    "explanation": "A. Ring 3 は慣例的な user-mode privilege level です。\nB. カーネルは従来の x86 で最も privilege の高い ring を使います。\nC. 従来の x86 protection ring は 0 から 3 までです。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-privilege-levels/kernel-privilege-system-call-transition",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-privilege-levels.md#L53",
+    "prompt": "system-call transition 中に何が起きますか？\nA. application の user code が制限なしの ring 0 execution を得る。\nB. process の UID が恒久的に 0 へ変わる。\nC. 要求を検証する定義済み kernel handler へ control が入る。",
+    "answer": "C. 要求を検証する定義済み kernel handler へ control が入る。",
+    "explanation": "A. 管理された entry の後に実行されるのは、信頼された kernel code だけです。\nB. processor mode の遷移は user credential を書き換えません。\nC. processor は設定済み entry path から mode を変え、return 用の user context を保持します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-privilege-levels/kernel-privilege-root-distinction",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-privilege-levels.md#L66",
+    "prompt": "root identity と kernel mode の比較として正しいものはどれですか？\nA. root は user-space credential、kernel mode は processor execution privilege。\nB. root 所有の全 instruction は loadable kernel code として動く。\nC. kernel mode は /etc/passwd に保存される別の username。",
+    "answer": "A. root は user-space credential、kernel mode は processor execution privilege。",
+    "explanation": "A. root process は user mode から許可済み要求を行い、信頼された kernel code が privileged execution を行います。\nB. UID ownership によって executable が kernel module へ変わることはありません。\nC. processor mode は hardware state であり、login account ではありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/kernel-privilege-levels/kernel-privilege-boundary-limit",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/kernel-privilege-levels.md#L79",
+    "prompt": "user/kernel mode の分離はシステム全体のセキュリティを保証しますか？\nA. はい。kernel vulnerability が user process へ影響することはないからです。\nB. いいえ。privileged-code flaw と side channel が意図した境界を越える場合があります。\nC. はい。hardware mode によって access-control policy は不要だからです。",
+    "answer": "B. いいえ。privileged-code flaw と side channel が意図した境界を越える場合があります。",
+    "explanation": "A. kernel vulnerability はシステム全体を危険にさらす可能性があります。\nB. mode split は attack surface を減らしますが、正しい kernel code と追加 mitigation の組み合わせが必要です。\nC. 許可された resource sharing には credential と security policy が引き続き不可欠です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/system-calls/system-calls-library-wrapper",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/system-calls.md#L26",
+    "prompt": "一般的な libc の system-call wrapper は何をしますか？\nA. ABI argument を準備し、カーネルへ入り、結果を変換する。\nB. application に kernel memory への無制限アクセスを与える。\nC. function が呼ばれるたびにカーネルを再 compile する。",
+    "answer": "A. ABI argument を準備し、カーネルへ入り、結果を変換する。",
+    "explanation": "A. wrapper は architecture 固有の calling convention を通常の library interface の背後へ隠します。\nB. kernel entry は引き続き管理され、要求を検証します。\nC. runtime call は、すでに動作しているカーネルを使います。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/system-calls/system-calls-entry-result",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/system-calls.md#L41",
+    "prompt": "system call の argument と authorization を検証するのは誰ですか？\nA. process 起動前の shell prompt。\nB. 要求された service の kernel implementation。\nC. disk partition table。",
+    "answer": "B. 要求された service の kernel implementation。",
+    "explanation": "A. process は shell なしでも syscall を行え、kernel check は引き続き必要です。\nB. privileged handler が pointer、object state、credential、policy を確認してから処理します。\nC. storage layout metadata は任意の kernel service を認可しません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/system-calls/system-calls-number-portability",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/system-calls.md#L54",
+    "prompt": "別 architecture の syscall number を application が hard-code すべきでないのはなぜですか？\nA. number と calling convention が ABI 固有だから。\nB. system call の名前が現在の作業ディレクトリから決まるから。\nC. 全 process が起動時に無作為な syscall table を受け取るから。",
+    "answer": "A. number と calling convention が ABI 固有だから。",
+    "explanation": "A. 一つの architecture で意味のある番号が、別の operation を示したり、別環境には存在しなかったりします。\nB. pathname は syscall numbering ABI を定義しません。\nC. 動作中カーネルの ABI は architecture に対して安定しており、process ごとに randomize されません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/system-calls/system-calls-strace-purpose",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/system-calls.md#L77",
+    "prompt": "strace が主に観測するものは何ですか？\nA. application 内で実行された source-code line だけ。\nB. user-kernel boundary の system call と signal。\nC. 各 CPU core の物理電圧。",
+    "answer": "B. user-kernel boundary の system call と signal。",
+    "explanation": "A. source-level tracing には symbol を持つ debugger や instrumentation が必要です。\nB. trace 対象 process の要求、argument、結果、signal event を報告します。\nC. hardware telemetry は syscall tracing の対象外です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/kernel/system-calls/system-calls-strace-failure",
+    "objective": "201.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/kernel/system-calls.md#L90",
+    "prompt": "trace 内で一つの syscall が失敗したら、必ず application が壊れているという意味ですか？\nA. はい。0 以外の return はすべて Linux を直ちに終了するからです。\nB. いいえ。program は代替手段を probe し、想定済み error を処理することがあります。\nC. はい。カーネルが想定済み error を返すことはないからです。",
+    "answer": "B. いいえ。program は代替手段を probe し、想定済み error を処理することがあります。",
+    "explanation": "A. application は system failure なしに syscall error を日常的に処理します。\nB. return を単独で見ず、control flow と application context の中で解釈します。\nC. 存在しない path や非対応 operation などの error は、通常の API 結果です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-config/arp-command/arp-command-modern-view",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-config/arp-command.md#L26",
+    "prompt": "現代の Linux で近隣テーブルの状態を表示するコマンドはどれですか？\nA. pwd neighbor\nB. ip neighbor show\nC. route --passwords",
+    "answer": "B. ip neighbor show",
+    "explanation": "A. pwd はシェルの作業ディレクトリを表示します。\nB. IPv4 の ARP 由来エントリと IPv6 の Neighbor Discovery エントリをどちらも表示します。\nC. ルート調査で認証情報を公開するようなコマンドはありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-config/arp-command/arp-command-remote-target",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-config/arp-command.md#L39",
+    "prompt": "リンク外の宛先へ送るとき、ホストが解決する IPv4 近隣はどれですか？\nA. すべてのルーターの先にある最終リモートサーバー。\nB. リゾルバー設定に列挙された全 DNS サーバー。\nC. 選択された同一リンク上のゲートウェイ。",
+    "answer": "C. 選択された同一リンク上のゲートウェイ。",
+    "explanation": "A. その MAC アドレスは送信元リンク上では意味を持ちません。\nB. 近隣解決はリゾルバー一覧ではなく、選択されたルートに従います。\nC. ローカルの Ethernet フレームは、IP パケットを転送するルーター宛てになります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-config/arp-command/arp-command-stale-state",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-config/arp-command.md#L50",
+    "prompt": "STALE は、その近隣へ到達不能だと判明したことを意味しますか？\nA. いいえ。最近の確認がなく、使用時にプローブできる状態です。\nB. はい。そのエントリは二度と使えません。\nC. はい。DNS レコードの期限が切れたからです。",
+    "answer": "A. いいえ。最近の確認がなく、使用時にプローブできる状態です。",
+    "explanation": "A. この状態は FAILED と同じではありません。\nB. STALE のエントリも候補として残り、到達性確認後に別状態へ遷移できます。\nC. 近隣状態と DNS キャッシュは別の仕組みです。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-config/arp-command/arp-command-flush-first",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-config/arp-command.md#L63",
+    "prompt": "最初の診断手順として近隣テーブル全体を消去すべきでないのはなぜですか？\nA. 近隣エントリが DNS ルートサーバーにしか保存されないから。\nB. 消去するとインターフェースのハードウェアが恒久的に削除されるから。\nC. 証拠を変え、正常に動作していた次ホップを中断する可能性があるから。",
+    "answer": "C. 証拠を変え、正常に動作していた次ホップを中断する可能性があるから。",
+    "explanation": "A. 近隣エントリはローカルのネットワークスタックが管理します。\nB. 削除されるのはキャッシュエントリであり、物理デバイスではありません。\nC. 読み取り専用の調査と対象を絞ったテストなら、原因診断に必要な状態を保持できます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-config/network-interfaces/interfaces-name-assumption",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-config/network-interfaces.md#L26",
+    "prompt": "スクリプトで eth0 を決め打ちせず、検出すべきなのはなぜですか？\nA. すべてのインターフェースは lo という名前でなければならないから。\nB. Linux システムでは複数の命名方式が使われるから。\nC. インターフェース名は常にリモート接続用パスワードだから。",
+    "answer": "B. Linux システムでは複数の命名方式が使われるから。",
+    "explanation": "A. ループバックは特殊なインターフェースの一つであり、全リンクの名前ではありません。\nB. ハードウェア由来名、仮想デバイス名、カスタム名があるため、固定した eth0 という想定は信頼できません。\nC. 名前はカーネルデバイスを識別するもので、認証情報ではありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-config/network-interfaces/interfaces-up-limit",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-config/network-interfaces.md#L44",
+    "prompt": "管理状態が UP でも証明できないことはどれですか？\nA. エンドツーエンドの接続が機能すること。\nB. 管理者がインターフェースを有効にしたこと。\nC. インターフェースのカーネルオブジェクトが存在すること。",
+    "answer": "A. エンドツーエンドの接続が機能すること。",
+    "explanation": "A. 下位層、アドレス、ルーティング、フィルタリング、名前解決、サービスの障害は残り得ます。\nB. それがこの状態の直接的な意味です。\nC. 表示された状態は、既存のカーネルインターフェースに属します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-config/network-interfaces/interfaces-ip-address-add-persistence",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-config/network-interfaces.md#L62",
+    "prompt": "ip address add だけで、再起動後も設定が残ると保証できますか？\nA. いいえ。稼働中の設定システムにもその設定を保存する必要があります。\nB. はい。カーネルの変更は常に全管理プロファイルを編集するからです。\nC. プライベート IPv4 アドレスの場合だけ残ります。",
+    "answer": "A. いいえ。稼働中の設定システムにもその設定を保存する必要があります。",
+    "explanation": "A. NetworkManager、systemd-networkd、ifupdown など、管理主体が永続ポリシーを適用します。\nB. カーネルの実行時変更が、永続設定を一律に更新するわけではありません。\nC. アドレスのスコープによって、実行時コマンドが永続化されることはありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-config/network-interfaces/interfaces-config-owner",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-config/network-interfaces.md#L81",
+    "prompt": "インターフェースの永続設定を変更する前に、何をすべきですか？\nA. 考えられるすべてのネットワーク設定ファイルを編集する。\nB. どのネットワークマネージャーがインターフェースを管理しているか特定する。\nC. 確認前に現在の全ルートを削除する。",
+    "answer": "B. どのネットワークマネージャーがインターフェースを管理しているか特定する。",
+    "explanation": "A. 競合する定義を作ると、再適用時の動作が予測できなくなります。\nB. 正しい設定元と適用方法は、その管理主体によって決まります。\nC. 破壊的な操作であり、復旧用のアクセス経路まで失う可能性があります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-config/network-interfaces/interfaces-change-verification",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-config/network-interfaces.md#L92",
+    "prompt": "ip address に新しいアドレスが表示されることより、強い証拠になるのはどれですか？\nA. インターフェース名に数字が含まれていること。\nB. シェルプロンプトの色が変わっていないこと。\nC. ルート、リゾルバー状態、目的のアプリケーションも機能すること。",
+    "answer": "C. ルート、リゾルバー状態、目的のアプリケーションも機能すること。",
+    "explanation": "A. 命名規則は、エンドツーエンドの検証にはなりません。\nB. 端末の外観はネットワーク動作と無関係です。\nC. 利用可能な設定には、経路全体とサービスの動作が必要です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-config/route/route-get-before-change",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-config/route.md#L26",
+    "prompt": "ルート変更前に ip route get DESTINATION を実行するのはなぜですか？\nA. 比較とロールバックに使う現在のローカル判断を記録するため。\nB. すべてのルーター上で宛先を恒久的に予約するため。\nC. すべてのポリシールーティングルールを無効にするため。",
+    "answer": "A. 比較とロールバックに使う現在のローカル判断を記録するため。",
+    "explanation": "A. 選択されるインターフェース、次ホップ、送信元は、意図する変更内容を定義する助けになります。\nB. このコマンドはローカル検索を行うだけで、リモート状態を変更しません。\nC. 検索はポリシーを削除するのではなく、評価します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-config/route/route-add-existing",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-config/route.md#L43",
+    "prompt": "既存ルートを対象に ip route add を実行すると、通常どうなりますか？\nA. 古い宛先プレフィックスを暗黙に削除する。\nB. 既存ルートを置換せずに失敗する。\nC. 選択されたゲートウェイを再起動する。",
+    "answer": "B. 既存ルートを置換せずに失敗する。",
+    "explanation": "A. 通常、add は置換せず、オブジェクトが存在するというエラーを報告します。\nB. どのエントリが変わるか確認した上で、意図的に replace を使ってください。\nC. ローカルのルート設定から、この方法でリモート再起動を要求することはできません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-config/route/route-delete-precision",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-config/route.md#L60",
+    "prompt": "ルート削除時に次ホップとデバイスも指定するのはなぜですか？\nA. 目的のエントリをより正確に特定するため。\nB. 物理ネットワークアダプターも削除するため。\nC. 宛先の DNS ゾーンを消去するため。",
+    "answer": "A. 目的のエントリをより正確に特定するため。",
+    "explanation": "A. 属性を明示すると、同じプレフィックスを持つ別ルートを削除する危険を減らせます。\nB. ルートを削除しても、カーネルのリンクオブジェクトは削除されません。\nC. ルーティングと権威 DNS データは別のシステムです。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-config/route/route-runtime-persistence",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-config/route.md#L73",
+    "prompt": "ネットワークマネージャーを再読み込みした後、手動追加したルートはどうなる可能性がありますか？\nA. 永久に不変のカーネル機能になる。\nB. サブネット内の全ホストに自動追加される。\nC. 永続ポリシーに含まれていなければ消える。",
+    "answer": "C. 永続ポリシーに含まれていなければ消える。",
+    "explanation": "A. 実行時ルートは削除または置換される場合があります。\nB. このコマンドが変更するのは、現在のネットワーク名前空間だけです。\nC. マネージャーは、設定済みプロファイルに基づいてカーネル状態を整合させます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/network-monitoring-alerts/network-monitoring-alerts-alert-scope",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/network-monitoring-alerts.md#L28",
+    "prompt": "アラートが直接観測したことは何ですか？\nA. 記録されたクライアントで、その時間帯に名前解決が 12 件失敗しました。\nB. データが失われたことが確認されました。\nC. 12 台の異なるクライアントがありました。",
+    "answer": "A. 記録されたクライアントで、その時間帯に名前解決が 12 件失敗しました。",
+    "explanation": "A. これがアラートに記載された件数と対象範囲です。\nB. このルールが集計するのは、名前解決の失敗です。\nC. アラートは一つのクライアントアドレスの記録を集計しています。",
+    "layout": {
+      "context": "次の模擬アラートは DNS の記録に基づいています。5 分間に発生した失敗をクライアントごとに集計しています。\n\n```text\nWindow: 09:20–09:25 UTC\nClient: 192.0.2.10\nCondition: at least 10 failed name lookups\nObserved: 12 failures\n```\n\n問い合わせとその結果を詳しく調べるきっかけになります。どのプログラムが問い合わせたかは、アラートだけでは分かりません。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/network-monitoring-alerts/network-monitoring-alerts-evidence-choice",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/network-monitoring-alerts.md#L39",
+    "prompt": "あるサービスが名前解決を再試行していたかを調べるには、どの記録が役立ちますか？\nA. 別のホストで後から行われた公開ページの閲覧記録です。\nB. 活動時刻がないインストール済みアプリケーションの一覧です。\nC. アラートの時間帯に、該当する名前解決の失敗が記録されたサービスログです。",
+    "answer": "C. アラートの時間帯に、該当する名前解決の失敗が記録されたサービスログです。",
+    "explanation": "A. 通信の相手と時刻が、調査対象のパターンと一致しません。\nB. インストール済みソフトウェアの一覧だけでは、問い合わせの実行元は分かりません。\nC. 問い合わせのパターンとそのプログラムを結び付けられる可能性があります。",
+    "layout": {
+      "context": "大半の失敗が `preview.example` への問い合わせだったとします。クライアントのサービスログに、古い設定を使って再試行を繰り返したことが残っているかもしれません。問い合わせを行ったと考えられるプログラムについて、同じ時刻の前後の記録を探します。活動の発生元を判断する前に、監視記録でホストを識別するラベルを確認します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/network-monitoring-alerts/network-monitoring-alerts-uncertainty",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/network-monitoring-alerts.md#L50",
+    "prompt": "DNS アラートはありますが、対応するホストの記録がありません。何を報告しますか？\nA. どのプログラムが実行したか特定しました。\nB. 問い合わせのパターンは確認できましたが、実行元のプログラムは不明です。\nC. このアラートからは何も分かりません。",
+    "answer": "B. 問い合わせのパターンは確認できましたが、実行元のプログラムは不明です。",
+    "explanation": "A. DNS の証拠だけでは、プロセスを特定できませんでした。\nB. 観測できたことと、まだ分からないことの両方が残ります。\nC. リゾルバーが観測した状況は分かります。",
+    "layout": {
+      "context": "サービスログが一致する場合は、原因を記録します。承認を得て設定を修正したら、代表的な名前解決が成功するかを確かめます。証拠が足りなければ、何が不足しているかを明記します。アラート、裏付けとなる記録、確認結果をまとめて保管します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/network-monitoring-alerts/network-monitoring-alerts-final-application",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/network-monitoring-alerts.md#L61",
+    "prompt": "予定されたジョブが原因だという説明を最も強く裏付けるのはどれですか？\nA. アラートが、ほかにも定期ジョブを実行するホストから出ました。\nB. ジョブのログに、同じホスト名とアラートの時間帯の再試行が記録されています。\nC. ジョブはその日のうちのどこかで実行される予定でした。",
+    "answer": "B. ジョブのログに、同じホスト名とアラートの時間帯の再試行が記録されています。",
+    "explanation": "A. そのホストの情報だけでは、どのプログラムが問い合わせたかは分かりません。\nB. 名前と時刻が一致するため、観測したパターンを既知のジョブと結び付ける根拠になります。\nC. 日単位の予定だけでは、アラートの時間帯も問い合わせた名前も確認できません。",
+    "layout": {
+      "context": "あるチームが、テスト用ホスト名を繰り返し名前解決するジョブを予定していたとします。予定の時刻、DNS の記録にある名前、ジョブ自身のログを比べます。複数の項目が一致すれば、その説明の裏付けになります。一致しない失敗は、引き続き調査の対象にします。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/network-monitoring-flows/network-monitoring-flows-endpoint-direction",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/network-monitoring-flows.md#L26",
+    "prompt": "最初の行で、記録された通信を受け取るアドレスとポートはどれですか？\nA. 192.0.2.10:51600 です。\nB. 記載された両方のアドレスとポートが宛先です。\nC. 192.0.2.20:443 です。",
+    "answer": "C. 192.0.2.20:443 です。",
+    "explanation": "A. これは最初の方向の送信元です。\nB. この例では、各行に一方向の通信が記録されています。\nC. 宛先フィールドに、通信が送られた先が示されています。",
+    "layout": {
+      "context": "この模擬集計では、収集ツールが送信元から宛先への方向を記録します。TCP などのトランスポートプロトコルにはポート番号があり、受信側のリスナーを特定する手掛かりになります。\n\n```text\nstart=09:21:00Z protocol=TCP src=192.0.2.10:51600 dst=192.0.2.20:443 bytes=1800\nstart=09:21:00Z protocol=TCP src=192.0.2.20:443 dst=192.0.2.10:51600 bytes=8200\n```\n\n最初の行はポート 443 に向かう通信です。2 行目は反対方向の通信です。収集ツールによっては両方向をまとめるので、読んでいる記録の形式を確認します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/network-monitoring-flows/network-monitoring-flows-byte-count",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/network-monitoring-flows.md#L37",
+    "prompt": "2 行目の 8,200 バイトは何を表しますか？\nA. 応答メッセージの正確な本文です。\nB. その方向で記録された通信量です。\nC. ページが正常に読み込まれたことの保証です。",
+    "answer": "B. その方向で記録された通信量です。",
+    "explanation": "A. フローの集計が示すのは通信量で、メッセージの中身は含まれません。\nB. バイト数は通信量を表し、送信元と宛先が通信の方向を示します。\nC. 通信量からは HTTP の結果は分かりません。",
+    "layout": {
+      "context": "この例では、ポート 443 を送信元とする方向のバイト数が多くなっています。Web ページでは応答の方が大きくても不思議ではありません。バイト数だけでは、ページの内容、アカウント、通信量が多い理由は分かりません。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/network-monitoring-flows/network-monitoring-flows-next-source",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/network-monitoring-flows.md#L48",
+    "prompt": "Web リクエストの HTTP ステータスを知りたいときは、どの情報を追加で調べるとよいですか？\nA. 対応する Web アクセスログの記録です。\nB. フローのバイト数を 100 バイト単位に丸めた値です。\nC. 同じ通信相手の組み合わせについての、別のフロー集計です。",
+    "answer": "A. 対応する Web アクセスログの記録です。",
+    "explanation": "A. サーバーのアクセスログには HTTP の結果が記録されることがあります。\nB. 丸めると精度が変わりますが、応答ステータスは分かりません。\nC. フロー集計で通信を追加確認できますが、通常は HTTP の応答ステータスは分かりません。",
+    "layout": {
+      "context": "把握しているサービスの情報と時刻を使って、どのフローが関係するかを判断します。Web サーバーの応答を知りたい場合は、利用できる範囲で同じ時間帯と接続のアクセスログを照合します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/network-monitoring-records/network-monitoring-records-choose-dns",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/network-monitoring-records.md#L19",
+    "prompt": "リゾルバーが site.example にどのように応答したかを知りたい場合、最適な情報源はどれですか？\nA. 稼働中の Web ワーカーの数です。\nB. そのリゾルバーの DNS ログです。\nC. 通信量だけを示すフロー集計です。",
+    "answer": "B. そのリゾルバーの DNS ログです。",
+    "explanation": "A. ワーカー数と名前解決は無関係です。\nB. リゾルバーは、処理した問い合わせと応答を記録できます。\nC. フロー集計には DNS の問い合わせと応答が含まれないことがあります。",
+    "layout": {
+      "context": "**フロー記録**は、ネットワーク上のエンドポイント間の通信を集計したものです。**DNS ログ**には、リゾルバーが観測した名前解決が記録されます。**パケットキャプチャ**では、取得地点で観測できた個々のパケットのコピーを保存します。エンドポイントとは通信の一方の端で、アドレスとポートで識別されることがよくあります。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/network-monitoring-records/network-monitoring-records-capture-scope",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/network-monitoring-records.md#L30",
+    "prompt": "別のコンピューターで取得したキャプチャには、対象のリクエストが見つかりませんでした。結論を出す前に何を確認しますか？\nA. 取得に使ったインターフェースで、該当する時刻に対象の経路を観測できたかです。\nB. 無関係なパケットがキャプチャに含まれているかです。\nC. 同じ時刻に別のホストがキャプチャを取得していたかです。",
+    "answer": "A. 取得に使ったインターフェースで、該当する時刻に対象の経路を観測できたかです。",
+    "explanation": "A. パケットが見つからないのは、その観測地点から見えなかったためかもしれません。\nB. 無関係な通信が見えれば、取得が行われたことは分かります。対象の経路や時刻を観測できたかは未確認のままです。\nC. 別のホストが同時に取得していても、このインターフェースで何が見えたかまでは分かりません。",
+    "layout": {
+      "context": "ノートパソコンのキャプチャに入るのは、そのパソコンで選んだインターフェースから見えるパケットです。サーバーのログには、サーバーに届いた通信や、サーバーが記録した動作が残ります。例えば、利用者のリクエストがサーバーに届く前に失敗する場合もあります。知りたいことに対して適切な位置で得られた記録を使います。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/network-monitoring-records/network-monitoring-records-choosing-evidence",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/network-monitoring-records.md#L41",
+    "prompt": "DNS 応答の見分け方を学ぶのに最適なサンプルはどれですか？\nA. 無関係な従業員の通信を長時間記録したキャプチャです。\nB. 名前解決を示すフィールドがない集計です。\nC. 練習用の問い合わせと応答を収めた、小さなキャプチャです。",
+    "answer": "C. 練習用の問い合わせと応答を収めた、小さなキャプチャです。",
+    "explanation": "A. 不要なデータが増え、個人情報が漏れる可能性があります。\nB. 学習者が読むべき証拠がありません。\nC. 問いに答えるために必要なやり取りが入っています。",
+    "layout": {
+      "context": "パケットキャプチャには、公開を意図していない情報が含まれることがあります。パケットの読み方を学ぶときは、安全な練習用の通信だけを含む、用意されたキャプチャを使います。抜粋を共有する際は、観測した時間帯と使ったフィルターも示すと、相手が記録の範囲を理解できます。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/network-traffic-baselines/network-traffic-baselines-baseline-fit",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/network-traffic-baselines.md#L28",
+    "prompt": "今日の 09:00 の時間帯と比べるには、どの行が適切なベースラインになりますか？\nA. 通常の夜間の 02:00 です。\nB. 今日観測された 230 件だけです。\nC. 通常の平日の 09:00 です。",
+    "answer": "C. 通常の平日の 09:00 です。",
+    "explanation": "A. その行は異なるトラフィックの傾向を示します。\nB. 現在の値だけでは、何が変わったかを判断できません。比較対象が必要です。\nC. 確認対象の時刻とサービスが一致しています。",
+    "layout": {
+      "context": "公開ページは勤務時間中にアクセスが増えることがあります。変化を見つけるには、利用状況が似た時間帯を比較します。この例では、一つのサービスへのリクエストを 5 分間ずつ集計しています。\n\n```text\nWindow                 Requests\nTypical weekdays 09:00  90–120\nToday 09:00                230\nTypical nights 02:00       2–8\n```\n\n230 件は平日の朝の通常範囲から外れています。深夜の範囲では、この比較の基準として条件が合いません。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/network-traffic-baselines/network-traffic-baselines-baseline-explain",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/network-traffic-baselines.md#L39",
+    "prompt": "事前に告知した公開の後にトラフィックが倍になりました。何を確認しますか？\nA. この差を、アカウントが侵害された証拠とみなします。\nB. 実際の時刻とアクセス先を、公開で見込まれた時刻やアクセス先と比較します。\nC. 公開があれば急増は必ず説明できるので、変化は無視します。",
+    "answer": "B. 実際の時刻とアクセス先を、公開で見込まれた時刻やアクセス先と比較します。",
+    "explanation": "A. 件数だけでは、原因やアカウントに関するイベントは分かりません。\nB. 関連する観測結果から、考えられる説明を検証できます。\nC. 想定どおりの変化と無関係な活動は同時に起こることがあります。",
+    "layout": {
+      "context": "告知バナーの掲載や定期ジョブで変化を説明できることがあります。追加調査が必要かを判断する前に、アクセスされたルートや時刻、承認済みの変更を確認します。ベースラインは違いを示し、何を調べ始めるかの手掛かりになります。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/network-traffic-baselines/network-traffic-baselines-changed-coverage",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/network-traffic-baselines.md#L50",
+    "prompt": "収集ツールが 2 番目のサイトも記録するようになりました。次の比較を有効にするにはどうしますか？\nA. 同じサイトと同じ収集範囲の件数を比較します。\nB. 対象範囲を確認せずに、二つの合計件数を比較します。\nC. 集計時間を長くし、新しい合計を昨日の合計と比較します。",
+    "answer": "A. 同じサイトと同じ収集範囲の件数を比較します。",
+    "explanation": "A. 範囲をそろえると、トラフィックの変化と収集範囲の変更を区別しやすくなります。\nB. 収集範囲が変わったため、単純には比較できません。\nC. 時間を延ばしても、集計に含めるサイトや情報源をそろえなければ、異なる範囲が混ざります。",
+    "layout": {
+      "context": "収集ツールを変更すると、実際の通信量が変わらなくても件数が変わることがあります。昨日から監視対象に別のネットワークを追加した場合は、各時間帯にどのトラフィックが含まれているかを確認します。比較結果には、サービス、観測地点、時刻、単位を添えます。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/wireshark-display-filters/wireshark-display-filters-display-effect",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/wireshark-display-filters.md#L25",
+    "prompt": "フィルターをかけると、元の表示より 2 行減りました。表示されなくなったパケットはどうなりましたか？\nA. キャプチャファイルから削除されました。\nB. ファイルに残っていますが、このフィルターには一致しませんでした。\nC. ネットワーク上に再送信されました。",
+    "answer": "B. ファイルに残っていますが、このフィルターには一致しませんでした。",
+    "explanation": "A. 表示フィルターは、画面に出す結果を変えます。\nB. フィルターを解除すると、絞り込み前の表示に戻ります。\nC. 保存済みキャプチャを読み込んでも、パケットは送信されません。",
+    "layout": {
+      "context": "GitHub で[サンプルキャプチャ](https://github.com/labex-labs/linuxjourney/blob/master/examples/network-monitoring/sample.pcap)のページを開き、ファイルを `sample.pcap` として保存します。Wireshark で開いて、表示フィルター欄に `dns` と入力します。TShark が入っている Linux 端末では、次のコマンドで保存済みファイルに同じ表示フィルターを適用できます。この例のファイルには、安全な名前解決と、それとは別の練習用通信が含まれます。\n\n```bash\n$ tshark -r sample.pcap -Y dns\n```\n\n`-r` オプションはファイルを読み込み、`-Y` は表示フィルターを適用します。問い合わせとその応答を探します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/wireshark-display-filters/wireshark-display-filters-address-scope",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/wireshark-display-filters.md#L42",
+    "prompt": "別のアドレスから 192.0.2.10 宛てにパケットが送られました。このフィルターに一致しますか？\nA. はい。通信のどちらの端でも条件に合えば一致します。\nB. いいえ。この条件で確認するのは送信元だけです。\nC. パケットに DNS が含まれる場合に限ります。",
+    "answer": "A. はい。通信のどちらの端でも条件に合えば一致します。",
+    "explanation": "A. ip.addr は送信元と宛先のどちらにも一致します。\nB. このフィールドは両方向のアドレスに一致します。\nC. この式で確認するのは IPv4 アドレスだけです。",
+    "layout": {
+      "context": "フィルターではパケットのフィールドも指定できます。`ip.addr` は、IPv4 の送信元または宛先アドレスに一致します。二つの等号で、フィールドと例の値を比較します。\n\n```bash\n$ tshark -r sample.pcap -Y 'ip.addr == 192.0.2.10'\n```\n\nシェルで式を引用符で囲むと、式全体が一つの引数として渡されます。表示された行から、通信の両端を確認できます。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-monitoring/wireshark-display-filters/wireshark-display-filters-empty-capture-view",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-monitoring/wireshark-display-filters.md#L55",
+    "prompt": "保存済みのキャプチャに dns を適用しても 1 行も表示されません。何を報告できますか？\nA. ネットワークのどこでも、誰も DNS を使いませんでした。\nB. Wireshark が DNS の証拠を消去しました。\nC. このキャプチャにこのフィルターを適用したところ、DNS パケットは表示されませんでした。",
+    "answer": "C. このキャプチャにこのフィルターを適用したところ、DNS パケットは表示されませんでした。",
+    "explanation": "A. 一つのファイルで観測できる場所と時間帯には限りがあります。\nB. 表示フィルターは、保存済みのパケットを削除しません。\nC. 実際に調べた証拠の範囲に収まる報告です。",
+    "layout": {
+      "context": "結果が空の場合、調べたファイルに、そのフィルターに一致する保存済みパケットがなかったことを示します。より広い範囲について判断する前に、フィルター式、時刻、取得地点を確認します。まずフィルターを解除し、キャプチャに通信が入っていることを確かめます。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-sharing/rsync/rsync-source-trailing-slash",
+    "objective": "206.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-sharing/rsync.md#L25",
+    "prompt": "rsync -a source/ destination/ のコピー元にある末尾スラッシュは、何を意味しますか？\nA. 転送成功後にコピー元を削除する。\nB. source の内容をコピー先へコピーする。\nC. コピー先をリモート Windows 共有として解釈する。",
+    "answer": "B. source の内容をコピー先へコピーする。",
+    "explanation": "A. コピー元を削除するには、別の明示的なオプションとポリシーが必要です。\nB. コピー元のスラッシュを外すと、コピー先の最上位レイアウトが変わります。\nC. スラッシュが制御するのはディレクトリの内容であり、トランスポート方式ではありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-sharing/rsync/rsync-archive-limit",
+    "objective": "206.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-sharing/rsync.md#L38",
+    "prompt": "-a だけでは保持されないメタデータはどれですか？\nA. ハードリンクの関係。\nB. ディレクトリの再帰処理。\nC. 更新時刻。",
+    "answer": "A. ハードリンクの関係。",
+    "explanation": "A. ハードリンクの保持には、別途 -H オプションが必要です。\nB. アーカイブモードには再帰的な探索が含まれます。\nC. アーカイブモードには時刻の保持が含まれます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-sharing/rsync/rsync-dry-run-purpose",
+    "objective": "206.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-sharing/rsync.md#L55",
+    "prompt": "--dry-run --itemize-changes から何が得られますか？\nA. 別デバイスに保持される永続スナップショット。\nB. コピー元ファイルが後で変化しないという保証。\nC. rsync が現時点で予定している変更のプレビュー。",
+    "answer": "C. rsync が現時点で予定している変更のプレビュー。",
+    "explanation": "A. dry run ではデータコピーも独立した保存も作成されません。\nB. 事前確認をしても、コピー元ツリーはロックされません。\nC. 項目別の dry-run 出力から、変更前にパスとメタデータの判断を確認できます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-sharing/rsync/rsync-pull-direction",
+    "objective": "206.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-sharing/rsync.md#L73",
+    "prompt": "リモートデータをローカルディレクトリへ取得するオペランド順はどれですか？\nA. rsync -a local/ host:/data/\nB. rsync --delete host local\nC. rsync -a host:/data/ local/",
+    "answer": "C. rsync -a host:/data/ local/",
+    "explanation": "A. この順序はローカルの内容をリモートのコピー先へ送信します。\nB. 示されたリモートパス構文になっておらず、無関係な破壊的オプションも追加されています。\nC. リモートツリーがコピー元、ローカルツリーがコピー先です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/network-sharing/rsync/rsync-delete-effect",
+    "objective": "206.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/network-sharing/rsync.md#L86",
+    "prompt": "同期中に --delete が行う可能性のある操作はどれですか？\nA. SSH ホスト鍵で全転送ファイルを暗号化する。\nB. コピー先ファイルシステムへの全変更を防止する。\nC. 選択したコピー元範囲にないコピー先エントリを削除する。",
+    "answer": "C. 選択したコピー元範囲にないコピー先エントリを削除する。",
+    "explanation": "A. 削除ポリシーはファイル暗号化と無関係です。\nB. このオプションは、むしろ追加のコピー先変更を明示的に許可します。\nC. コピー先の構成をコピー元へ合わせるオプションなので、確認済みプレビューと復旧計画が必要です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/packages/compile-source-code/compile-source-code-build-privilege",
+    "objective": "206.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/packages/compile-source-code.md#L21",
+    "prompt": "通常、コンパイル処理を sudo なしで実行すべきなのはなぜですか？\nA. コンパイラーは root ユーザー向けの機械語生成を拒否するから。\nB. sudo が生成したすべてのオブジェクトファイルを自動削除するから。\nC. ビルドロジックは任意のコマンドを実行でき、通常はシステム権限を必要としないから。",
+    "answer": "C. ビルドロジックは任意のコマンドを実行でき、通常はシステム権限を必要としないから。",
+    "explanation": "A. コンパイラーは root でも動作しますが、そうすると不必要に危険が増します。\nB. 権限昇格がビルド出力を本質的に削除することはありません。\nC. 非特権でビルドすれば、誤りや悪意あるビルド手順による被害を限定できます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/packages/compile-source-code/compile-source-code-build-essential-scope",
+    "objective": "206.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/packages/compile-source-code.md#L38",
+    "prompt": "Debian 系システムの build-essential は何を提供しますか？\nA. 一般的なコンパイルとビルドツールの基本セット。\nB. あらゆるソースプロジェクトの全依存関係。\nC. ダウンロードしたソースが信頼できるという保証。",
+    "answer": "A. 一般的なコンパイルとビルドツールの基本セット。",
+    "explanation": "A. 基礎ツールを提供しますが、プロジェクト固有のライブラリや生成器をすべて予測することはできません。\nB. 各プロジェクトは追加要件や、特定バージョンの要件を宣言します。\nC. ツールのインストールは、別途入手したソースリリースを認証しません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/packages/compile-source-code/compile-source-code-make-role",
+    "objective": "206.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/packages/compile-source-code.md#L58",
+    "prompt": "従来のワークフローで make は何をしますか？\nA. すべての出力をディストリビューションのパッケージデータベースへ登録する。\nB. 認証済みソースリリースを自動的にダウンロードする。\nC. ビルド記述にある該当規則を実行する。",
+    "answer": "C. ビルド記述にある該当規則を実行する。",
+    "explanation": "A. コンパイルだけでは、ネイティブパッケージの所有権レコードは作られません。\nB. プロジェクトが特別に定義していない限り、ソースの取得と検証はローカルビルド前に行います。\nC. Make は依存関係を評価し、選択したターゲットを最新状態にするために必要なコマンドを実行します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/packages/compile-source-code/compile-source-code-test-failure",
+    "objective": "206.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/packages/compile-source-code.md#L75",
+    "prompt": "文書化されたテストスイートが失敗した場合はどうすべきですか？\nA. 同じインストールを直ちに root として実行する。\nB. 競合を避けるためパッケージマネージャーのデータベースを削除する。\nC. ビルドをインストールする前に失敗原因を調査する。",
+    "answer": "C. ビルドをインストールする前に失敗原因を調査する。",
+    "explanation": "A. 権限では未知の正当性エラーを解決できず、結果の影響だけを大きくします。\nB. ネイティブデータベースはソースのテスト失敗の解決とは無関係であり、破棄してはいけません。\nC. テスト失敗は、互換性のない依存関係、ビルド上の欠陥、環境上の前提を示す場合があります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/packages/compile-source-code/compile-source-code-destdir-purpose",
+    "objective": "206.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/packages/compile-source-code.md#L95",
+    "prompt": "対応する DESTDIR ステージングインストールの目的は何ですか？\nA. 予定されたインストールファイルを、検査またはパッケージ化のため一時ルート以下へ配置する。\nB. コンパイラーをリモートパッケージリポジトリへ変更する。\nC. コンパイルを省略し、出所不明のバイナリを代わりにダウンロードする。",
+    "answer": "A. 予定されたインストールファイルを、検査またはパッケージ化のため一時ルート以下へ配置する。",
+    "explanation": "A. ステージングにより、ファイル収集を稼働中のシステムプレフィックスへの即時書き込みから分離できます。\nB. この変数はインストールパスを変更するもので、リポジトリメタデータを公開しません。\nC. ステージングはビルド後に適用され、外部バイナリのダウンロードへ置き換わるものではありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/continuous-monitoring/sar-installation-verification",
+    "objective": "200.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/continuous-monitoring.md#L28",
+    "prompt": "sysstat のインストール後に何を確認すべきですか？\nA. 収集が有効で、活動ファイルが更新されていること。\nB. すべてのプロセスを手動で再起動したこと。\nC. すべての履歴ファイルが誰でも書き込み可能であること。",
+    "answer": "A. 収集が有効で、活動ファイルが更新されていること。",
+    "explanation": "A. パッケージのインストールと、定期収集が実際に動いていることは別の条件です。\nB. 監視コレクターのインストールに、全ワークロードの再起動は必要ありません。\nC. 監視データには適切なアクセス制御を維持する必要があります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/continuous-monitoring/sar-one-second-count",
+    "objective": "200.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/continuous-monitoring.md#L45",
+    "prompt": "sar -u 1 3 は何を要求しますか？\nA. 1秒間隔の CPU レポートを3回。\nB. ちょうど3日間を対象とするレポートを1回。\nC. 保存された CPU ファイルを3個削除すること。",
+    "answer": "A. 1秒間隔の CPU レポートを3回。",
+    "explanation": "A. 最初の数値は間隔の秒数、2番目はレポート回数です。\nB. 引数は日付範囲ではなく、サンプリング間隔と回数を指定します。\nC. このコマンドはカウンターを読み取り、削除を要求しません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/continuous-monitoring/sar-historical-file-option",
+    "objective": "200.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/continuous-monitoring.md#L62",
+    "prompt": "指定した活動ファイルを sar に読み込ませるオプションはどれですか？\nA. -P\nB. -q\nC. -f",
+    "answer": "C. -f",
+    "explanation": "A. これは入力ファイルではなく、プロセッサーレポートを選択します。\nB. これはキューとロードのレポートを選択します。\nC. ファイルオプションは、読み取る保存済み活動データを指定します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/continuous-monitoring/sar-incident-method",
+    "objective": "200.2",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/continuous-monitoring.md#L75",
+    "prompt": "インシデントレビューでは、sar の履歴データをどう使うべきですか？\nA. 単一のカウンターの最大値を、証明済みの根本原因として扱う。\nB. 確認済みの同じ時間帯について複数の指標を比較する。\nC. インストール後の収集は保証されるため、欠落を無視する。",
+    "answer": "B. 確認済みの同じ時間帯について複数の指標を比較する。",
+    "explanation": "A. 1つの相関だけでは因果関係は確立できません。\nB. 時間をそろえたシグナルは、仮説の切り分けと、システムの挙動をインシデントへ結び付けるのに役立ちます。\nC. 収集は失敗したり無効になったりするため、欠落の理由を調べる必要があります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/cpu-monitoring/cpu-uptime-windows",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/cpu-monitoring.md#L26",
+    "prompt": "uptime は負荷平均の時間窓をどの順で表示しますか？\nA. 15秒、5秒、1秒。\nB. 1分、5分、15分。\nC. 現在、最小、最大の CPU 使用率。",
+    "answer": "B. 1分、5分、15分。",
+    "explanation": "A. これらは分単位の平均であり、長いものから表示されるわけではありません。\nB. 最も短い直近の時間窓が最初で、最も長いものが最後です。\nC. 負荷平均は CPU 使用率の最小値や最大値ではありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/cpu-monitoring/cpu-load-not-percentage",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/cpu-monitoring.md#L45",
+    "prompt": "負荷平均が CPU 使用率ではないのはなぜですか？\nA. CPU のクロック周波数だけを報告するから。\nB. 空き物理メモリだけを測定するから。\nC. 実行可能タスクと割り込み不能スリープ中のタスクを含むから。",
+    "answer": "C. 実行可能タスクと割り込み不能スリープ中のタスクを含むから。",
+    "explanation": "A. クロック速度は別のハードウェアまたはスケーリング指標です。\nB. メモリの空き状況はほかの指標で報告されます。\nC. 負荷は経過 CPU 時間の割合ではなく、タスク需要と待機状態に基づきます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/cpu-monitoring/cpu-high-load-next-step",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/cpu-monitoring.md#L66",
+    "prompt": "高い負荷平均を観測した後の最善の手順はどれですか？\nA. CPU、タスク状態、I/O、ワークロードを繰り返し測定して比較する。\nB. ほかのデータを収集せず直ちに再起動する。\nC. すべての CPU が完全に使用されていると仮定する。",
+    "answer": "A. CPU、タスク状態、I/O、ワークロードを繰り返し測定して比較する。",
+    "explanation": "A. 関連する複数のサンプルにより、負荷について競合する説明を区別できます。\nB. 再起動は原因を特定せずに証拠を消し、サービスを中断する可能性があります。\nC. 負荷には割り込み不能タスクも含まれ、CPU 間で偏っている場合があります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/cpu-monitoring/cpu-capacity-threshold",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/cpu-monitoring.md#L77",
+    "prompt": "観測した負荷が許容範囲かどうかを決めるものは何ですか？\nA. 値を常に1未満に保つという要件。\nB. uptime が表示するユーザー数だけ。\nC. ワークロードのベースラインとサービス目標。",
+    "answer": "C. ワークロードのベースラインとサービス目標。",
+    "explanation": "A. マルチコアの能力とワークロード目標により、この固定しきい値は信頼できません。\nB. ログイン中のシェルユーザーがすべてのワークロード需要を表すわけではありません。\nC. 許容性は普遍的なしきい値ではなく、期待される動作とユーザーから見えるパフォーマンスに依存します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/io-monitoring/iostat-first-report",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/io-monitoring.md#L25",
+    "prompt": "iostat の最初のレポートは一般に何を表しますか？\nA. コマンドの最後の1秒だけに発生した操作。\nB. システム起動後の活動平均。\nC. 翌日のデバイス使用率予測。",
+    "answer": "B. システム起動後の活動平均。",
+    "explanation": "A. これは最初の累積レポートを表す説明ではありません。\nB. 後続レポートは通常区間ごとなので、最初のレポートは別に解釈する必要があります。\nC. このツールは将来の需要ではなく、観測済み統計を報告します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/io-monitoring/iostat-iowait-meaning",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/io-monitoring.md#L36",
+    "prompt": "%iowait は何を表しますか？\nA. すでに使用されているディスク容量の割合。\nB. I/O 要求が未完了である間の CPU アイドル時間。\nC. 削除待ちのファイル数。",
+    "answer": "B. I/O 要求が未完了である間の CPU アイドル時間。",
+    "explanation": "A. ファイルシステム容量と CPU 時間は別の測定値です。\nB. これは CPU 時間の分類であり、それだけでデバイスを特定できません。\nC. このフィールドはファイル削除数を表しません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/io-monitoring/iostat-await-purpose",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/io-monitoring.md#L54",
+    "prompt": "平均 I/O 要求遅延と最も直接関連するフィールドはどれですか？\nA. デバイス名。\nB. await\nC. %idle",
+    "answer": "B. await",
+    "explanation": "A. 名前はデバイスを識別しますが、要求時間は測定しません。\nB. Await はキュー待ちとサービス時間を含む要求の平均時間を反映します。\nC. これはデバイス要求遅延ではなく CPU フィールドです。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/io-monitoring/iostat-high-util-conclusion",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/io-monitoring.md#L72",
+    "prompt": "デバイスで高い %util を確認した後はどうすべきですか？\nA. すべてのファイルシステムで空き容量がないと仮定する。\nB. マウントされたワークロードを特定する前にファイルを削除する。\nC. 遅延とワークロードの動作をストレージ設計と照合する。",
+    "answer": "C. 遅延とワークロードの動作をストレージ設計と照合する。",
+    "explanation": "A. ビジー時間はファイルシステム容量を報告しません。\nB. 削除は状態変更を伴う操作であり、I/O ボトルネックの証明とは無関係です。\nC. デバイスの並列性とワークロード目標によって、その観測が有害かどうかが決まります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/memory-monitoring/vmstat-interval-rows",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/memory-monitoring.md#L25",
+    "prompt": "vmstat 1 で1秒ごとの変化を観測するのに最適なのはどの行ですか？\nA. 最初のレポートより後の行。\nB. 最初のデータ行より上にある見出しだけ。\nC. 別のホストからコピーした行だけ。",
+    "answer": "A. 最初のレポートより後の行。",
+    "explanation": "A. 後続の行は、累積期間ではなく指定した各区間を表します。\nB. 見出しはフィールドを定義しますが、活動のサンプルは含みません。\nC. 別のシステムは、現在のワークロードを表しません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/memory-monitoring/vmstat-free-memory",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/memory-monitoring.md#L44",
+    "prompt": "Linux で free の値が小さくても正常な場合があるのはなぜですか？\nA. この値は常に物理 RAM の全量を除外するから。\nB. カーネルが未使用メモリを再利用可能なキャッシュに使えるから。\nC. 空きメモリが少ないことは CPU の電源が切れている証拠だから。",
+    "answer": "B. カーネルが未使用メモリを再利用可能なキャッシュに使えるから。",
+    "explanation": "A. これはメモリのフィールドですが、正確な単位は確認する必要があります。\nB. キャッシュされたメモリは、アプリケーションが必要とするときに再利用できる場合があります。\nC. メモリ割り当てと CPU の電源状態は無関係な結論です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/memory-monitoring/vmstat-swap-pressure",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/memory-monitoring.md#L55",
+    "prompt": "現在のメモリ圧迫という診断をよりよく裏付ける証拠はどれですか？\nA. ほかに観測結果がない状態での、ゼロでない swpd 値。\nB. メモリ回収活動やワークロード遅延と相関する、継続的なページング。\nC. ログイン時に表示されたホスト名。",
+    "answer": "B. メモリ回収活動やワークロード遅延と相関する、継続的なページング。",
+    "explanation": "A. 以前の圧迫後もページがスワップに残る場合があるため、その量だけでは不十分です。\nB. 繰り返し得られた相関のある証拠によって、メモリの挙動と現在の影響を結び付けられます。\nC. ホスト名はメモリ回収やページング活動を測定しません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/memory-monitoring/vmstat-r-column",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/memory-monitoring.md#L66",
+    "prompt": "プロセスフィールド r は何を表しますか？\nA. 読み取り専用でマウントされたファイルシステム。\nB. シェルを利用中のリモートユーザー。\nC. 実行可能、または CPU を待っているタスク。",
+    "answer": "C. 実行可能、または CPU を待っているタスク。",
+    "explanation": "A. ファイルシステムのマウントフラグは、このプロセスフィールドには表れません。\nB. ログインセッションは別のツールで報告されます。\nC. この数を CPU 容量と比較すると、CPU 需要の特定に役立ちます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/process-threads/threads-shared-resource",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/process-threads.md#L21",
+    "prompt": "同じプロセス内のスレッドが通常共有する資源はどれですか？\nA. プロセスの仮想アドレス空間。\nB. スレッドごとに独立したカーネルのインストール。\nC. スレッドごとに異なるファイルシステムルート。",
+    "answer": "A. プロセスの仮想アドレス空間。",
+    "explanation": "A. プログラムの同期に従い、スレッドは同じプロセスメモリへアクセスできます。\nB. すべてのスレッドは実行中のシステムカーネルを使います。\nC. 通常、スレッドは別々のルートを与えられず、プロセスのファイルシステムコンテキストを共有します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/process-threads/threads-own-scheduling-state",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/process-threads.md#L32",
+    "prompt": "各スレッドが独立して維持するものは何ですか？\nA. プロセスの完全なオープンファイルテーブル。\nB. マシン全体のユーザーデータベース。\nC. 自身の実行状態とスタック。",
+    "answer": "C. 自身の実行状態とスタック。",
+    "explanation": "A. 一つのプロセス内のスレッドは通常、開いているファイル記述子を共有します。\nB. アカウントデータベースはスレッド固有の状態ではありません。\nC. プロセス資源を共有していても、スレッドには固有の実行コンテキストが必要です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/process-threads/threads-ps-one-process",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/process-threads.md#L55",
+    "prompt": "PID 1234 に属するスレッドを明示的なフィールドで一覧表示するコマンドはどれですか？\nA. ps -p 1234 -o pid,ppid,stat,pcpu,comm\nB. ps -L -p 1234 -o pid,tid,stat,pcpu,comm\nC. ps -e -o pid,user,stat,pcpu,comm",
+    "answer": "B. ps -L -p 1234 -o pid,tid,stat,pcpu,comm",
+    "explanation": "A. この出力ではスレッドごとの行を要求していません。\nB. -L オプションは、選択したプロセスのスレッド行を要求します。\nC. これはシステム全体のプロセスを選びますが、スレッド ID は表示しません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/process-threads/threads-snapshot-limit",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/process-threads.md#L66",
+    "prompt": "ps のスレッド一覧を永続的な状態として扱うべきでないのはなぜですか？\nA. ps が各行について代替スレッドを作成するから。\nB. スレッド ID がすべての Linux ホストで同一だから。\nC. スナップショット後にスレッドが状態を変えたり終了したりするから。",
+    "answer": "C. スナップショット後にスレッドが状態を変えたり終了したりするから。",
+    "explanation": "A. このコマンドはタスクを観察し、一覧にした各タスクを複製しません。\nB. 識別子は稼働中システム内で割り当てられ、普遍的ではありません。\nC. プロセス調査は、絶えず変化するシステムの一瞬を観察します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/tracking-processes-lsof-fuser/lsof-cwd-record",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/tracking-processes-lsof-fuser.md#L31",
+    "prompt": "FD 列の cwd は何を示しますか？\nA. プロセスがそのディレクトリを現在の作業ディレクトリとして使っている。\nB. 書き込み中にファイルが閉じられた。\nC. プロセスがファイルシステムデバイスを所有している。",
+    "answer": "A. プロセスがそのディレクトリを現在の作業ディレクトリとして使っている。",
+    "explanation": "A. プロセスの現在ディレクトリにより、マウントされたファイルシステムがビジー状態のままになる場合があります。\nB. このマーカーはディレクトリとの関係を表し、close イベントではありません。\nC. ファイルシステムの所有権を cwd という記述子ラベルで表すことはありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/tracking-processes-lsof-fuser/fuser-verbose-purpose",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/tracking-processes-lsof-fuser.md#L54",
+    "prompt": "調査中に単なる fuser ではなく fuser -v を使う理由は何ですか？\nA. 選択したファイルシステムを自動的にアンマウントする。\nB. ユーザー、アクセス種別、コマンドなどのコンテキストを追加する。\nC. プロセスがファイルを再び開くことを恒久的に防ぐ。",
+    "answer": "B. ユーザー、アクセス種別、コマンドなどのコンテキストを追加する。",
+    "explanation": "A. 詳細モードは情報を報告するだけで、アンマウントを要求しません。\nB. 追加列により、どのプロセスを調整または停止してよいか判断しやすくなります。\nC. 情報の報告によってアクセス制御ルールが作られることはありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/tracking-processes-lsof-fuser/fuser-k-risk",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/tracking-processes-lsof-fuser.md#L73",
+    "prompt": "fuser -k /mnt/usb が最初のトラブルシューティング手順として不適切なのはなぜですか？\nA. ファイルシステムの空き容量だけを表示するから。\nB. 正常な後処理なしに、複数の一致プロセスを終了させる可能性があるから。\nC. 一致するすべてのプロセスの作業ディレクトリを変更するから。",
+    "answer": "B. 正常な後処理なしに、複数の一致プロセスを終了させる可能性があるから。",
+    "explanation": "A. このオプションは容量を報告するのではなく、プロセスを対象にします。\nB. 広範なシグナル操作は書き込みやサービスを中断するため、先に調査と調整が必要です。\nC. この操作はシグナルを送り、プロセスのディレクトリを移動しません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/tracking-processes-lsof-fuser/lsof-fuser-tool-choice",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/tracking-processes-lsof-fuser.md#L91",
+    "prompt": "開いているファイル記述子と所有プロセスの詳細一覧に適したツールはどれですか？\nA. lsof\nB. uptime\nC. free",
+    "answer": "A. lsof",
+    "explanation": "A. 出力はオープンファイルレコードと、そのプロセスメタデータを中心に構成されます。\nB. Uptime は稼働時間と負荷平均を報告し、開いている記述子は示しません。\nC. Free はファイル使用状況ではなくメモリを要約します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/tracking-processes-top/top-load-average-periods",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/tracking-processes-top.md#L29",
+    "prompt": "top の三つの負荷平均値は何を表しますか？\nA. 1分、5分、15分間の平均負荷。\nB. 最も忙しい三つのプロセスによる CPU 使用率。\nC. メガバイト単位の空きメモリ、キャッシュ、swap。",
+    "answer": "A. 1分、5分、15分間の平均負荷。",
+    "explanation": "A. これらの値は、徐々に長くなる直近の時間窓を要約します。\nB. プロセスごとの CPU は、この三つの概要値ではなくプロセステーブルに表示されます。\nC. メモリと swap には別の概要行があります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/tracking-processes-top/top-cpu-wa-meaning",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/tracking-processes-top.md#L50",
+    "prompt": "CPU フィールド wa は何を報告しますか？\nA. 通常のユーザーコードを実行した時間。\nB. 起動後に swap へ書き込まれたメモリページ数。\nC. I/O 要求が未完了である間の CPU アイドル時間。",
+    "answer": "C. I/O 要求が未完了である間の CPU アイドル時間。",
+    "explanation": "A. ユーザー空間での実行は us に報告されます。\nB. Swap 活動は CPU 時間の分類ではありません。\nC. このフィールドは I/O 待ち時間であり、診断にはデバイス側の補強証拠が必要です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/tracking-processes-top/top-res-versus-virt",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/tracking-processes-top.md#L71",
+    "prompt": "プロセスの現在の常駐物理メモリにより近いフィールドはどれですか？\nA. TIME+\nB. VIRT\nC. RES",
+    "answer": "C. RES",
+    "explanation": "A. これはメモリではなく CPU 時間を累積します。\nB. 仮想サイズには RAM に常駐する必要のないアドレス空間も含まれます。\nC. 常駐サイズは、共有に関する注意はあるものの、現在プロセスのために常駐する物理ページを反映します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/process-utilization/tracking-processes-top/top-monitor-known-pid",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/process-utilization/tracking-processes-top.md#L90",
+    "prompt": "表示を PID 1234 に限定する呼び出しはどれですか？\nA. top -u 1234\nB. top -d 1234\nC. top -p 1234",
+    "answer": "C. top -p 1234",
+    "explanation": "A. -u 形式は値を PID とせず、ユーザーで絞り込みます。\nB. 一般的な実装の -d は更新間隔を制御します。\nC. -p オプションは監視する一つ以上のプロセス ID を選択します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/routing/path-of-a-packet/packet-path-switch-hop",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/routing/path-of-a-packet.md#L19",
+    "prompt": "通常の Ethernet スイッチは IP ルーティングのホップとして数えますか？\nA. いいえ。IP のホップフィールドを減らさず、ローカルフレームを転送します。\nB. はい。すべてのスイッチが IP 宛先を書き換えます。\nC. はい。すべてのケーブルコネクターも IP ホップです。",
+    "answer": "A. いいえ。IP のホップフィールドを減らさず、ローカルフレームを転送します。",
+    "explanation": "A. ルーティングされたホップは、ルーターが IP パケットを処理して転送するときに発生します。\nB. レイヤー 2 の転送は通常、IP 宛先を書き換えません。\nC. 物理部品は IP ルーティングを行いません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/routing/path-of-a-packet/packet-path-gateway-mac",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/routing/path-of-a-packet.md#L30",
+    "prompt": "リンク外のサーバーへ送る最初の Ethernet フレームでは、誰の MAC アドレスを使いますか？\nA. すべての中継ネットワークの先にあるリモートサーバー。\nB. サーバーの DNS 名から計算した値。\nC. 選択されたローカルゲートウェイ。",
+    "answer": "C. 選択されたローカルゲートウェイ。",
+    "explanation": "A. リモートリンクのアドレスは、送信元 LAN 上では意味を持ちません。\nB. DNS 名に、ローカル次ホップの MAC は符号化されていません。\nC. IP ヘッダーは最終エンドポイントを宛先にしたまま、フレームは次ホップへ配送されます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/routing/path-of-a-packet/packet-path-router-change",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/routing/path-of-a-packet.md#L41",
+    "prompt": "通常のルーティングされた各ホップで変更される IP フィールドはどれですか？\nA. アプリケーションのユーザー名。\nB. IPv4 の TTL または IPv6 の Hop Limit。\nC. すべての場合のトランスポート宛先ポート。",
+    "answer": "B. IPv4 の TTL または IPv6 の Hop Limit。",
+    "explanation": "A. 基本的な転送に、ルーターはアプリケーションのアカウント情報を必要としません。\nB. 各ルーターがこのフィールドを減らし、ルーティングループを有限にします。\nC. 通常のルーティングはトランスポートのエンドポイントを維持します。NAT は別の変換です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/routing/path-of-a-packet/packet-path-address-change-exception",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/routing/path-of-a-packet.md#L52",
+    "prompt": "経路の途中でエンドツーエンドの IP アドレスが変わる場合があるのはいつですか？\nA. Ethernet スイッチが送信元 MAC を学習するたび。\nB. NAT ポリシーがパケットヘッダーを変換するとき。\nC. DNS キャッシュエントリの期限が切れるたび。",
+    "answer": "B. NAT ポリシーがパケットヘッダーを変換するとき。",
+    "explanation": "A. スイッチの学習が影響するのはリンクの転送テーブルであり、IP エンドポイントアドレスではありません。\nB. 変換は、通常のルート転送を超えたミドルボックス機能です。\nC. すでに存在するパケットには数値アドレスが入っています。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/routing/path-of-a-packet/packet-path-return-symmetry",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/routing/path-of-a-packet.md#L63",
+    "prompt": "応答は同じルーターを逆順に通る必要がありますか？\nA. はい。IP は全パケットに完全な往路を記録するからです。\nB. はい。送信元と宛先が同じホスト名を持つ場合を除きます。\nC. いいえ。各方向は独立してルーティングされます。",
+    "answer": "C. いいえ。各方向は独立してルーティングされます。",
+    "explanation": "A. 通常の IP パケットは、必須の完全な逆経路を保持しません。\nB. 名前は経路の対称性を強制しません。\nC. ポリシーとトポロジーにより、非対称でも有効な経路になり得ます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/routing/routing-table/routing-table-via-meaning",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/routing/routing-table.md#L27",
+    "prompt": "via 192.168.224.2 は何を示しますか？\nA. そのルートを使える唯一のアプリケーション。\nB. そのルートの次ホップゲートウェイ。\nC. そのルートのファイルシステムマウントポイント。",
+    "answer": "B. そのルートの次ホップゲートウェイ。",
+    "explanation": "A. アプリケーションの認可は via キーワードで符号化されません。\nB. IP 宛先は維持したまま、その同一リンク上のルーター宛てにフレームを作ります。\nC. ルーティングエントリが扱うのはネットワーク転送であり、ファイルシステムではありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/routing/routing-table/routing-table-connected-route",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/routing/routing-table.md#L38",
+    "prompt": "接続済みの scope link 宛先には、通常どのように到達しますか？\nA. 接続済みルートが一致してもデフォルトゲートウェイを通る。\nB. 宛先を DNS サーバーへ変換する。\nC. 近隣解決後、指定インターフェースから直接到達する。",
+    "answer": "C. 近隣解決後、指定インターフェースから直接到達する。",
+    "explanation": "A. 接続済みプレフィックスのほうが具体的で、ゲートウェイのオペランドを持ちません。\nB. すでに選ばれた IP ルートに名前サービスは関与しません。\nC. ホストは宛先のオンリンクアドレスを解決し、ローカルにフレームを作ります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/routing/routing-table/routing-table-prefix-before-default",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/routing/routing-table.md#L49",
+    "prompt": "192.168.224.50 に、通常より具体的に一致するルートはどれですか？\nA. 192.168.224.0/24 dev eth0\nB. default via 192.168.224.2\nC. 192.168.0.0/16 via 192.168.224.3",
+    "answer": "A. 192.168.224.0/24 dev eth0",
+    "explanation": "A. 一覧内では、24 ビットの一致プレフィックスが最長です。\nB. デフォルトのプレフィックス長は 0 です。\nC. このルートもアドレスを含みますが、/24 より固定するビット数が少なくなります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/routing/routing-table/routing-table-policy-limit",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/routing/routing-table.md#L67",
+    "prompt": "ip route show だけではアプリケーションの経路を説明できない場合があるのはなぜですか？\nA. ポリシールールや別のネットワーク名前空間が異なるルーティング状態を選ぶ場合があるから。\nB. Linux のルーティングテーブルに宛先プレフィックスがないから。\nC. アプリケーションが IP パケットを一切送らないから。",
+    "answer": "A. ポリシールールや別のネットワーク名前空間が異なるルーティング状態を選ぶ場合があるから。",
+    "explanation": "A. 有効な検索結果は、パケット属性とプロセスのネットワークコンテキストに依存します。\nB. 宛先プレフィックスは基本的なルートキーです。\nC. アプリケーション通信はネットワークプロトコルとトランスポートプロトコルで運ばれます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/routing/routing-table/routing-table-route-get-limit",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/routing/routing-table.md#L85",
+    "prompt": "ip route get が行わないことはどれですか？\nA. 選択されたローカルインターフェースと次ホップを表示する。\nB. 宛先に対する現在のローカルルートポリシーを評価する。\nC. すべての下流ホップを通じた配送成功を証明する。",
+    "answer": "C. すべての下流ホップを通じた配送成功を証明する。",
+    "explanation": "A. これらは検索結果の主要フィールドです。\nB. このコマンドはカーネルのルート検索を実行します。\nC. これはエンドツーエンドのネットワークプローブではなく、ローカル判断の問い合わせです。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/routing/what-is-a-router/router-forwarding-role",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/routing/what-is-a-router.md#L21",
+    "prompt": "パケット転送は何をしますか？\nA. ルーティング情報を適用し、パケットを次ホップへ向けて送る。\nB. すべての宛先に対して永続的なアプリケーションログインを作る。\nC. ルートがないとき、全インターフェースへパケットをコピーする。",
+    "answer": "A. ルーティング情報を適用し、パケットを次ホップへ向けて送る。",
+    "explanation": "A. 転送は、選択されたルートとポリシーに基づいてパケットごとに行う処理です。\nB. ルーティングはリモートアプリケーションのアカウントを管理しません。\nC. 通常の IP 転送では、ルーティング不能なパケットを破棄し、代替として Ethernet のようなフラッディングは行いません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/routing/what-is-a-router/router-default-route",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/routing/what-is-a-router.md#L34",
+    "prompt": "デフォルトルートが選択されるのはいつですか？\nA. 宛先固有のプレフィックスを確認する前。\nB. パケットが Ethernet ブロードキャストの場合だけ。\nC. 一致する、より具体的な利用可能ルートがない場合。",
+    "answer": "C. 一致する、より具体的な利用可能ルートがない場合。",
+    "explanation": "A. 利用可能なより具体的なプレフィックスが優先されます。\nB. IP ルートの選択は、ネットワーク層の宛先に基づきます。\nC. 長さ 0 のプレフィックスは、最も具体性の低いルートです。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/routing/what-is-a-router/router-same-subnet-path",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/routing/what-is-a-router.md#L47",
+    "prompt": "同じリンク上の二つのホスト間通信は、必ずデフォルトルーターを通る必要がありますか？\nA. はい。すべてのパケットが WAN ポートへ到達する必要があるからです。\nB. はい。両方のホストが公開アドレスを持つ場合を除きます。\nC. いいえ。送信側はローカルリンク上の宛先を直接指定できます。",
+    "answer": "C. いいえ。送信側はローカルリンク上の宛先を直接指定できます。",
+    "explanation": "A. 同一リンクへのローカル配送は、リンク上で直接行えます。\nB. 公開・プライベートの区分は、基本的なオンリンク転送を決めません。\nC. ルーティングテーブルが、接続済みプレフィックスをオンリンクとして識別します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/routing/what-is-a-router/router-hop-count-limit",
+    "objective": "205.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/routing/what-is-a-router.md#L58",
+    "prompt": "ホップ数が少なくても保証できないものはどれですか？\nA. 少なくとも一回のルーティングされた転送があること。\nB. アプリケーションにとって高速または良好な経路であること。\nC. ホップ上限フィールドが有限であること。",
+    "answer": "B. アプリケーションにとって高速または良好な経路であること。",
+    "explanation": "A. 正のホップ数は、ルーターを経由したことを直接示します。\nB. ルーターが少なくても、低速、混雑、またはポリシーで制限されたリンクを通る場合があります。\nC. これらのフィールドはプロトコル設計上有限です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/service-monitoring/service-alerts/service-alerts-condition-match",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/service-monitoring/service-alerts.md#L28",
+    "prompt": "10 件のリクエストのうち 1 件が失敗した場合、同じルールでアラートは出ますか？\nA. いいえ。リクエストが最低件数に達していません。\nB. はい。エラー率が 5% を超えています。\nC. いいえ。10 件中 1 件の失敗は 1% です。",
+    "answer": "A. いいえ。リクエストが最低件数に達していません。",
+    "explanation": "A. このルールでは、率と件数がともに条件を満たす必要があります。\nB. このルールでは、少なくとも 100 件のリクエストが必要です。\nC. 10 件中 1 件は 10% ですが、このルールを適用するにはリクエストが少なすぎます。",
+    "layout": {
+      "context": "5 分間にトップページへのリクエストのうち 5% を超えて失敗すると知らせるルールを考えます。このサービスで判断に使える件数を確保するため、リクエストが 100 件以上あることも条件です。\n\n```text\nWindow   09:10–09:15 UTC\nRoute    /\nRequests 120\nFailures 12\n```\n\n120 件中 12 件が失敗すると、エラー率は 10% です。両方の条件を満たすため、トップページで観測された失敗について通知が出ます。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/service-monitoring/service-alerts/service-alerts-alert-window",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/service-monitoring/service-alerts.md#L39",
+    "prompt": "09:16 に届いたアラートの対象は 09:10 から 09:15 でした。対応するエラーをまずどこで探しますか？\nA. 前の週のレポートだけを調べます。\nB. 09:16 以降だけを調べます。\nC. アラートに記録された時間帯を調べます。",
+    "answer": "C. アラートに記録された時間帯を調べます。",
+    "explanation": "A. 平常時の基準にはなりますが、影響が出た時間帯は含まれません。\nB. 通知が届く時刻は、異常が観測された時刻より遅いことがあります。\nC. ルールが失敗を集計したのはその時間帯です。",
+    "layout": {
+      "context": "現在のダッシュボードが正常に見えても、アラートに示された時間帯を調べます。通知が少し前の状況を指していることがあるためです。指標が普段の範囲に戻ったか、利用者が主要な操作を再び行えるかを確認します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/service-monitoring/service-alerts/service-alerts-next-check",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/service-monitoring/service-alerts.md#L50",
+    "prompt": "トップページがまだエラーになるかを直接確認するには、まず何をしますか？\nA. キャッシュ内のコンテナイメージをすべて数えます。\nB. 許可されたテストリクエストを、影響を受けたルートに送ります。\nC. ルールを無効にし、通知が出ないようにします。",
+    "answer": "B. 許可されたテストリクエストを、影響を受けたルートに送ります。",
+    "explanation": "A. アラートが示しているのは、稼働中のサービスへのリクエストの結果です。\nB. 新しいリクエストを送ると、そのルートで問題が続いているかを確認できます。\nC. 通知の設定が変わるだけで、サービスの動作を確認できません。",
+    "layout": {
+      "context": "トップページの失敗を知らせるアラートには、そのルートの指標や直近のログへのリンクを付けられます。利用者への影響を確認し、原因は別途調べます。すでに復旧している場合も、再発時に調査できるように状況を記録します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/service-monitoring/service-latency/service-latency-sample-median",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/service-monitoring/service-latency.md#L25",
+    "prompt": "並べ替えたこのサンプルで、中央のリクエストに当たる値はどれですか？\nA. 444 ミリ秒です。\nB. 60 ミリ秒です。\nC. 2,000 ミリ秒です。",
+    "answer": "B. 60 ミリ秒です。",
+    "explanation": "A. これは平均値で、遅いリクエストの影響も受けます。\nB. 並べ替えた 5 個の値のうち、3 番目が中央値です。\nC. これは観測された最大値です。",
+    "layout": {
+      "context": "次の 5 件の単位はミリ秒です。4 件は 100 ミリ秒未満で完了し、1 件は 2 秒かかりました。\n\n```text\n40  50  60  70  2000\n```\n\n**中央値**は、サンプルを順に並べたときに中央に来る値で、50 パーセンタイルとも呼ばれます。この例では 60 ミリ秒です。最も遅い測定値は 2,000 ミリ秒です。合計を 5 で割った平均値は 444 ミリ秒です。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/service-monitoring/service-latency/service-latency-slow-end",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/service-monitoring/service-latency.md#L36",
+    "prompt": "中央値はほとんど変わりませんが、時々遅くなるという報告が届きます。何を見ると役立ちますか？\nA. レイテンシの分布の遅い側を、リクエスト件数と一緒に見ます。\nB. もう一度、中央値だけを見ます。\nC. ログファイルの合計サイズを見ます。",
+    "answer": "A. レイテンシの分布の遅い側を、リクエスト件数と一緒に見ます。",
+    "explanation": "A. 中央付近が同じでも、一部のリクエストが遅くなることがあります。\nB. 一部の利用者に影響する変化を見落とすことがあります。\nC. ファイルの大きさからは、リクエストにかかった時間は分かりません。",
+    "layout": {
+      "context": "**パーセンタイル**は、測定値の一定割合がどの値までに収まるかを示します。p95 とも表記される 95 パーセンタイルのレイテンシは、十分な件数が集まったときに遅い側の目安になります。比較にはダッシュボード上の同じ定義を使います。件数がごく少ないと、遅い側の推定値は安定しません。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/service-monitoring/service-latency/service-latency-compare-route",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/service-monitoring/service-latency.md#L47",
+    "prompt": "リリース後に同じトップページが遅くなったかを調べるには、どの比較が適切ですか？\nA. 今日のトップページの応答と先月のダウンロードを比較します。\nB. 時間帯を考慮せずに、リリースごとに 1 件のリクエストだけを比較します。\nC. リリース前後で条件の近い時間帯のトップページのレイテンシを比較します。",
+    "answer": "C. リリース前後で条件の近い時間帯のトップページのレイテンシを比較します。",
+    "explanation": "A. 処理内容も時間帯も異なるため、結果を解釈しにくくなります。\nB. 測定が 1 件だけではばらつきが分かりません。\nC. ルートと負荷の条件をそろえると、変化の意味を判断しやすくなります。",
+    "layout": {
+      "context": "トラフィックの条件が近いときに、同じルートを比較します。ダウンロードに短いステータス確認より時間がかかるのは自然です。特定のルートの遅さが目立つ場合は、同じ時間帯のリクエストログと依存先を調べます。指標で問題が起きた箇所を絞り、ほかの証拠で詳しく調べます。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/service-monitoring/service-monitoring-signals/service-monitoring-signals-slow-page",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/service-monitoring/service-monitoring-signals.md#L19",
+    "prompt": "利用者はページを受け取れますが、数秒かかります。症状を最も直接的に表すシグナルはどれですか？\nA. サーバー上のコンテナ数です。\nB. ページを受け取るまでの時間です。\nC. ソースリポジトリのバイト数です。",
+    "answer": "B. ページを受け取るまでの時間です。",
+    "explanation": "A. その数では利用者の待ち時間を測れません。\nB. レイテンシは、リクエストにかかった時間を表します。\nC. リポジトリのサイズからは、リクエストの所要時間が分かりません。",
+    "layout": {
+      "context": "**可用性**は、サービスが期待された処理を行えるかどうかを表します。例えば、トップページを要求し、正常な応答が返るかを確認できます。**レイテンシ**はリクエストにかかる時間です。正常に開くページでも、表示までに数秒かかることがあります。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/service-monitoring/service-monitoring-signals/service-monitoring-signals-count-context",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/service-monitoring/service-monitoring-signals.md#L30",
+    "prompt": "二つの時間帯でそれぞれ 5 件の失敗がありました。利用者への影響を比べるのに役立つのは何ですか？\nA. 各時間帯の総リクエスト数です。\nB. ダッシュボードの名前です。\nC. サービスが一覧に並ぶ順番です。",
+    "answer": "A. 各時間帯の総リクエスト数です。",
+    "explanation": "A. エラー率の比較には、両方の時間帯で分母となる総数が必要です。\nB. グラフの場所は分かりますが、トラフィック量は分かりません。\nC. 一覧の順番からは影響を受けたリクエストの件数は分かりません。",
+    "layout": {
+      "context": "**トラフィック**とは、1 分当たりのリクエスト件数などで表される、サービスへの需要です。失敗した件数と一緒に総数も記録します。1,000 件中 5 件のエラーと、10 件中 5 件のエラーでは影響の大きさが異なります。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/service-monitoring/service-monitoring-signals/service-monitoring-signals-saturation-check",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/service-monitoring/service-monitoring-signals.md#L41",
+    "prompt": "待ち行列が伸びたときに、リクエストも遅くなりました。次に何を調べるのが妥当ですか？\nA. 待ち行列が根本原因だと断定します。\nB. ホストに保存されたイメージを数え直します。\nC. 待っている処理を担当するリソースを調べます。",
+    "answer": "C. 待っている処理を担当するリソースを調べます。",
+    "explanation": "A. 同時に起きた変化は手掛かりになります。原因と判断するには追加の証拠が必要です。\nB. イメージを利用できるかどうかでは、リクエストが順番を待っている理由は分かりません。\nC. そのリソースを調べると、処理が追いついているかを確認できます。",
+    "layout": {
+      "context": "**飽和度**は、リソースの処理能力にどれだけ余裕があるかを示します。Web プロセスが動いていても、データベースで処理を待つリクエストがたまることがあります。判断する前に、利用者が見た症状とリソースのシグナルを比較します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/service-monitoring/service-resource-saturation/service-resource-saturation-worker-capacity",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/service-monitoring/service-resource-saturation.md#L19",
+    "prompt": "4 個のワーカーが稼働し、3 件の仕事が順番を待っています。何が分かりますか？\nA. ちょうど 7 個のワーカーが稼働しています。\nB. すべてのリクエストがすでに失敗しました。\nC. すべての処理枠が使用中で、一部の仕事が待っています。",
+    "answer": "C. すべての処理枠が使用中で、一部の仕事が待っています。",
+    "explanation": "A. 3 件の仕事はまだ処理枠に入っておらず、順番を待っています。\nB. 待機中の仕事は、ワーカーが空けば完了できる場合があります。\nC. ワーカー数は現在の使用状況を示し、待ち行列はすぐには処理できなかった需要を示します。",
+    "layout": {
+      "context": "**使用率**は、リソースがどれだけ使われているかを示します。例えば、ワーカープールでは 4 件の仕事を同時に処理できるとします。4 個のワーカーすべてが稼働していれば、その時点で空きはありません。追加の仕事は、ワーカーが空くまで待ち行列に入ります。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/service-monitoring/service-resource-saturation/service-resource-saturation-sustained-pressure",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/service-monitoring/service-resource-saturation.md#L39",
+    "prompt": "負荷が続いていることを最も強く示すのはどれですか？\nA. 09:10 に 2 個のワーカーが稼働しています。\nB. すべてのワーカーが稼働したまま、待ち行列が伸びています。\nC. 待ち行列が空のまま、1 件の応答だけ遅くなりました。",
+    "answer": "B. すべてのワーカーが稼働したまま、待ち行列が伸びています。",
+    "explanation": "A. その行では処理枠に空きがあり、待機中の仕事もありません。\nB. 処理枠が埋まったまま、待機中の仕事がたまっています。\nC. 1 件の遅い応答も調査の手掛かりになります。処理枠が埋まった状態で測定するたびに待ち行列が伸びる方が、負荷が続いていることを強く示します。",
+    "layout": {
+      "context": "一時的にリクエストが集中する場合と、測定を重ねるたびに待ち行列が伸びる場合では状況が異なります。同じ時間帯の待ち行列、レイテンシ、トラフィックを比較します。\n\n```text\nTime   Busy workers   Queued jobs   Typical response\n09:10       2 / 4           0             80 ms\n09:11       4 / 4           5            300 ms\n09:12       4 / 4          14            640 ms\n```\n\nこの例では、ワーカーに空きがなく待ち行列も伸びているため、仕事が完了するより速く新しい仕事が届いていると考えられます。ワーカーが何の処理に時間を使っているかを調べます。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/service-monitoring/service-resource-saturation/service-resource-saturation-next-observation",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/service-monitoring/service-resource-saturation.md#L52",
+    "prompt": "リクエスト量は変わらず、処理に時間がかかるようになりました。待ち行列が伸びた理由を調べるには何が役立ちますか？\nA. 仕事の所要時間と依存先の応答時間をあわせて確認します。\nB. これ以上の証拠を集める前に処理能力を変更します。\nC. リポジトリ内のロールを数えます。",
+    "answer": "A. 仕事の所要時間と依存先の応答時間をあわせて確認します。",
+    "explanation": "A. 仕事が処理枠を長く占有する原因を絞り込むのに役立ちます。\nB. 依存先で処理が止まっている場合は、処理能力を増やしても解決しないことがあります。\nC. ロールを数えても、ワーカーが何を待っているかは分かりません。",
+    "layout": {
+      "context": "ワーカーが埋まる理由には、リクエストの到着が速くなったこと、依存先が遅くなったこと、最近の変更で個々の処理が長引くようになったことなどがあります。リクエスト件数、処理にかかる時間、依存先の観測結果を比較します。別のシグナルも確認すると、対応を選びやすくなります。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/service-monitoring/service-troubleshooting/service-troubleshooting-stopped-case",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/service-monitoring/service-troubleshooting.md#L19",
+    "prompt": "停止したプロセスの状況を説明する手掛かりとして、最も有力なものはどれですか？\nA. 同じトップページに再度リクエストを送り、最新の状態を確認します。\nB. コンテナに残っている最後のログを読みます。\nC. 同じイメージを使う別の稼働中のコンテナのログを確認します。",
+    "answer": "B. コンテナに残っている最後のログを読みます。",
+    "explanation": "A. 再試行では症状を確認できます。プログラムが終了した理由は、残っているログに記録されていることがあります。\nB. 起動時や終了時のメッセージで、プログラムがどこで止まったか分かることがあります。\nC. 別のコンテナは実行履歴が異なり、同じ障害が起きていないかもしれません。",
+    "layout": {
+      "context": "最初の例では、ブラウザーが接続を拒否されたと表示し、サービスのコンテナは `Exited (1)` と表示されています。この二つの情報を手掛かりに、保存されているログからプログラムが停止した理由を調べます。ほかのイベントと比較するときは、終了時刻を確認します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/service-monitoring/service-troubleshooting/service-troubleshooting-dependency-case",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/service-monitoring/service-troubleshooting.md#L30",
+    "prompt": "r17 について、次にどの証拠を探しますか？\nA. そのリクエストと時刻に対応するカタログの記録です。\nB. 保存された Docker イメージのサイズです。\nC. 昨日行った、別のトップページのチェックの成功結果です。",
+    "answer": "A. そのリクエストと時刻に対応するカタログの記録です。",
+    "explanation": "A. 依存先への呼び出しで何が起きたかを確認できます。\nB. 稼働中のサービスへの呼び出しで何が起きたかは分かりません。\nC. 異なる時刻のチェックなので、このリクエストの説明には使えません。",
+    "layout": {
+      "context": "二つ目の例では、Web プロセスは稼働中ですが、ページはサーバーエラーを返します。ログには、リクエスト `r17` の処理中にカタログへの問い合わせがタイムアウトしたとあります。そこで依存先から同じリクエストの記録を探します。最初に接続するサービスが正常でも、後続のサービスに問題がある場合があります。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/service-monitoring/service-troubleshooting/service-troubleshooting-slow-case",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/service-monitoring/service-troubleshooting.md#L41",
+    "prompt": "この例で、変更の効果を確認するには何を比較するのが最適ですか？\nA. 変更前後のソースリポジトリのスクリーンショットです。\nB. キャッシュのサイズとデプロイ済みのブランチ数です。\nC. 変更前後の同程度の条件での利用者のリクエスト時間と、ワーカーの待ち行列です。",
+    "answer": "C. 変更前後の同程度の条件での利用者のリクエスト時間と、ワーカーの待ち行列です。",
+    "explanation": "A. スクリーンショットからは、リクエスト時間も待ち行列も測れません。\nB. どちらからも報告された待ち時間については分かりません。\nC. 発端となった症状と、原因と考えられる処理能力の制約の両方を確認できます。",
+    "layout": {
+      "context": "三つ目の例では、大半の応答は成功していますが、利用者から遅延が報告されています。ワーカーの待ち行列が伸びた時間帯に、レイテンシも上昇しています。原因を決める前に、リクエスト量とワーカーの動きを確認します。変更を加えたら、利用者に近い条件で同じ確認を繰り返し、同じシグナルを見直します。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/service-monitoring/service-troubleshooting/service-troubleshooting-final-application",
+    "objective": "200.1",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/service-monitoring/service-troubleshooting.md#L52",
+    "prompt": "影響を受けた利用者について追加調査を行うとき、どの結果を手掛かりにしますか？\nA. 利用者と同じ場所や経路から行ったチェックです。\nB. ホスト上だけで確認した結果です。\nC. イメージレジストリの現在の容量です。",
+    "answer": "A. 利用者と同じ場所や経路から行ったチェックです。",
+    "explanation": "A. 報告された症状が発生したサービスの範囲を観測できます。\nB. 問題が起きている範囲を絞る手掛かりになりますが、外部からの経路は確認できません。\nC. レジストリでイメージを配信できても、利用者向けの経路には別の問題があり得ます。",
+    "layout": {
+      "context": "ホスト上のチェックは成功するのに、利用者にはエラーが出続ける場合を考えます。それぞれのチェックが通った経路を記録します。ホスト上のチェックではプロセスがそこで応答すると分かり、クライアントからのリクエストではホストまでの経路の問題が見つかることがあります。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/icmp/icmp-code-purpose",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/icmp.md#L19",
+    "prompt": "ICMP のコードは何を示しますか？\nA. 報告元ルーターの永続的な DNS 名。\nB. ICMP メッセージタイプの中で、より具体的な意味。\nC. 過去に送られた全パケットの完全なペイロード。",
+    "answer": "B. ICMP メッセージタイプの中で、より具体的な意味。",
+    "explanation": "A. このフィールドは名前解決を目的として符号化されるものではありません。\nB. たとえば Destination Unreachable のコードは、複数の失敗理由を区別します。\nC. エラーに引用されるのは、プロトコル規則に従って原因パケットを識別するのに十分な部分だけです。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/icmp/icmpv4-echo-request-type",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/icmp.md#L30",
+    "prompt": "ICMPv4 の Echo Request のタイプ番号はどれですか？\nA. 0\nB. 11\nC. 8",
+    "answer": "C. 8",
+    "explanation": "A. タイプ 0 は ICMPv4 の Echo Reply です。\nB. タイプ 11 は ICMPv4 の Time Exceeded です。\nC. ping は一般に、この ICMPv4 メッセージを送って Echo 応答を要求します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/icmp/icmp-block-all-risk",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/icmp.md#L43",
+    "prompt": "ICMP をすべて遮断すると、正当な通信が壊れる可能性があるのはなぜですか？\nA. すべての HTTP 応答が ICMP Echo Reply 内で運ばれるから。\nB. ICMP に全アプリケーションのパスワードが保存されるから。\nC. ICMP が Path MTU と IPv6 に必要な制御情報を運ぶから。",
+    "answer": "C. ICMP が Path MTU と IPv6 に必要な制御情報を運ぶから。",
+    "explanation": "A. HTTP は通常、ICMP Echo ではなく TCP または QUIC を使います。\nB. ICMP は認証情報データベースではありません。\nC. これらのメッセージを抑止すると、適切なパケットサイズの決定や、近隣・ルーターの検出ができなくなる場合があります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/icmp/icmp-silence-meaning",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/icmp.md#L54",
+    "prompt": "Echo Reply がないという事実だけから、何が証明できますか？\nA. 対象アプリケーションが確実に停止している。\nB. 宛先ホスト名が DNS から削除されている。\nC. 観測した Echo のやり取りで応答が得られなかったことだけ。",
+    "answer": "C. 観測した Echo のやり取りで応答が得られなかったことだけ。",
+    "explanation": "A. Echo トラフィックが遮断または無視されていても、サービスは動作している場合があります。\nB. 数値アドレスへの試行は、DNS とは無関係に無応答になることがあります。\nC. 原因の特定には、経路、トランスポート、アプリケーション、キャプチャの追加証拠が必要です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/netstat/netstat-ss-numeric",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/netstat.md#L25",
+    "prompt": "ソケットのトラブルシューティングで -n を使うのはなぜですか？\nA. 新しいネットワーク名前空間を作るため。\nB. アドレス名とポート名の検索を行わないため。\nC. 待ち受けていない全ソケットを閉じるため。",
+    "answer": "B. アドレス名とポート名の検索を行わないため。",
+    "explanation": "A. このオプションが制御するのは、出力時の名前解決です。\nB. 数値表示なら、サービス名の対応付けを観測したプロトコルそのものと取り違えずに済みます。\nC. 状態を調べても、ソケットは終了しません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/netstat/netstat-services-file-limit",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/netstat.md#L36",
+    "prompt": "/etc/services の https 443/tcp というエントリは何を示しますか？\nA. 正常な HTTPS サーバーが現在待ち受けていること。\nB. そのポートに対する慣例的なサービス名の対応。\nC. ポート 443 の全通信が正しく暗号化されること。",
+    "answer": "B. そのポートに対する慣例的なサービス名の対応。",
+    "explanation": "A. 静的な名前データベースから実行時の状態は証明できません。\nB. ソケットの所有者と実際のプロトコル動作は、実行時の調査とテストで確認する必要があります。\nC. ポート番号だけでは TLS の動作を検証できません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/netstat/netstat-close-wait-owner",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/netstat.md#L54",
+    "prompt": "CLOSE-WAIT のソケットを、まだ閉じる必要があるのはどちら側ですか？\nA. インターネット上のすべてのルーター。\nB. DNS の権威サーバー。\nC. ローカルアプリケーション。",
+    "answer": "C. ローカルアプリケーション。",
+    "explanation": "A. ルーターはエンドポイントのソケットを所有しません。\nB. 名前サービスは、ローカル TCP の終了処理とは無関係です。\nC. TCP は相手の FIN を受け取り、ローカルプロセスが自分側を閉じるのを待っています。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/netstat/netstat-queue-snapshot",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/netstat.md#L67",
+    "prompt": "一度だけ観測した大きなソケットキューでは、診断に不十分なのはなぜですか？\nA. Linux はソケットキューにデータを保存しないから。\nB. すべてのキュー値がファイルシステム権限だから。\nC. 影響の判断には状態、傾向、ワークロードの文脈が必要だから。",
+    "answer": "C. 影響の判断には状態、傾向、ワークロードの文脈が必要だから。",
+    "explanation": "A. カーネルのネットワーク処理は、送受信キューを利用します。\nB. これらのフィールドはネットワーク状態を示します。\nC. 一時的な集中と、継続するアプリケーションまたはネットワークのボトルネックは異なります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/netstat/netstat-listener-limit",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/netstat.md#L85",
+    "prompt": "ポート 443 の TCP リスナーが存在しても証明できないものはどれですか？\nA. ローカルソケットが bind と listen 操作を受け入れたこと。\nB. リモートクライアントが有効な HTTPS 要求を完了できること。\nC. TCP に数値のポートフィールドがあること。",
+    "answer": "B. リモートクライアントが有効な HTTPS 要求を完了できること。",
+    "explanation": "A. それこそが表示されているローカル状態です。\nB. 経路ポリシー、TLS、アプリケーションの動作はまだテストされていません。\nC. リスナーの出力にその値が直接含まれています。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/packet-analysis/packet-analysis-interface-choice",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/packet-analysis.md#L19",
+    "prompt": "キャプチャするインターフェースの選択が重要なのはなぜですか？\nA. すべてのインターフェースがインターネット全体を自動的にミラーするから。\nB. その観測点から見えるトラフィックだけを記録できるから。\nC. インターフェース名によって TLS ペイロードを復号できるから。",
+    "answer": "B. その観測点から見えるトラフィックだけを記録できるから。",
+    "explanation": "A. 通常、ホストに見えるのは、そのインターフェースを通るか、そこへミラーされた通信だけです。\nB. 名前空間、トンネル、ブリッジ、ルーティングによって、目的の通信フローが別の場所を通る場合があります。\nC. 名前には復号機能がありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/packet-analysis/packet-analysis-count-bound",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/packet-analysis.md#L37",
+    "prompt": "-c 100 は何をしますか？\nA. TCP ポート 100 だけを取得する。\nB. ファイルを 100 バイトに圧縮する。\nC. 100 パケットを取得したら停止する。",
+    "answer": "C. 100 パケットを取得したら停止する。",
+    "explanation": "A. ポートの選択はフィルター式で行います。\nB. このオプションはパケット数であり、ファイルサイズの上限ではありません。\nC. パケット数を制限すると、無人のキャプチャが際限なく増えることを防げます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/packet-analysis/packet-analysis-read-file",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/packet-analysis.md#L54",
+    "prompt": "保存済み pcap ファイルからパケットを読むオプションはどれですか？\nA. -r\nB. -i\nC. -w",
+    "answer": "A. -r",
+    "explanation": "A. read オプションは既存のキャプチャファイルを処理します。\nB. これはライブキャプチャのインターフェースを選びます。\nC. これは生のパケットをファイルへ書き込みます。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/packet-analysis/packet-analysis-no-packets",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/packet-analysis.md#L67",
+    "prompt": "フィルター結果が空のキャプチャから、何が証明できますか？\nA. リモートアプリケーションが恒久的に削除されたこと。\nB. ネットワーク全体のトラフィックがゼロであること。\nC. その観測点で一致するパケットが記録されなかったことだけ。",
+    "answer": "C. その観測点で一致するパケットが記録されなかったことだけ。",
+    "explanation": "A. 観測点やフィルターが誤っていても同じ結果になります。\nB. 狭いフィルターは、無関係なトラフィックを除外します。\nC. 結論を出す前に、インターフェース、名前空間、フィルター、キャプチャ時の破棄、テスト通信の生成を検証します。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/packet-analysis/packet-analysis-pcap-safety",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/packet-analysis.md#L78",
+    "prompt": "障害調査の pcap は、どのように扱うべきですか？\nA. アクセスを制限し、来歴を記録した機密性の高い証拠として扱う。\nB. 確認せず公開してよい無害なテキストとして扱う。\nC. 元ファイルを保存せず、バイト列を直接上書き編集する。",
+    "answer": "A. アクセスを制限し、来歴を記録した機密性の高い証拠として扱う。",
+    "explanation": "A. キャプチャには機密情報が含まれ得るため、機密性だけでなく完全性も管理する必要があります。\nB. バイナリキャプチャから、ペイロード、個人識別情報、インフラ情報が露出する場合があります。\nC. 来歴が損なわれ、後の解析が無効になる可能性があります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/ping/ping-count-option",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/ping.md#L25",
+    "prompt": "-c 3 は何を指定しますか？\nA. パケットのペイロードを正確に 3 メガバイトにする。\nB. 宛先への永続ルートを三つ作る。\nC. Echo Request を 3 回送り、通常終了する。",
+    "answer": "C. Echo Request を 3 回送り、通常終了する。",
+    "explanation": "A. パケットサイズには別のオプションを使います。\nB. ping は通信を試すだけで、ルートを追加しません。\nC. 有限の回数を指定すると、範囲が明確で再現可能な診断になります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/ping/ping-sequence-gap",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/ping.md#L38",
+    "prompt": "icmp_seq の応答が一つ欠けている場合、何が考えられますか？\nA. 宛先が MAC アドレスを恒久的に変更した。\nB. 要求または応答の損失、フィルタリング、待ち時間を超える遅延、レート制限。\nC. 送信元ディスクの空き inode がない。",
+    "answer": "B. 要求または応答の損失、フィルタリング、待ち時間を超える遅延、レート制限。",
+    "explanation": "A. シーケンスの欠落だけでは、リンク層についてそのような結論は出せません。\nB. 欠落から分かるのは応答を観測できなかったことだけで、方向や正確な原因までは特定できません。\nC. ファイルシステムの inode 状態は ICMP シーケンス応答と無関係です。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/ping/ping-rtt-meaning",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/ping.md#L49",
+    "prompt": "表示された time=23.7 ms は何を測っていますか？\nA. 往路だけの片道遅延。\nB. 対象システムの稼働時間。\nC. その Echo の往復時間。",
+    "answer": "C. その Echo の往復時間。",
+    "explanation": "A. ping が測るのは、要求と応答を合わせた全区間です。\nB. この値は試行の所要時間であり、起動後の経過時間ではありません。\nC. 往路と復路、および相手側での処理が含まれます。",
+    "layout": {
+      "context": "`time` フィールドは、要求の送信から応答の受信までの往復時間をミリ秒で示します。往路の遅延、相手側での処理、復路の遅延が含まれます。両端で時刻を同期して測定しない限り、片道の遅延は分かりません。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/ping/ping-received-ttl",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/ping.md#L60",
+    "prompt": "IPv4 の Echo Reply に表示される TTL は何ですか？\nA. 応答がローカルホストへ届いた時点の残り値。\nB. 往復両方向にあるルーターの正確な数。\nC. DNS レコードのキャッシュ有効期間。",
+    "answer": "A. 応答がローカルホストへ届いた時点の残り値。",
+    "explanation": "A. 復路上の各ルーターが、送信側の初期値を一つずつ減らしています。\nB. このフィールドだけでは、初期 TTL も方向別の経路も確定しません。\nC. DNS の TTL と IP パケットの TTL は別のフィールドです。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/ping/ping-success-limit",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/ping.md#L71",
+    "prompt": "ping が成功しても証明できないものはどれですか？\nA. 一部の ICMP 要求・応答の経路が機能したこと。\nB. 応答にシーケンス番号が含まれていたこと。\nC. 目的のアプリケーションが要求を受け入れ、最後まで処理すること。",
+    "answer": "C. 目的のアプリケーションが要求を受け入れ、最後まで処理すること。",
+    "explanation": "A. これは、応答から直接得られる証拠です。\nB. 通常の出力には、応答のシーケンスが直接表示されます。\nC. アプリケーションとトランスポートの動作は、そのアプリケーションに適した方法で別途テストする必要があります。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/traceroute/traceroute-expiring-field",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/traceroute.md#L19",
+    "prompt": "連続するプローブを、より先のルーターで順に期限切れにするフィールドはどれですか？\nA. 宛先名に対する DNS キャッシュの TTL。\nB. Ethernet の送信元 MAC アドレス。\nC. IPv4 の TTL または IPv6 の Hop Limit。",
+    "answer": "C. IPv4 の TTL または IPv6 の Hop Limit。",
+    "explanation": "A. DNS レコードの有効期間は、パケットが転送されるホップ数を制御しません。\nB. リンクアドレスには、終端間のホップカウンターはありません。\nC. この上限付き転送回数を増やすことで、応答するルーティング済みホップを明らかにします。",
+    "layout": {
+      "context": "プローブはホップ上限 1 から始まり、順に増えていきます。最初のルーターが値を一つ減らして 0 にすると、ICMP エラーを返せます。上限 2 なら二番目のルーターで尽きます。この処理を、宛先が応答するか最大値に達するまで続けます。"
+    }
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/traceroute/traceroute-default-destination-response",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/traceroute.md#L38",
+    "prompt": "従来の Linux UDP traceroute は、一般に何を受け取ると終了しますか？\nA. 宛先からの ICMP Port Unreachable 応答。\nB. 全ルーターからの必須 HTTP 200 応答。\nC. インターネット全体へ届く宛先からの Ethernet ブロードキャスト。",
+    "answer": "A. 宛先からの ICMP Port Unreachable 応答。",
+    "explanation": "A. 高い UDP ポートは通常未使用なので、宛先はこのエラーによって自身への到達を知らせられます。\nB. ルーターが返すのはネットワーク制御エラーであり、HTTP 応答ではありません。\nC. リンク層のブロードキャストは、ルーティングされた経路を越えません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/traceroute/traceroute-asterisk-meaning",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/traceroute.md#L49",
+    "prompt": "あるホップの * だけから何が証明できますか？\nA. そのルーターが全通過パケットを恒久的に破棄したこと。\nB. タイムアウトまでに一致する応答が届かなかったことだけ。\nC. 宛先に IP アドレスがないこと。",
+    "answer": "B. タイムアウトまでに一致する応答が届かなかったことだけ。",
+    "explanation": "A. 後続の応答があれば、転送が続いていたことを確認できます。\nB. フィルタリング、レート制限、損失、復路の問題のいずれでも無応答になり得ます。\nC. プローブはすでにアドレスを対象としており、一つの無応答ホップでそのアドレスが消えるわけではありません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/traceroute/traceroute-hop-rtt-limit",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/traceroute.md#L62",
+    "prompt": "隣接ホップの RTT 値を引いて正確なリンク遅延とすべきでないのはなぜですか？\nA. traceroute の時間はミリ秒ではなく、すべてバイト単位だから。\nB. 応答が異なる復路を通り、コントロールプレーン処理も異なり得るから。\nC. すべてのルーターの時計が送信元と同じだから。",
+    "answer": "B. 応答が異なる復路を通り、コントロールプレーン処理も異なり得るから。",
+    "explanation": "A. 表示されるプローブ時間は、通常ミリ秒単位です。\nB. 各測定値は始点から各ホップまでの別々の往復時間であり、同期された片道リンク測定ではありません。\nC. この測定は、リモートの時計の同期に依存しません。",
+    "layout": {}
+  },
+  {
+    "source": "journey",
+    "key": "journey/troubleshooting/traceroute/traceroute-service-proof",
+    "objective": "205.3",
+    "url": "https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/lessons/ja/troubleshooting/traceroute.md#L73",
+    "prompt": "traceroute が完了すれば、HTTPS サービスが正常だと証明できますか？\nA. はい。各ホップがサーバー証明書を検証するためです。\nB. いいえ。トランスポート、TLS、HTTP の動作は別々にテストする必要があります。\nC. はい。ただし逆引き DNS 名が表示される場合だけです。",
+    "answer": "B. いいえ。トランスポート、TLS、HTTP の動作は別々にテストする必要があります。",
+    "explanation": "A. ルーターはクライアントに代わって TLS 検証をしません。\nB. 経路検出とアプリケーションの健全性は、異なる診断層です。\nC. 名前が表示されても、アプリケーションの動作は確認できません。",
+    "layout": {}
+  }
+]

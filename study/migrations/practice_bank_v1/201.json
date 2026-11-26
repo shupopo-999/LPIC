@@ -1,0 +1,362 @@
+[
+  {
+    "objective": "200.1",
+    "prompt": "4論理CPUのサーバーで vmstat 1 を実行した。2行目以降は r が12前後、us が94%、id が1%、wa が0%で推移している。まずどの資源の競合を疑い、どのコマンドで負荷元を調べるか。",
+    "model_answer": "CPUの競合を疑い、top または ps でCPU使用率の高いプロセスを調べる。",
+    "explanation": "r は実行中または実行可能なプロセス数を表す。CPU数を上回る状態が続き、ほぼ全時間をユーザー空間で使っているため、まず演算負荷の偏りを確認する。"
+  },
+  {
+    "objective": "200.1",
+    "prompt": "free -h の出力で free は180 MiB、available は5.1 GiBだった。vmstat 1 の区間統計で si と so は継続して0である。「空きが180 MiBだから今すぐ増設する」という判断をどう評価するか。",
+    "model_answer": "この観測だけでは増設を決められない。available の推移や負荷のピーク時のスワップ入出力を確認する。",
+    "explanation": "Linuxは空きメモリをページキャッシュなどに使う。available は新たな処理に使える量の目安であり、si と so は実際のスワップ入出力を示す。"
+  },
+  {
+    "objective": "200.1",
+    "prompt": "夜間処理でディスクの await が平常時の3 msから55 msに上がった。iostat -x のこの値が示す待ち時間の範囲と、I/Oを発生させているプロセスを追うツールを答えよ。",
+    "model_answer": "await はI/O要求が完了するまでの平均時間で、キュー待ちと処理時間を含む。プロセス別の調査には iotop を使う。",
+    "explanation": "iostat はデバイス単位の遅延を捉える。遅延が増えた時間帯に iotop で読み書きの多い処理を突き合わせると、負荷元を絞り込める。"
+  },
+  {
+    "objective": "200.1",
+    "prompt": "10:20に通信量が増えたという連絡を14:00に受けた。sysstat がネットワーク統計を当日ずっと収集していた。インターフェース単位の受信・送信量を当日の10:00～11:00の記録から表示するコマンド例は何か。",
+    "model_answer": "sar -n DEV -s 10:00:00 -e 11:00:00",
+    "explanation": "-n DEV はネットワークインターフェースの統計を選ぶ。-s と -e で過去の収集記録を時間帯指定し、rxkB/s や txkB/s の増えた区間を探せる。"
+  },
+  {
+    "objective": "200.1",
+    "prompt": "df で /var の使用量が高いのに、同じファイルシステムを du で集計しても小さい。直前に大きなログを削除した。リンク数が0になってもプロセスが保持し続けているファイルを一覧するには何を使うか。",
+    "model_answer": "lsof +L1 を使い、/var の対象ファイルと保持しているプロセスを確認する。",
+    "explanation": "ファイル名を削除しても、開いている記述子が残る間はブロックが解放されない。du はディレクトリからたどれる名前を集計するため、この領域を数えられない。"
+  },
+  {
+    "objective": "200.1",
+    "prompt": "監視画面に load average 14 と出ているが、CPUには余裕がある。ps で D 状態の処理が多数見つかった。両者が矛盾しない理由は何か。",
+    "model_answer": "Linuxのロードアベレージには、実行可能なタスクに加えて、割り込み不能な待ち状態のタスクも含まれるため。",
+    "explanation": "D はディスクなどのI/O完了を待つ際に見られる状態である。CPU使用率とロードアベレージを見比べたうえで、ストレージなど待ちの発生源を調べる。"
+  },
+  {
+    "objective": "200.2",
+    "prompt": "保存領域の空きは420 GiBで、週ごとの純増分は平均35 GiBである。空きが140 GiBに達した時点で増設を完了したい。増加が一定なら、何週間後が目安か。",
+    "model_answer": "8週間後。",
+    "explanation": "消費できる余裕は420 − 140 = 280 GiBである。これを週35 GiBで割ると8週間となる。発注から設置までの期間はこの期限から逆算する。"
+  },
+  {
+    "objective": "200.2",
+    "prompt": "平日のCPU使用率平均は35%だが、月末集計の完了期限が近づいている。来四半期の増強判断に最も役立つ測定方法を選べ。\nA. 直近の休日の平均値を3倍する\nB. 月末ごとの入力件数、処理時間、ピーク時の資源使用量を同じ時間幅で記録する\nC. 起動してからの総CPU時間だけを比べる\nD. 空きディスク容量だけを記録する",
+    "model_answer": "B。月末負荷を同じ条件で比較し、入力件数の伸びと所要時間、資源の飽和を対応付ける。",
+    "explanation": "終日平均では短時間の混雑が薄まる。実際の処理量と所要時間を記録すると、増加傾向から締切に届かなくなる時期を見積もれる。"
+  },
+  {
+    "objective": "201.1",
+    "prompt": "x86向けLinuxソースのビルド後、arch/x86/boot/bzImage が生成された。これは何を格納したものか。また、名前だけを根拠に bzip2 圧縮だと判断してよいか。",
+    "model_answer": "起動用のコードと圧縮されたカーネルを格納したブートイメージである。名前から圧縮形式は決められない。",
+    "explanation": "bzImage の bz は big zImage に由来する。使われる圧縮方式はカーネルのビルド設定によって決まる。"
+  },
+  {
+    "objective": "201.1",
+    "prompt": "あるカーネルの設定記録で CONFIG_EXT4_FS=y、CONFIG_XFS_FS=m を見つけた。どちらのドライバーが起動イメージ本体に含まれ、どちらが別ファイルになるか。",
+    "model_answer": "ext4のドライバーはカーネル本体に組み込まれ、XFSのドライバーはロード可能なモジュールとして生成される。",
+    "explanation": "y は組み込み、m はモジュールを指す。組み込み済みの機能は、利用できる場合でもロード済みモジュール一覧には現れない。"
+  },
+  {
+    "objective": "201.2",
+    "prompt": "新しいカーネルソースに、以前使っていた .config をコピーした。既存の設定を引き継ぎ、新しく追加された項目だけ対話的に選ぶ make ターゲットは何か。",
+    "model_answer": "make oldconfig",
+    "explanation": "oldconfig は既存の設定ファイルを読み込み、新しい設定項目について値を尋ねる。新項目を自動で既定値にする olddefconfig と操作が異なる。"
+  },
+  {
+    "objective": "201.2",
+    "prompt": "ソースツリーでカーネルとモジュールのビルドを終えた。標準のインストール先を使い、ビルドしたモジュールを配置する make ターゲットと、配置先のディレクトリを答えよ。",
+    "model_answer": "make modules_install。配置先は /lib/modules/<ビルドしたカーネルのリリース>/ 配下。",
+    "explanation": "配置先に使うリリースは、そのソースツリーで make kernelrelease を実行すると確認できる。現在実行中のカーネルのリリースと異なる場合がある。"
+  },
+  {
+    "objective": "201.2",
+    "prompt": "カーネルを更新するたびに、別途導入したデバイスドライバーを新カーネル用に再ビルドする必要がある。ドライバー側が対応している場合、この作業をパッケージ更新と連携させられる仕組みは何か。",
+    "model_answer": "DKMS（Dynamic Kernel Module Support）。",
+    "explanation": "DKMSは登録された外部モジュールのソースから対象カーネルに合うモジュールをビルドする。対象カーネルのヘッダーとビルド環境も必要になる。"
+  },
+  {
+    "objective": "201.3",
+    "prompt": "USB機器を挿した直後に、カーネルのデバイスイベントと、udevがルール処理を終えたイベントの両方を観察したい。挿入前に実行しておくコマンドは何か。",
+    "model_answer": "udevadm monitor --kernel --udev",
+    "explanation": "KERNEL と UDEV の各行を比較すると、カーネルによる機器検出とユーザー空間でのイベント処理を切り分けられる。"
+  },
+  {
+    "objective": "201.3",
+    "prompt": "モジュールをロードする前に、手元にある e1000e モジュールが受け付けるパラメーターと説明だけを表示したい。何を実行するか。",
+    "model_answer": "modinfo -p e1000e",
+    "explanation": "modinfo はモジュールファイルのメタデータを読む。-p を付けると設定可能なパラメーターに表示を絞れる。"
+  },
+  {
+    "objective": "201.3",
+    "prompt": "管理者が現在のカーネル用のモジュールを /lib/modules/ 以下に追加した。依存関係の索引を更新してから、モジュール foo とその依存先をロードする2つのコマンドを順に答えよ。",
+    "model_answer": "depmod -a を実行し、続けて modprobe foo を実行する。",
+    "explanation": "depmod はモジュールの依存関係などの索引を構築する。modprobe はその情報を使い、必要な依存モジュールもロードする。"
+  },
+  {
+    "objective": "201.3",
+    "prompt": "systemd-sysctl を使用するホストで、kernel.pid_max の現在の値を問い合わせたい。また、運用で決めた値を次回起動時にも適用するには、管理者用のどこにどの形式で記述するか。",
+    "model_answer": "照会は sysctl kernel.pid_max。たとえば /etc/sysctl.d/90-local.conf に kernel.pid_max = 131072 のように記述する。",
+    "explanation": "sysctl は実行中のカーネルパラメーターにアクセスする。sysctl.d の設定ファイルを起動時に読み込むことで、カーネルを再ビルドせずに指定値を再適用できる。"
+  },
+  {
+    "objective": "202.1",
+    "prompt": "systemd のサービスが、起動時に cache.service も起動対象に含め、cache の起動処理を先に進めてから自分を開始したい。cache の起動失敗を理由に自分を必ず停止させる必要はない。[Unit] に書く2つの設定は何か。",
+    "model_answer": "Wants=cache.service と After=cache.service。",
+    "explanation": "Wants は相手を同じ起動処理に引き込む弱い依存関係を指定する。After は両方が起動対象になった場合の順序を定める。"
+  },
+  {
+    "objective": "202.1",
+    "prompt": "[Install] に WantedBy=multi-user.target を持つ report.service を作成した。今すぐ起動し、次回以降もそのターゲットから起動させる systemctl のコマンドは何か。",
+    "model_answer": "systemctl enable --now report.service",
+    "explanation": "enable はターゲットからサービスへのリンクを作る。--now を加えると、ブート時に有効化するのと同時に現在のセッションでも起動する。"
+  },
+  {
+    "objective": "202.1",
+    "prompt": "従来型のSysV initの環境で、ランレベル3のディレクトリに S20network と S80report の起動リンクがある。数値順に起動リンクを処理する実装では、どちらが先に起動処理へ進むか。",
+    "model_answer": "S20network が先。",
+    "explanation": "S から始まるリンクは開始用で、数値は開始順の目安となる。この例では20が80より先なので、ネットワーク側の起動スクリプトが先に呼び出される。"
+  },
+  {
+    "objective": "202.2",
+    "prompt": "systemdホストで起動障害を調査する。次の1回だけ、GRUBの編集画面から、通常のサービスを極力起動しない emergency.target に入る。カーネルコマンドラインに加える指定は何か。",
+    "model_answer": "systemd.unit=emergency.target",
+    "explanation": "GRUBでカーネルをロードする行にこの値を加えて起動すると、systemdの初期ターゲットを一時的に変更できる。メニュー上での一時編集は次回の既定値を書き換えない。"
+  },
+  {
+    "objective": "202.2",
+    "prompt": "新しいカーネルが起動し、initramfsのシェルまで到達したが、ルートボリューム用のストレージドライバーが含まれていなかった。旧カーネルで起動できた場合、再試行前にどのイメージをどの条件で作り直すか。",
+    "model_answer": "新しいカーネルのリリースを明示して、そのドライバーを含む initramfs を再生成し、ブートエントリがそれを参照することを確認する。",
+    "explanation": "初期ユーザー空間は、本来のルートをマウントする前にストレージを認識する必要がある。旧カーネルで作業するときは、実行中のリリースを既定値にするツールに注意する。"
+  },
+  {
+    "objective": "202.2",
+    "prompt": "UEFIで起動した保守環境から、ファームウェアのブート順と各エントリが参照するEFIファイルのパスを、変更せずに確認したい。何を実行するか。",
+    "model_answer": "efibootmgr -v",
+    "explanation": "EFI変数にアクセスできる環境では、BootOrder と各 Boot エントリが表示される。-v はデバイスパスやEFI実行ファイルの詳細も示す。"
+  },
+  {
+    "objective": "202.2",
+    "prompt": "別パーティションの ext4 に対して整合性検査と必要な修復を行う。保守環境で findmnt を実行すると、このパーティションはまだ読み書き可能でマウントされている。e2fsck の実行前に満たすべき条件は何か。",
+    "model_answer": "利用中のプロセスを終了させ、対象をアンマウントし、マウントされていないことを確認する。",
+    "explanation": "カーネルが更新中のファイルシステムを修復すると、検査結果が無効になったり、修復側とカーネルの変更が競合したりする。"
+  },
+  {
+    "objective": "202.3",
+    "prompt": "BIOS PXEクライアントにSYSLINUX系のネットワークブートローダーを配る。最初に渡すファイルを選べ。\nA. isolinux.bin\nB. pxelinux.0\nC. vmlinuz\nD. systemd-bootx64.efi",
+    "model_answer": "B。pxelinux.0。",
+    "explanation": "PXELINUXは従来のBIOS PXE向けに用いられる。ISOLINUXはISOイメージ用であり、EFIアプリケーションにはUEFIファームウェアが必要になる。"
+  },
+  {
+    "objective": "202.3",
+    "prompt": "UEFI専用PCで systemd-boot を採用する。ESPに格納するローダーはどの形式のプログラムか。また、ファームウェアをレガシーBIOS専用モードに変えたとき、そのローダーを直接起動できるか。",
+    "model_answer": "EFIアプリケーションである。レガシーBIOS専用モードでは直接起動できない。",
+    "explanation": "systemd-boot はUEFIのサービスを用いるブートマネージャーである。BIOS向けのブートセクターを実行する方式とは起動インターフェースが異なる。"
+  },
+  {
+    "objective": "203.1",
+    "prompt": "blkid で外付けディスクの ext4 を調べると UUID=\"9b60f7ad-b151-42ac-915e-e528e58d400c\" だった。接続順が変わっても /archive にマウントできる /etc/fstab の1行を書け。オプションは defaults、dump は無効、第6欄の fs_passno は2とする。",
+    "model_answer": "UUID=9b60f7ad-b151-42ac-915e-e528e58d400c /archive ext4 defaults 0 2",
+    "explanation": "UUIDはファイルシステムの識別子なので、デバイス名が変わっても参照できる。第5欄はdump用、第6欄はfsck用で、0なら起動時の検査対象から外れる。systemdはルートを先に検査し、ほかの正数間の細かな順序は使わない。"
+  },
+  {
+    "objective": "203.1",
+    "prompt": "mkswap による初期化まで済んだ /swapfile を、再起動せずに利用し始めたい。有効化するコマンドと、有効なスワップ領域一覧を確認するコマンドを答えよ。",
+    "model_answer": "swapon /swapfile を実行し、swapon --show で一覧を確認する。",
+    "explanation": "mkswap は領域の形式を準備し、swapon がその領域をカーネルに登録する。再起動後も使うには /etc/fstab などに設定を残す。"
+  },
+  {
+    "objective": "203.1",
+    "prompt": "systemd のネイティブなマウントユニットに Where=/srv/team、What=/dev/mapper/vg-team と書いた。このユニットのファイル名は何にするか。",
+    "model_answer": "srv-team.mount",
+    "explanation": "マウントユニット名には、デバイス名ではなくマウント先の絶対パスをエスケープしたものを使う。/srv/team なら先頭の / を除き、区切りを - にした srv-team になる。"
+  },
+  {
+    "objective": "203.1",
+    "prompt": "/srv/docs に既にマウントされているファイルシステムを、保守中だけ読み取り専用に変えたい。書き込み中のプロセスがないと確認した後、同じマウント先に対して発行するコマンドは何か。",
+    "model_answer": "mount -o remount,ro /srv/docs",
+    "explanation": "remount は現在のマウントを使ってオプションを変更する。変更結果は findmnt /srv/docs などでオプションに ro が含まれるかを見て確認できる。"
+  },
+  {
+    "objective": "203.2",
+    "prompt": "Btrfs の /data/projects は独立したサブボリュームである。同じBtrfs上の既存ディレクトリ /data/snaps に、名前が monday の読み取り専用スナップショットを作るコマンドは何か。",
+    "model_answer": "btrfs subvolume snapshot -r /data/projects /data/snaps/monday",
+    "explanation": "-r を指定すると作成したスナップショットは読み取り専用になる。元と同じストレージを共有するので、ディスク故障に備えるには別媒体にも複製する。"
+  },
+  {
+    "objective": "203.2",
+    "prompt": "/images のXFSが載っている論理ボリュームを拡張した。マウントは読み書き可能で、ファイルシステムにも新しい容量を使わせたい。マウントポイントを指定して実行するコマンドは何か。",
+    "model_answer": "xfs_growfs /images",
+    "explanation": "XFSの拡張はマウント中に行う。データ領域のサイズを明示しなければ、利用可能な下位デバイスの大きさまで拡張できる。"
+  },
+  {
+    "objective": "203.2",
+    "prompt": "/dev/sda のSATAドライブで再配置済みセクター数の傾向を追いたい。smartmontools のどのコマンドでSMART属性を読み取り、どのように判断するか。",
+    "model_answer": "smartctl -A /dev/sda で属性を表示し、Reallocated_Sector_Ct などの値を過去の記録と比較する。",
+    "explanation": "対応ドライブでは属性に生の値や正規化値が載る。解釈は機種に依存するため、単発の数値に加え、増加傾向やセルフテストの結果も用いる。"
+  },
+  {
+    "objective": "203.3",
+    "prompt": "間接マップを使うautofsのマスターマップに「/netlab /etc/auto.netlab」、そのマップに「manuals -fstype=nfs,ro files.example:/exports/doc」がある。利用者はどのパスにアクセスすれば manuals のマウントを起動できるか。",
+    "model_answer": "/netlab/manuals",
+    "explanation": "間接マップでは、マスターマップの基点とマップ内のキーを連結した場所が入口となる。アクセスを受けたautofsが、指定されたNFSエクスポートを読み取り専用でマウントする。"
+  },
+  {
+    "objective": "203.3",
+    "prompt": "調査用PCに配布されたISO9660形式の rescue.iso を、光学メディアに焼かず、既存の /mnt/rescue から読み取りたい。ループデバイスを使ってマウントするコマンドを示せ。",
+    "model_answer": "mount -t iso9660 -o loop,ro rescue.iso /mnt/rescue",
+    "explanation": "loop で通常ファイルをブロックデバイスとして扱う。ファイルシステム形式を iso9660、用途を読み取り専用として指定できる。"
+  },
+  {
+    "objective": "204.1",
+    "prompt": "/proc/mdstat のRAID1行に「[2/1] [U_]」と表示された。構成予定台数、現在稼働するメンバー数、冗長性の状態を答えよ。",
+    "model_answer": "予定は2台、稼働は1台。ミラーの片側を欠いた縮退状態。",
+    "explanation": "U は稼働しているスロット、_ は使えていないスロットを表す。読み書きできても、この状態で唯一の稼働メンバーを失うとアレイを維持できない。"
+  },
+  {
+    "objective": "204.1",
+    "prompt": "同じ容量4 TBのディスク4台を全てアクティブにしたRAID5がある。フォーマットや管理領域を無視して、概算の利用可能容量と、データを保ったまま耐えられる同時故障台数を答えよ。",
+    "model_answer": "約12 TB、同時故障は1台まで。",
+    "explanation": "RAID5は1台分に相当する分散パリティを持つ。4台なら利用できるデータは3台分で、失った1台の内容を残りのデータとパリティから再計算できる。"
+  },
+  {
+    "objective": "204.1",
+    "prompt": "運用中のLinuxソフトウェアRAID /dev/md0 について、各メンバーのデバイス名、役割、状態まで一覧したい。アレイを変更しない mdadm のコマンドは何か。",
+    "model_answer": "mdadm --detail /dev/md0",
+    "explanation": "--detail は稼働中のアレイを対象にレベルや状態、メンバーの情報を示す。個々の構成デバイスに記録されたメタデータの調査には --examine を使う。"
+  },
+  {
+    "objective": "204.2",
+    "prompt": "SSD上のマウント先 /data で、多数のファイルを整理した。ストレージの全層がdiscardに対応する場合、未使用ブロックをSSDへ一括通知するコマンドは何か。",
+    "model_answer": "fstrim /data",
+    "explanation": "ファイルシステムが空きと認識している範囲を、下位デバイスにdiscardとして渡す。通知の対象は未使用領域であり、全ドライブの消去操作ではない。"
+  },
+  {
+    "objective": "204.2",
+    "prompt": "Linuxホストが別筐体の装置からiSCSIでLUNを提供され、ローカルのブロックデバイスのように使っている。接続を開始するLinux側と、LUNを公開する装置側の名称をそれぞれ答えよ。",
+    "model_answer": "Linux側がイニシエーター、公開する装置側がターゲット。",
+    "explanation": "iSCSIはSCSIコマンドをIPネットワーク越しに運ぶ。ターゲットが論理ユニットを提供し、イニシエーターが接続して利用する。"
+  },
+  {
+    "objective": "204.3",
+    "prompt": "/dev/sdb1 には既に pvcreate を実行してある。既存のVG vgwork の空き容量に、この未所属のPVを加えたい。どのコマンドを使うか。",
+    "model_answer": "vgextend vgwork /dev/sdb1",
+    "explanation": "vgextend は既存のボリュームグループに物理ボリュームを加える。これでVGに空きエクステントが増え、各LVへ必要な分を割り当てられる。"
+  },
+  {
+    "objective": "204.3",
+    "prompt": "/dev/vgwork/docs はext4で、LVとファイルシステムをそれぞれ現在より10 GiB大きくしたい。VGに十分な空きがあり、オンライン拡張できる場合の lvextend のコマンド例は何か。",
+    "model_answer": "lvextend -r -L +10G /dev/vgwork/docs",
+    "explanation": "+10G は最終サイズではなく追加量を指定する。-r を付けると、LVのサイズ変更に合わせて対応するファイルシステムの拡張も行う。"
+  },
+  {
+    "objective": "204.3",
+    "prompt": "従来型LVMスナップショットを作り、元LVの更新を続けながらバックアップしている。lvs でスナップショットの Data% が98%になった。これが表す値と、満杯になる前にできる対処は何か。",
+    "model_answer": "変更前のデータなどを保持するスナップショット領域の使用率である。VGに空きがあればスナップショットLVを拡張する。",
+    "explanation": "従来型スナップショットは元LVで上書きされる領域の旧内容を退避する。退避先が尽きるとスナップショットが無効になり、その時点像からのバックアップを継続できなくなる。"
+  },
+  {
+    "objective": "205.1",
+    "prompt": "有効な有線インターフェース enp1s0 に、一時的にIPv6アドレス 2001:db8:18::25/64 を追加したい。既存のアドレスを残す ip コマンドは何か。",
+    "model_answer": "ip -6 addr add 2001:db8:18::25/64 dev enp1s0",
+    "explanation": "addr add は指定したインターフェースにアドレスを追加する。ip コマンドの実行時設定を再起動後も使うには、ネットワーク管理ツール側にも保存する。"
+  },
+  {
+    "objective": "205.1",
+    "prompt": "追加経路のないホストのIPv4アドレスが 192.0.2.70/26 である。通常のイーサネットで、ルーターを経由せず直接送信できる宛先を1つ選べ。\nA. 192.0.2.62\nB. 192.0.2.126\nC. 192.0.2.129\nD. 192.0.3.70",
+    "model_answer": "B。192.0.2.126。",
+    "explanation": "/26 は64アドレス刻みである。このホストのサブネットは 192.0.2.64/26、通常のホストアドレスの範囲は 192.0.2.65～192.0.2.126 である。"
+  },
+  {
+    "objective": "205.1",
+    "prompt": "無線インターフェース wlan0 は起動しているが、目的のアクセスポイントに接続しているか確認したい。現在接続しているSSIDや信号強度を表示する iw コマンドは何か。",
+    "model_answer": "iw dev wlan0 link",
+    "explanation": "link は現在の接続先、SSID、信号強度などを返す。未接続時はその旨が表示されるので、IPアドレス設定より手前の無線接続を切り分けられる。"
+  },
+  {
+    "objective": "205.2",
+    "prompt": "管理LANと業務LANを持つホストで、198.51.100.20 へ送る場合にカーネルが選ぶ出力インターフェースと送信元アドレスを知りたい。パケットを相手に送信せず経路選択の結果を表示するコマンドは何か。",
+    "model_answer": "ip route get 198.51.100.20",
+    "explanation": "route get は指定した宛先について経路検索を行い、dev や src などの選択結果を返す。複数の候補が載る経路一覧から人手で推定する必要がなくなる。"
+  },
+  {
+    "objective": "205.2",
+    "prompt": "同一のIPv4経路表に「default via 192.0.2.1 dev eth0 metric 10」と「198.51.100.0/24 via 192.0.2.9 dev eth0 metric 200」がある。追加のルールがない場合、198.51.100.81 への次ホップはどちらか。",
+    "model_answer": "192.0.2.9。",
+    "explanation": "宛先に一致するプレフィックスのうち長い方が優先される。/24 の経路が既定経路の /0 より具体的なので、この比較では既定経路の小さいメトリックは選択理由にならない。"
+  },
+  {
+    "objective": "205.2",
+    "prompt": "2回線を持つLinux機で、送信元が 192.0.2.50 のIPv4通信だけを、経路を設定済みのテーブル100で引きたい。この振り分けを担当する仕組みと、未使用の優先度100を用いる設定例を答えよ。",
+    "model_answer": "ポリシールーティングを使う。例は ip rule add priority 100 from 192.0.2.50/32 table 100。",
+    "explanation": "ip rule は送信元などの条件によって参照する経路表を選べる。対象トラフィックを扱うルールを通常の main テーブルより先に評価することで回線を振り分ける。"
+  },
+  {
+    "objective": "205.2",
+    "prompt": "社内アプリケーションが起動した直後、自ホストのどのTCPアドレスとポートで待ち受けているか、プロセス名とともに調べたい。十分な権限で使う ss のオプションを含めて答えよ。",
+    "model_answer": "ss -ltnp",
+    "explanation": "-l は待ち受け状態、-t はTCP、-n は数値表示、-p はプロセス情報を指定する。ローカルアドレスがループバックだけか外部向けのアドレスも含むかも判別できる。"
+  },
+  {
+    "objective": "205.3",
+    "prompt": "dig +short A api.example.test は新しいIPv4アドレスを返すが、getent ahostsv4 api.example.test は古いIPv4アドレスを返す。hosts の検索順序が「files dns」のとき、まずどのファイルのどんな記述を確認するか。",
+    "model_answer": "/etc/hosts に api.example.test と旧IPの対応が残っていないか確認する。",
+    "explanation": "getent はシステムの名前解決順序に従う。files が dns より前にあり、ローカルの対応が見つかれば、DNSへの直接問い合わせと異なる結果になり得る。"
+  },
+  {
+    "objective": "205.3",
+    "prompt": "NetworkManagerが管理する回線で、ip addr add した固定アドレスが、接続プロファイルを再び有効化すると消えた。次の再接続にも設定を残すには何を変更するか。",
+    "model_answer": "対象のNetworkManager接続プロファイルに固定アドレスと適切なIPv4設定方式を保存し、プロファイルを適用する。",
+    "explanation": "ip で変更したのはカーネルの現在の状態である。NetworkManagerは接続時に保存済みのプロファイルからアドレスなどを再構成する。"
+  },
+  {
+    "objective": "205.3",
+    "prompt": "有線LANで通信が時々遅くなる。1分おきに ip -s link show dev enp2s0 を実行すると、RX の errors が 12 から 280 に増え、TX の errors は 0 のままだった。この出力から分かることと、原因を絞るために次に確認するものを1つ答えよ。",
+    "model_answer": "このインターフェースの受信エラーの累積件数が、観測期間内に268件増えた。次に ethtool -S enp2s0 でドライバー別統計を調べる、または対向スイッチポートのエラー統計を確認する。",
+    "explanation": "累積値の差を取ると、現在もエラーが発生していると分かる。集約した errors だけでは、ケーブルの不良や特定の機器の故障までは断定できない。"
+  },
+  {
+    "objective": "205.3",
+    "prompt": "有線ポートの ip link 表示には UP があるが NO-CARRIER とも表示される。静的IPと経路は正しい。最初に確認するべきものを挙げ、2つの表示の違いを説明せよ。",
+    "model_answer": "LANケーブル、対向スイッチポートの状態など物理リンクを確認する。UP は管理上の有効状態、NO-CARRIER は現在キャリアを検出できていない状態。",
+    "explanation": "管理者がインターフェースを有効にしていても、物理接続が成立するとは限らない。リンクが上がらない状態では上位の経路設定を修正しても通信は回復しない。"
+  },
+  {
+    "objective": "206.1",
+    "prompt": "Autoconfを使うツールをソースからビルドする。配布物が tool-2.tar.xz で、展開先は tool-2/、インストール先の接頭辞は /opt/tool とする。展開からコンパイルまでのコマンドを順に答えよ。",
+    "model_answer": "tar -xJf tool-2.tar.xz、cd tool-2、./configure --prefix=/opt/tool、make の順。",
+    "explanation": "GNU tar の -J はxz圧縮を扱う。configure が環境と接頭辞に合わせてMakefileなどを準備し、make がビルドする。ファイルを本番位置へコピーする段階は make install である。"
+  },
+  {
+    "objective": "206.1",
+    "prompt": "ソースのルートでパッチを適用する。差分中のパスは a/src/main.c と b/src/main.c、実際のファイルは src/main.c である。fix.patch を読み込み、適用できるかだけを確かめるGNU patchのコマンドは何か。",
+    "model_answer": "patch --dry-run -p1 < fix.patch",
+    "explanation": "-p1 は各パスから先頭の a/ または b/ に相当する1階層を取り除く。--dry-run は書き換えを行わずに、対象ファイルや変更箇所が一致するかを試す。"
+  },
+  {
+    "objective": "206.2",
+    "prompt": "日曜にフルバックアップを作り、月曜から毎晩「直前に成功したバックアップ以降の変更」だけを保存している。水曜夜の状態を空のディスクへ復元したい。どの世代をどの順番で用いるか。",
+    "model_answer": "日曜のフルを戻し、月曜、火曜、水曜の各増分を時系列順に適用する。",
+    "explanation": "増分の基準は毎回直前のバックアップである。途中の世代にしか記録されていない変更もあるため、水曜分だけでは必要な状態を再構成できない。"
+  },
+  {
+    "objective": "206.2",
+    "prompt": "GNU tar で作った config.tar.gz に、相対名 etc/app/main.conf が格納されている。既存の空ディレクトリ /tmp/review の下に、このファイルだけを取り出して復旧テストしたい。コマンドを示せ。",
+    "model_answer": "tar -xzf config.tar.gz -C /tmp/review etc/app/main.conf",
+    "explanation": "-C は展開先となる作業ディレクトリを切り替える。保存済みのメンバー名を指定すると、対象だけが /tmp/review/etc/app/main.conf として復元される。"
+  },
+  {
+    "objective": "206.2",
+    "prompt": "同じテープに複数のバックアップデータセットを順に書く。機器ファイルを閉じるたびにテープが先頭に戻ることを避けたい。Linuxの /dev/st0 と /dev/nst0 のどちらを選ぶか。",
+    "model_answer": "/dev/nst0。",
+    "explanation": "nst はクローズ時に巻き戻さないテープデバイスである。続けて別のデータセットを書けるよう現在位置を保ち、必要な位置移動には mt を使う。"
+  },
+  {
+    "objective": "206.3",
+    "prompt": "保守前に、すでにログインしている利用者の端末へ短い作業予告を送りたい。また、作業中にログインする利用者にも告知を表示したい。前者に使うコマンドと、後者に使う一般的なログイン後の告知ファイルを答えよ。",
+    "model_answer": "現在の端末には wall を使う。ログイン後の告知には /etc/motd を使う。",
+    "explanation": "wall は書き込み可能なログイン端末へメッセージを送る。MOTD表示が有効なログインでは /etc/motd の案内を読めるので、新しく入る利用者にも保守を知らせられる。"
+  }
+]

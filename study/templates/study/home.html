@@ -1,0 +1,66 @@
+{% extends "study/base.html" %}{% load static %}
+{% block content %}
+<div class="container dashboard">
+  <section class="welcome" aria-labelledby="welcome-heading">
+    <div class="welcome-art" aria-hidden="true"><div class="art-grid"></div><img width="1000" height="625" src="{% static 'study/terminal-hero.webp' %}" alt="" fetchpriority="high"></div>
+    <div class="welcome-copy">
+      <div class="kicker"><span></span>Linux 技術者認定試験</div>
+      <h1 id="welcome-heading">LPIC 問題集</h1>
+      <p>試験別の問題演習と解説で、Linuxの知識を確かめましょう。</p>
+      {% if resume_id %}
+      <div class="hero-actions">
+        <a class="btn hero-start" href="{% url 'study:question' resume_id %}"><span class="icon i-play" aria-hidden="true"></span>{% if answered_count %}続きから解く{% else %}演習を始める{% endif %}</a>
+        <a class="hero-random" href="{% url 'study:random' %}"><span class="icon i-dice" aria-hidden="true"></span>ランダム出題</a>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="metrics" aria-label="学習状況">
+    <div class="metric">
+      <span class="metric-icon mint"><span class="icon i-book" aria-hidden="true"></span></span>
+      <div><p>収録問題</p><strong>{{ total_questions }}</strong><small>問</small></div>
+    </div>
+    <div class="metric">
+      <span class="metric-icon blue"><span class="icon i-check" aria-hidden="true"></span></span>
+      <div><p>解答済み</p><strong>{{ answered_count }}</strong><small>問</small></div>
+    </div>
+    <div class="metric accuracy-metric">
+      <span class="metric-icon accuracy-icon" aria-hidden="true">%</span>
+      <div><p>正答率</p>{% if scored_count %}<strong>{{ accuracy }}</strong><small>%</small><span class="metric-detail">{{ scored_count }} 回中 {{ correct_count }} 回正解</span>{% else %}<strong>—</strong><span class="metric-detail">四択の解答後に表示</span>{% endif %}</div>
+    </div>
+    <a class="metric review-metric" href="{% url 'study:history' %}?filter=review">
+      <span class="metric-icon amber"><span class="icon i-flag" aria-hidden="true"></span></span>
+      <div><p>要復習</p><strong>{{ review_count }}</strong><small>問</small></div>
+    </a>
+  </section>
+
+  <section id="exam-library" class="exam-library" aria-labelledby="exam-heading">
+    <div class="library-heading">
+      <h2 id="exam-heading">試験別の問題集</h2>
+      <nav class="filters" aria-label="レベルで絞り込み">
+        <a href="{% url 'study:home' %}#exam-library" {% if not selected_level %}class="selected" aria-current="true"{% endif %}>すべて</a>
+        {% for level in levels %}
+        <a href="?level={{ level.number }}#exam-library" {% if selected_level == level.number %}class="selected" aria-current="true"{% endif %}>Level {{ level.number }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+    <div class="exam-grid">
+      {% for exam in exams %}
+      <a class="exam-card {% if exam.level.number == 2 %}advanced{% endif %}" href="{% url 'study:exam' exam.pk %}" aria-label="LPIC Level {{ exam.level.number }} 試験 {{ exam.code }} の分野を選ぶ">
+        <div class="card-top">
+          <span class="exam-icon"><span class="icon i-{{ exam.icon|default:'book' }}" aria-hidden="true"><i></i></span></span>
+          <div class="card-name"><span class="card-level">LPIC Level {{ exam.level.number }}</span><h3>試験 <strong>{{ exam.code }}</strong></h3></div>
+          <span class="card-count">{{ exam.total }} 問</span>
+        </div>
+        {% if exam.summary %}<p class="card-summary">{{ exam.summary }}</p>{% endif %}
+        <div class="card-progress"><span>解答済み {{ exam.answered }} / {{ exam.total }} 問</span><span>正答率 <b>{% if exam.scored %}{{ exam.accuracy }}%{% else %}—{% endif %}</b></span></div>
+        <div class="progress-track" aria-hidden="true"><span style="width: {{ exam.progress }}%"></span></div>
+      </a>
+      {% empty %}
+      <p class="empty-exams">このレベルの試験は準備中です。</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

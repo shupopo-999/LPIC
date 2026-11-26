@@ -1,0 +1,1874 @@
+[
+  {
+    "key": "【207.1-01】",
+    "topic": "207",
+    "stem": "BINDの設定に社内用ゾーンを追加した。稼働中のnamedに反映する前に、/etc/named.conf の構文を検査するコマンドは何か。",
+    "options": [
+      "rndc status",
+      "named-checkconf /etc/named.conf",
+      "dig -x /etc/named.conf",
+      "named-checkzone example.test /etc/named.conf"
+    ],
+    "correct": "B",
+    "feedback": "named-checkconf は include 先も含めて設定を解析する。個々のゾーンファイルのレコードを検証するには named-checkzone が使える。"
+  },
+  {
+    "key": "【207.1-02】",
+    "topic": "207",
+    "stem": "dig @192.0.2.53 example.net SOA +norecurse の応答が「flags: qr aa」となった。aa は、問い合わせ先のサーバーについて何を示すか。",
+    "options": [
+      "問い合わせた名前について、そのサーバーが権威を持つ応答を返した。",
+      "DNSSEC検証に成功した。",
+      "再帰問い合わせが可能である。",
+      "応答は必ずキャッシュ経由である。"
+    ],
+    "correct": "A",
+    "feedback": "AA は Authoritative Answer を示す。キャッシュから取得した応答と、権威サーバーが自身のゾーン情報に基づいて返した応答を区別できる。"
+  },
+  {
+    "key": "【207.1-03】",
+    "topic": "207",
+    "stem": "BINDのプライマリで既存の example.test ゾーンを編集し、SOAシリアルを更新した。構文確認後、ほかのゾーンに影響を広げず、このゾーンだけを再読み込みするコマンドは何か。ビューは使っていない。",
+    "options": [
+      "rndc reload example.test",
+      "rndc status",
+      "rndc flush",
+      "named-checkzone example.test example.test.db"
+    ],
+    "correct": "A",
+    "feedback": "rndc は稼働中の named に制御指示を送る。reload にゾーン名を指定すると、指定ゾーンのデータが読み直される。"
+  },
+  {
+    "key": "【207.2-01】",
+    "topic": "207",
+    "stem": "ゾーンファイルの $ORIGIN は lab.example. である。「web IN CNAME app.example.net」と書くと、転送先が意図した app.example.net. にならない。レコードを1行で直すにはどうするか。",
+    "options": [
+      "web IN CNAME app.example.net",
+      "web IN CNAME app.example.net.",
+      "web IN A app.example.net.",
+      "web IN PTR app.example.net."
+    ],
+    "correct": "B",
+    "feedback": "BINDのゾーンファイルでは末尾にドットがない名前を相対名として扱う。元の記述では app.example.net.lab.example. を指してしまう。"
+  },
+  {
+    "key": "【207.2-02】",
+    "topic": "207",
+    "stem": "192.0.2.0/24 の逆引きゾーン 2.0.192.in-addr.arpa. を管理している。192.0.2.45 を mail.lab.example. に逆引きさせるレコードを、ゾーン原点からの相対名で選べ。",
+    "options": [
+      "45 IN PTR mail.lab.example",
+      "192.0.2.45 IN CNAME mail.lab.example.",
+      "45 IN A mail.lab.example.",
+      "45 IN PTR mail.lab.example."
+    ],
+    "correct": "D",
+    "feedback": "IPv4の逆引きではアドレスのオクテットを逆順に並べる。ネットワーク部分はすでにゾーン原点に含まれるので、所有者名には 45 を書く。"
+  },
+  {
+    "key": "【207.2-03】",
+    "topic": "207",
+    "stem": "親ゾーン example. から dev.example. を委任する。子ゾーンの権威サーバーのうち1台が ns.dev.example.（192.0.2.8）である。このサーバーについて、親側で用意する2種類のレコードは何か。",
+    "options": [
+      "dev.example. の NS レコードと、ns.dev.example. のグルー用 A レコード。",
+      "子のMXと親のPTR。",
+      "親のCNAMEと子のTXT。",
+      "子のSOAだけを親ゾーンに置く。"
+    ],
+    "correct": "A",
+    "feedback": "委任先サーバー名が子ゾーンの中にあるため、そのIPアドレスを知るためにも委任先への問い合わせが必要になる。親がグルーを一緒に返すと、この循環を解消できる。"
+  },
+  {
+    "key": "【207.3-01】",
+    "topic": "207",
+    "stem": "2台のBINDサーバー間でゾーン転送を行う。共有鍵で転送要求の送信元とメッセージの完全性を確認する仕組みはどれか。",
+    "options": [
+      "DNSSEC",
+      "TSIG",
+      "PTR",
+      "TTL"
+    ],
+    "correct": "B",
+    "feedback": "TSIG は当事者が共有する秘密鍵でDNSメッセージを認証する。ゾーン転送の許可条件にその鍵を指定できる。"
+  },
+  {
+    "key": "【207.3-02】",
+    "topic": "207",
+    "stem": "DNSSECの委任で、親ゾーンのDSレコードは、子ゾーンのどの情報を信頼の連鎖に結び付けるか。",
+    "options": [
+      "子ゾーンのDNSKEYレコード。",
+      "子のSOAシリアルだけ。",
+      "子ゾーンのMXレコード。",
+      "子ゾーンのPTRレコード。"
+    ],
+    "correct": "A",
+    "feedback": "DSには対象のDNSKEYを識別する鍵タグ、アルゴリズム、ダイジェストなどが入る。検証側は親が署名したDSと子の鍵を照合できる。"
+  },
+  {
+    "key": "【208.1-01】",
+    "topic": "208",
+    "stem": "Apache 2.4で同じIPとポートを使う2サイトのうち、一方の名前で別サイトが表示される。読み込まれた仮想ホストと既定ホストの対応を確認するコマンドは何か。",
+    "options": [
+      "apachectl -l",
+      "apachectl -S（環境により apache2ctl -S）。",
+      "apachectl -M",
+      "apachectl -v"
+    ],
+    "correct": "B",
+    "feedback": "設定を解析してIP・ポートと名前ベースの仮想ホストの対応を表示する。該当アドレスで先頭の仮想ホストや宣言元ファイルも確認できる。"
+  },
+  {
+    "key": "【208.1-02】",
+    "topic": "208",
+    "stem": "Apache 2.4の <Directory> 内で、192.0.2.0/24 からのアクセスだけを許可したい。ほかの認可条件はない。記述するディレクティブとして適切な1行を選べ。",
+    "options": [
+      "Require ip 192.0.2.0/24",
+      "Require all granted",
+      "Require local",
+      "Require host 192.0.2.0/24"
+    ],
+    "correct": "A",
+    "feedback": "mod_authz_host の ip 条件で接続元を照合する。CIDRで指定したネットワークに含まれるクライアントに許可が与えられる。"
+  },
+  {
+    "key": "【208.1-03】",
+    "topic": "208",
+    "stem": "ApacheのBasic認証で使用中のファイル /etc/apache2/team.passwd に利用者 yuki を追加したい。既存ユーザーを残し、パスワードを対話入力するコマンドは何か。",
+    "options": [
+      "htpasswd -v /etc/apache2/team.passwd yuki",
+      "htpasswd -n yuki",
+      "htpasswd /etc/apache2/team.passwd yuki",
+      "htpasswd -D /etc/apache2/team.passwd yuki"
+    ],
+    "correct": "C",
+    "feedback": "既存ファイルへの追加ではファイル名とユーザー名を渡す。-c はファイルを新規作成するオプションなので、既存ファイルに指定すると登録内容を失う。"
+  },
+  {
+    "key": "【208.1-04】",
+    "topic": "208",
+    "stem": "ApacheのMPMが同時に処理できるリクエスト数の上限を調整したい。直接関係するディレクティブはどれか。",
+    "options": [
+      "KeepAliveTimeout",
+      "DirectoryIndex",
+      "ServerName",
+      "MaxRequestWorkers"
+    ],
+    "correct": "D",
+    "feedback": "MaxRequestWorkers は同時に処理できるリクエスト数を制限する。上限到達後の接続は通常キューで待つため、応答遅延の調査で確認する値になる。"
+  },
+  {
+    "key": "【208.2-01】",
+    "topic": "208",
+    "stem": "社内Webサイトの証明書をCAに申請する。サーバー上に秘密鍵がすでにある場合、CAに提出するファイルは何か。また、秘密鍵はどこで管理するか。",
+    "options": [
+      "暗号化済みのセッション鍵を提出する。",
+      "CSR（証明書署名要求）を提出し、秘密鍵はサーバー側で厳重に保管する。",
+      "サーバーの秘密鍵を提出してCAに保管する。",
+      "CAのルート秘密鍵をWebサーバーに配置する。"
+    ],
+    "correct": "B",
+    "feedback": "CSRには公開鍵と申請情報が含まれ、対応する秘密鍵で署名される。CAは秘密鍵を受け取らずに証明書を発行できる。"
+  },
+  {
+    "key": "【208.2-02】",
+    "topic": "208",
+    "stem": "Apache 2.4.8以降でHTTPSを設定した。サーバー証明書だけを配信したところ、一部クライアントが中間CAを見つけられない。SSLCertificateFile が参照するPEMに証明書をどう並べるか。",
+    "options": [
+      "中間CAをすべて省いてルートCAだけを入れる。",
+      "先頭にサーバー証明書を置き、続いて発行元の中間CA証明書を上位に向かって並べる。",
+      "中間CA証明書を先頭にしサーバー証明書を最後にする。",
+      "秘密鍵だけを先頭に置く。"
+    ],
+    "correct": "B",
+    "feedback": "このバージョンのApacheは同じファイルから中間証明書も送信できる。信頼の起点となるルートCAは通常クライアントが保持する。"
+  },
+  {
+    "key": "【208.2-03】",
+    "topic": "208",
+    "stem": "同じIPの443番ポートで api.example.test と shop.example.test に別々の証明書を使う。HTTPのHostヘッダーを読む前にサーバーが証明書を選べる理由は何か。",
+    "options": [
+      "TLSより先にHTTPのHostヘッダーを読めるため。",
+      "DNSのTTLから証明書を選ぶため。",
+      "クライアントがTLSのClientHelloでSNI拡張を使い、接続先のホスト名を通知するため。",
+      "443番の番号自体がドメイン名を含むため。"
+    ],
+    "correct": "C",
+    "feedback": "TLSのハンドシェイクはHTTPリクエストより先に進む。ApacheはSNIに含まれる名前から該当する仮想ホストの証明書を選択できる。"
+  },
+  {
+    "key": "【208.3-01】",
+    "topic": "208",
+    "stem": "Squidの規則が次の順で並んでいる。ほかの規則はない。office に属する端末からのリクエストが拒否される理由と修正方法を選べ。\nhttp_access deny all\nhttp_access allow office",
+    "options": [
+      "office の名前を大文字にする。",
+      "Squidは下から判定するので deny all を先頭に置く。",
+      "先頭の deny all に一致するため。allow office を先に置き、deny all を最後に置く。",
+      "ルールの順序と関係なく最長一致が常に優先される。"
+    ],
+    "correct": "C",
+    "feedback": "Squidは http_access を上から評価し、最初に一致した規則を採用する。包括的な拒否を末尾に置けば、許可した端末だけが通る。"
+  },
+  {
+    "key": "【208.3-02】",
+    "topic": "208",
+    "stem": "Squidで送信元が 192.0.2.0/24 の端末群を office というACL名で定義したい。squid.conf に書くACL定義として適切な1行を選べ。",
+    "options": [
+      "acl office src 192.0.2.0/24",
+      "http_access office src 192.0.2.0/24",
+      "acl office dst 192.0.2.0/24",
+      "acl office port 192.0.2.0/24"
+    ],
+    "correct": "A",
+    "feedback": "src はリクエスト元のIPアドレスを条件にする。ACLの定義と、そのACLに対する http_access の許可・拒否は別の設定である。"
+  },
+  {
+    "key": "【208.4-01】",
+    "topic": "208",
+    "stem": "Nginxに次の設定がある。/app/orders?id=7 へのリクエストを受けたとき、バックエンドに渡るパスとクエリは何か。\nlocation /app/ {\n    proxy_pass http://127.0.0.1:9000/;\n}",
+    "options": [
+      "/app/?id=7",
+      "/app/orders?id=7",
+      "/orders",
+      "/orders?id=7"
+    ],
+    "correct": "D",
+    "feedback": "proxy_pass にURI部の / があるので、一致した /app/ が / に置き換わる。この設定では元のクエリ文字列も引き継がれる。"
+  },
+  {
+    "key": "【208.4-02】",
+    "topic": "208",
+    "stem": "Nginxで site.conf を編集した。配信中の接続をできるだけ維持しながら反映したい。設定の検査に成功したときだけ再読み込みするシェルコマンドは何か。",
+    "options": [
+      "nginx -t || nginx -s reload",
+      "nginx -v && nginx -s quit",
+      "nginx -s stop && nginx -t",
+      "nginx -t && nginx -s reload"
+    ],
+    "correct": "D",
+    "feedback": "-t は構文を検査し、参照するファイルを開けるかも確認する。reload では新しいワーカーが起動し、従来のワーカーは処理中の接続を終えて終了する。"
+  },
+  {
+    "key": "【209.1-01】",
+    "topic": "209",
+    "stem": "Sambaの共有で read only = no、valid users = @design と設定した。design所属でも書き込めず、共有先ディレクトリは root:root 所有、モード0755、追加ACLはない。作成操作を妨げる理由は何か。",
+    "options": [
+      "Sambaではグループ単位の許可を扱えないため。",
+      "valid users がUNIXグループの権限を常に上書きするため。",
+      "read only = no が書き込みを禁止するため。",
+      "実際のUNIXユーザーには共有先ディレクトリへの書き込み権がないため。"
+    ],
+    "correct": "D",
+    "feedback": "Samba側の書き込み許可と、ファイルシステム上の権限の両方が必要になる。0755で所有者以外が持つのは読み取りと探索の権限である。"
+  },
+  {
+    "key": "【209.1-02】",
+    "topic": "209",
+    "stem": "smb.conf の編集後、サービスに反映する前に、ファイルを解析して有効な共有定義を表示したい。対話待ちを省略するコマンドは何か。",
+    "options": [
+      "smbpasswd -a",
+      "nmblookup -A",
+      "smbstatus -s",
+      "testparm -s /etc/samba/smb.conf"
+    ],
+    "correct": "D",
+    "feedback": "testparm はSambaの設定を読み込み、解釈した内容を表示する。-s で表示前のEnter入力を省略できる。"
+  },
+  {
+    "key": "【209.1-03】",
+    "topic": "209",
+    "stem": "Sambaサーバー上で、現在どのクライアントが接続しており、どのファイルがロックされているか調べたい。適切なコマンドはどれか。",
+    "options": [
+      "mount.cifs",
+      "smbstatus",
+      "smbpasswd",
+      "testparm"
+    ],
+    "correct": "B",
+    "feedback": "smbstatus は実行中のセッション、共有への接続、ファイルロックを表示する。設定ファイルの検査とは別に、利用中の状態を確認できる。"
+  },
+  {
+    "key": "【209.1-04】",
+    "topic": "209",
+    "stem": "Linux端末から files.example.test の共有一覧を、利用者 aki としてSMBで取得したい。パスワードを引数に書かずに実行するコマンドは何か。",
+    "options": [
+      "smbclient -L files.example.test -U aki",
+      "showmount -e files.example.test",
+      "smbstatus -U aki",
+      "rpcinfo -p files.example.test"
+    ],
+    "correct": "A",
+    "feedback": "-L はサーバーのサービス一覧を要求し、-U はユーザー名を指定する。認証が必要な場合、通常はパスワードの入力を求められる。"
+  },
+  {
+    "key": "【209.1-05】",
+    "topic": "209",
+    "stem": "SambaをActive Directoryのメンバーとして運用するLinuxサーバーで、ドメインユーザーのSIDとローカルのUID/GIDの対応を扱うデーモンは何か。",
+    "options": [
+      "rpcbind",
+      "slapd",
+      "nmbd",
+      "winbindd"
+    ],
+    "correct": "D",
+    "feedback": "winbindd はドメインからユーザーやグループの情報を取得し、設定したidmapバックエンドを使ってSIDとUNIXの数値IDを対応付ける。"
+  },
+  {
+    "key": "【209.2-01】",
+    "topic": "209",
+    "stem": "NFSサーバーで /srv/docs を 192.0.2.0/24 に読み取り専用で公開したい。同期書き込み方針も明示する場合、/etc/exports の1行はどうなるか。",
+    "options": [
+      "/srv/docs 198.51.100.0/24(ro,sync)",
+      "/srv/docs 192.0.2.0/24(rw,sync)",
+      "/srv/docs 192.0.2.0/24(ro,async)",
+      "/srv/docs 192.0.2.0/24(ro,sync)"
+    ],
+    "correct": "D",
+    "feedback": "公開先の指定と丸括弧の間に空白を入れずにオプションを結び付ける。ro により対象クライアントからの書き込みを制限する。"
+  },
+  {
+    "key": "【209.2-02】",
+    "topic": "209",
+    "stem": "NFSで root_squash が有効なとき、クライアントのUID 0から届いたファイル操作はサーバー側でどのようなユーザーとして扱われるか。",
+    "options": [
+      "すべての一般利用者も必ずUID 0に変換される。",
+      "クライアントのホスト名をUIDとして使う。",
+      "常にサーバーのUID 0のまま実行される。",
+      "通常は匿名ユーザーのUID/GIDにマッピングされる。"
+    ],
+    "correct": "D",
+    "feedback": "クライアント側のroot権限がそのままサーバーのroot権限として働くのを防ぐ。匿名ユーザーに適用される権限の範囲で操作できる。"
+  },
+  {
+    "key": "【209.2-03】",
+    "topic": "209",
+    "stem": "/etc/exports を編集したあと、NFSサーバーを再起動せず設定を再適用し、続いて公開ディレクトリと有効なオプションを表示する2つのコマンドは何か。",
+    "options": [
+      "showmount -a で再適用し mount -a で表示する。",
+      "rpcinfo -p と nfsstat -c で再適用する。",
+      "exportfs -v だけで設定を再適用する。",
+      "exportfs -ra で再適用し、exportfs -v で確認する。"
+    ],
+    "correct": "D",
+    "feedback": "-r は設定とエクスポート表を同期し、-a は全対象を扱う。-v による一覧で、どのクライアントにどの条件で公開したかを確認できる。"
+  },
+  {
+    "key": "【210.1-01】",
+    "topic": "210",
+    "stem": "ISC DHCPのサーバーが別のネットワークにあり、IPv4端末のDHCPDISCOVERが届かない。各端末側のネットワークに何を配置すれば、1台のサーバーからアドレスを配れるか。",
+    "options": [
+      "同一サブネット内に権威DNSだけを置く。",
+      "DHCPサーバーの逆引きゾーンを追加する。",
+      "DHCPリレーエージェントを配置する。ルーターのDHCPリレー機能でもよい。",
+      "各端末のMTUだけを小さくする。"
+    ],
+    "correct": "C",
+    "feedback": "初回のDHCPDISCOVERはブロードキャストで送られる。リレーが要求をサーバーへ転送し、サーバーはリレーから渡された情報を使って割り当て元のサブネットを判断する。"
+  },
+  {
+    "key": "【210.1-02】",
+    "topic": "210",
+    "stem": "ISC DHCPの動的配布範囲は 192.0.2.100～192.0.2.150 である。同じ /24 にあるプリンターに 192.0.2.30 を予約したい。既知のMACアドレスと予約IPを host 宣言内で関連付ける2つの指定は何か。",
+    "options": [
+      "domain-name-servers にMACアドレスを書く。",
+      "range にプリンターのホスト名だけを指定する。",
+      "hardware ethernet にMACアドレスを、fixed-address に 192.0.2.30 を指定する。",
+      "option routers にプリンターの固定IPを書く。"
+    ],
+    "correct": "C",
+    "feedback": "サーバーは照合した端末に予約IPを提示する。予約IPを動的な range の外に置くと、別端末への動的割り当てとの競合を防げる。"
+  },
+  {
+    "key": "【210.2-01】",
+    "topic": "210",
+    "stem": "Linux-PAMのauthスタックで最初の required モジュールが失敗し、続く required モジュールは成功した。この2行だけの場合、認証の結果はどうなるか。",
+    "options": [
+      "後続の成功で全体が成功になる。",
+      "後続モジュールも評価されるが、最終結果は失敗になる。",
+      "最初の失敗で後続は必ず実行されない。",
+      "required は結果に影響しない。"
+    ],
+    "correct": "B",
+    "feedback": "required はそのモジュールの成功を必須とする。通常、失敗してもそこで処理を打ち切らず、残りのスタックを評価する。"
+  },
+  {
+    "key": "【210.2-02】",
+    "topic": "210",
+    "stem": "SSHログイン時に /etc/security/limits.conf のファイル記述子数制限を適用したい。PAMを使う構成で、session スタックに組み込むモジュールはどれか。",
+    "options": [
+      "pam_unix.so",
+      "pam_limits.so",
+      "pam_listfile.so",
+      "pam_deny.so"
+    ],
+    "correct": "B",
+    "feedback": "pam_limits はセッションの開始時に資源制限を設定する。適用の確認は、設定を読み込んだ後に新しく開いたセッションで行う。"
+  },
+  {
+    "key": "【210.2-03】",
+    "topic": "210",
+    "stem": "ディレクトリに登録された利用者をLinuxで認証するため、SSSDの設定が完了している。PAMからSSSDに認証処理を渡すモジュール名は何か。",
+    "options": [
+      "pam_sss.so",
+      "pam_unix.so",
+      "pam_motd.so",
+      "pam_limits.so"
+    ],
+    "correct": "A",
+    "feedback": "pam_sss はPAMとSSSDを接続する。ユーザー名やUIDの検索に使うNSSと、パスワードなどで本人確認するPAMは役割が異なる。"
+  },
+  {
+    "key": "【210.3-01】",
+    "topic": "210",
+    "stem": "LDAPサーバー ldap.example.test のTLS証明書は信頼済みで、匿名検索が許可されている。LDAPSで ou=People,dc=example,dc=test 以下の uid=mika に一致するエントリの mail 属性を検索するコマンドを示せ。",
+    "options": [
+      "slapindex でリモート検索を行う。",
+      "ldapsearch -x -H ldaps://ldap.example.test -b 'ou=People,dc=example,dc=test' '(uid=mika)' mail",
+      "ldapadd でフィルターを評価する。",
+      "ldapwhoami でサブツリー全体を検索する。"
+    ],
+    "correct": "B",
+    "feedback": "-H で接続先URI、-b で検索の起点を指定する。フィルターの後ろに属性名を置くと、出力する属性を絞れる。"
+  },
+  {
+    "key": "【210.3-02】",
+    "topic": "210",
+    "stem": "新規エントリを記述した staff.ldif を稼働中のLDAPに追加したい。接続先は ldaps://ldap.example.test、更新用DNは cn=editor,dc=example,dc=test とする。パスワードを対話入力するコマンドは何か。",
+    "options": [
+      "ldapsearch で staff.ldif を表示する。",
+      "slaptest を実行して稼働中のLDAPに追加する。",
+      "ldapdelete で新規エントリのDNを指定する。",
+      "ldapadd -x -H ldaps://ldap.example.test -D 'cn=editor,dc=example,dc=test' -W -f staff.ldif"
+    ],
+    "correct": "D",
+    "feedback": "ldapadd はサーバーに追加操作を要求するクライアントである。-D は認証に使うDN、-W はパスワードの入力要求、-f はLDIFファイルを指定する。"
+  },
+  {
+    "key": "【210.4-01】",
+    "topic": "210",
+    "stem": "OpenLDAPが動的設定を使用している。設定をLDIFで変更する際、設定ディレクトリ中の生成ファイルを直接書き換える代わりに、LDAP操作で対象にする設定ツリーのDNは何か。",
+    "options": [
+      "cn=schema,dc=example",
+      "ou=People",
+      "cn=config",
+      "dc=local"
+    ],
+    "correct": "C",
+    "feedback": "slapdは cn=config 以下のエントリとして設定を公開する。管理権限で ldapmodify を使えば、スキーマや設定値の検査を受けながら更新できる。"
+  },
+  {
+    "key": "【210.4-02】",
+    "topic": "210",
+    "stem": "「uid=sora,ou=People,dc=example,dc=test」というDNで、エントリ自身を親の直下で識別する相対識別名（RDN）はどれか。",
+    "options": [
+      "ou=People",
+      "uid=sora",
+      "dc=test",
+      "dc=example"
+    ],
+    "correct": "B",
+    "feedback": "DNはエントリのRDNに上位のDNを順に連ねたもの。この場合、親のDNは ou=People,dc=example,dc=test である。"
+  },
+  {
+    "key": "【210.4-03】",
+    "topic": "210",
+    "stem": "LDAPエントリの mail 属性の値を1つの新しい値で置き換えたい。ldapmodify に渡すLDIFで、dn 行に続く変更種別と属性操作をどう書くか。新しいアドレスは team@example.test とする。",
+    "options": [
+      "changetype: modrdn で mail をRDNにする。",
+      "changetype: add で同じDNの新規エントリを作る。",
+      "changetype: modify\nreplace: mail\nmail: team@example.test\n-",
+      "changetype: delete でエントリ全体を指定する。"
+    ],
+    "correct": "C",
+    "feedback": "modify は既存エントリの変更、replace は指定した属性の値の置き換えを指示する。単独のハイフンの行でこの変更操作を閉じる。"
+  },
+  {
+    "key": "【210.4-04】",
+    "topic": "210",
+    "stem": "OpenLDAPのデータベース管理ツールで、ローカルの対象データベースをLDIFとして書き出すものはどれか。",
+    "options": [
+      "slaptest",
+      "slapcat",
+      "ldapwhoami",
+      "slapindex"
+    ],
+    "correct": "B",
+    "feedback": "slapcat はバックエンドのエントリをLDIFで出力する。復元用のバックアップでは、データと cn=config をどちらも保存するかなど、対象データベースを明確にする。"
+  },
+  {
+    "key": "【211.1-01】",
+    "topic": "211",
+    "stem": "Postfixの配送キューに滞留したメールの件数と、延期中の配送理由を一覧で調べたい。設定を変更せずに使えるコマンドは何か。",
+    "options": [
+      "postconf -n",
+      "postfix check",
+      "newaliases",
+      "postqueue -p（互換コマンドの mailq でも可）。"
+    ],
+    "correct": "D",
+    "feedback": "キューID、送信元、未配送の宛先などを確認できる。配送を延期した理由が表示される場合は、名前解決・接続・相手側の一時拒否などを切り分けられる。"
+  },
+  {
+    "key": "【211.1-02】",
+    "topic": "211",
+    "stem": "Postfixで部門用ドメインの受信アドレスを別ドメインの実在する宛先へ変換したい。部門用ドメインではローカルメールボックスを作らない。部門用ドメインの指定と、アドレスの変換表の指定には、main.cf のどの2つのパラメーターを使うか。",
+    "options": [
+      "queue_directory と mail_owner。",
+      "smtp_banner と myhostname。",
+      "mynetworks と inet_interfaces。",
+      "virtual_alias_domains と virtual_alias_maps。"
+    ],
+    "correct": "D",
+    "feedback": "virtual_alias_domains で仮想エイリアスドメインを宣言し、virtual_alias_maps で宛先アドレスの変換表を指定する。このドメインをローカル配送用の mydestination にも重ねて登録しない。"
+  },
+  {
+    "key": "【211.1-03】",
+    "topic": "211",
+    "stem": "Postfixで、ローカルから送る外部宛てメールを常に中継ホスト smtp.example.test の25番へ渡したい。このホスト名自体のMX検索は不要である。main.cf の設定として適切な1行を選べ。",
+    "options": [
+      "myhostname = smtp.example.test",
+      "mydestination = smtp.example.test",
+      "relayhost = [smtp.example.test]:25",
+      "inet_interfaces = smtp.example.test"
+    ],
+    "correct": "C",
+    "feedback": "relayhost は通常のリモート配送に使う次の中継先を指定する。角括弧で囲むと、その名前のMXを調べずに指定ホストのアドレスを解決する。"
+  },
+  {
+    "key": "【211.1-04】",
+    "topic": "211",
+    "stem": "PostfixのSMTPクライアントが外部の中継先と通信する際にTLSを必須にしたい。メール受信用の設定と取り違えないように、設定名と値を選べ。接続先の証明書検証の強制は今回の要件に含めない。",
+    "options": [
+      "smtp_tls_security_level = none",
+      "smtpd_tls_security_level = encrypt",
+      "smtp_tls_security_level = may",
+      "smtp_tls_security_level = encrypt"
+    ],
+    "correct": "D",
+    "feedback": "smtp_ は送信側のSMTPクライアントを表し、smtpd_ は受信側デーモンを表す。encrypt はTLSを確立できない場合に平文へ切り替えず、配送を保留する。"
+  },
+  {
+    "key": "【211.2-01】",
+    "topic": "211",
+    "stem": "Sieveに次の規則がある。指定フォルダーは作成済みである。件名が「[CI] build finished」のメールはどこに保存され、その後の規則は評価されるか。\nrequire \"fileinto\";\nif header :contains \"Subject\" \"[CI]\" {\n  fileinto \"Build\";\n  stop;\n}",
+    "options": [
+      "後続規則が必ずBuildへの保存を取り消す。",
+      "Trashだけに保存される。",
+      "Build フォルダーに保存され、後続の規則は評価されない。",
+      "Inboxだけに保存される。"
+    ],
+    "correct": "C",
+    "feedback": "header :contains は指定したヘッダーを部分一致で検査する。fileinto で保存先を指示し、stop でスクリプトの実行を終える。"
+  },
+  {
+    "key": "【211.2-02】",
+    "topic": "211",
+    "stem": "Sieveで、判定条件に一致したメールを通常の受信箱に明示的に残したい。使うアクションはどれか。",
+    "options": [
+      "discard",
+      "keep",
+      "reject",
+      "redirect"
+    ],
+    "correct": "B",
+    "feedback": "keep は通常の配送先にメールを保存するアクションである。discard は配送せず破棄し、redirect は指定アドレスへの転送を要求する。"
+  },
+  {
+    "key": "【211.3-01】",
+    "topic": "211",
+    "stem": "Dovecotの設定を引き継いだ。既定値も含む長い一覧ではなく、実際に読み込まれた既定値と異なる設定を表示するコマンドは何か。",
+    "options": [
+      "doveconf -a",
+      "dovecot --version",
+      "doveconf -n",
+      "doveadm who"
+    ],
+    "correct": "C",
+    "feedback": "-n は既定値以外の設定を表示する。複数ファイルに分かれた設定でも、Dovecotがどのように解釈したかをまとめて確認できる。"
+  },
+  {
+    "key": "【211.3-02】",
+    "topic": "211",
+    "stem": "PCとスマートフォンの両方で、サーバー上のメールフォルダーと既読状態を同期したい。Dovecotが提供するIMAPとPOP3のどちらが適するか。接続直後からTLSを使う場合の標準ポートも選べ。",
+    "options": [
+      "IMAP。暗黙的TLSの標準ポートは TCP 993。",
+      "SMTP、TCP 465。",
+      "IMAP、TCP 995。",
+      "POP3、TCP 110。"
+    ],
+    "correct": "A",
+    "feedback": "IMAPはサーバー上のフォルダーとメッセージのフラグを管理できるため、複数端末での同期に向く。POP3は主にメールを取り出すためのプロトコルである。"
+  },
+  {
+    "key": "【212.1-01】",
+    "topic": "212",
+    "stem": "Linuxルーターで、経路とフィルターの設定は正しいが、sysctl net.ipv4.ip_forward が0を返した。この値の意味と、IPv4の中継に必要な値は何か。",
+    "options": [
+      "0なら転送は有効で、1にすると無効になる。",
+      "値はIPv6にだけ影響する。",
+      "0 はIPv4転送が無効であることを示す。中継には 1 を設定する。",
+      "0はDNS中継だけを無効にする。"
+    ],
+    "correct": "C",
+    "feedback": "ローカル宛てのパケットを受けられても、別インターフェースへの転送にはカーネルの転送機能が必要になる。永続化する場合はsysctlの設定ファイルにも指定する。"
+  },
+  {
+    "key": "【212.1-02】",
+    "topic": "212",
+    "stem": "iptablesのfilterテーブルで、LAN端末からルーターを経由して別ネットワークへ向かうパケットを検査する組み込みチェーンはどれか。",
+    "options": [
+      "INPUT",
+      "FORWARD",
+      "OUTPUT",
+      "POSTROUTING"
+    ],
+    "correct": "B",
+    "feedback": "INPUT はルーター自身への配送、OUTPUT はルーター上で生成したパケットを扱う。FORWARD は中継するパケットを扱う。"
+  },
+  {
+    "key": "【212.1-03】",
+    "topic": "212",
+    "stem": "インターネット接続側のIPv4アドレスが動的に変わるルーターで、LANの送信元アドレスをその時点の外側アドレスに変換したい。iptablesのnatテーブルで用いるチェーンとターゲットは何か。",
+    "options": [
+      "OUTPUT の DROP。",
+      "POSTROUTING チェーンの MASQUERADE ターゲット。",
+      "PREROUTING の REDIRECT。",
+      "INPUT の DNAT。"
+    ],
+    "correct": "B",
+    "feedback": "出力時点で選ばれたインターフェースのアドレスを送信元として使う仕組みである。固定した変換アドレスを明示する場合はSNATも使える。"
+  },
+  {
+    "key": "【212.2-01】",
+    "topic": "212",
+    "stem": "FTPの制御接続は確立したが一覧表示時のデータ接続で問題が起きた。パッシブモードでは、データ接続を開始するのはどちら側か。",
+    "options": [
+      "制御接続をそのままデータ接続として共有する。",
+      "クライアント側。サーバーが通知した待受ポートへクライアントから接続する。",
+      "DNSサーバーが転送元へ接続する。",
+      "サーバーが端末の待受ポートに接続する。"
+    ],
+    "correct": "B",
+    "feedback": "FTPは制御とデータに別の接続を使う。パッシブモードではサーバー側のデータ用ポート範囲とファイアウォールの許可範囲をそろえる必要がある。"
+  },
+  {
+    "key": "【212.2-02】",
+    "topic": "212",
+    "stem": "vsftpdで匿名ユーザーに既存ファイルのダウンロードだけを許可する専用サーバーを作る。全ユーザーのFTP書き込み操作を無効にするディレクティブと値は何か。",
+    "options": [
+      "download_enable=NO",
+      "anonymous_enable=NO",
+      "write_enable=NO",
+      "write_enable=YES"
+    ],
+    "correct": "C",
+    "feedback": "この指定はアップロードや削除、ディレクトリ作成など、ファイルシステムを変更するFTPコマンドを制限する。匿名ログインの許可は anonymous_enable で別に指定する。"
+  },
+  {
+    "key": "【212.3-01】",
+    "topic": "212",
+    "stem": "OpenSSHでグループ sshusers に属する利用者だけにSSHログインを許可したい。ほかのユーザー・グループ制限がないとき、sshd_config に書く1行は何か。",
+    "options": [
+      "AllowGroups sshusers",
+      "DenyGroups sshusers",
+      "AllowTcpForwarding yes",
+      "AllowUsers sshusers"
+    ],
+    "correct": "A",
+    "feedback": "利用者のプライマリグループまたは補助グループが条件に一致することを要求する。参加しているだけで認証が完了するわけではなく、許可された認証方式での本人確認も必要になる。"
+  },
+  {
+    "key": "【212.3-02】",
+    "topic": "212",
+    "stem": "sshd_config の変更に誤りがあると唯一の管理経路が失われる。現在のSSH接続を開いたまま、反映前と反映後にそれぞれ何を確認するか。",
+    "options": [
+      "既存接続を先に閉じ、構文はログイン後に確認する。",
+      "反映前に sshd -t で設定を検査し、再読み込み後は別の新規SSH接続で管理ユーザーのログインを確認する。",
+      "既存接続が継続すれば新規ログインも成功すると判断する。",
+      "ssh -V の出力だけで設定の正しさを判断する。"
+    ],
+    "correct": "B",
+    "feedback": "構文・鍵の検査に通っても、許可ユーザーや認証方式の条件で新規ログインに失敗する場合がある。既存接続を保持しておけば設定を修正できる。"
+  },
+  {
+    "key": "【212.3-03】",
+    "topic": "212",
+    "stem": "秘密鍵によるログインも含め、SSH経由のroot直接ログインを禁止したい。sshd_config のディレクティブと値は何か。",
+    "options": [
+      "PasswordAuthentication no",
+      "PubkeyAuthentication no",
+      "PermitRootLogin prohibit-password",
+      "PermitRootLogin no"
+    ],
+    "correct": "D",
+    "feedback": "no はrootユーザーの直接ログインを禁止する。prohibit-password はrootのパスワード認証などを無効化するが、公開鍵認証を許す場合がある。"
+  },
+  {
+    "key": "【212.3-04】",
+    "topic": "212",
+    "stem": "作業端末で ssh archive と入力した際に、backup.example.test の2222番へユーザー backup で接続したい。~/.ssh/config に書く設定を示せ。",
+    "options": [
+      "Host archive、Port 22、User root。",
+      "Host backup、HostName archive、Port 22。",
+      "Host archive\n    HostName backup.example.test\n    Port 2222\n    User backup",
+      "HostName archive、User 2222、Port backup。"
+    ],
+    "correct": "C",
+    "feedback": "Host はコマンドで指定する別名と照合する。HostName は実際の接続先を、Port と User はこの接続先で使用するポートとアカウントを設定する。"
+  },
+  {
+    "key": "【212.4-01】",
+    "topic": "212",
+    "stem": "Fail2banで、特定サービスの失敗ログの照合規則、失敗回数、監視期間、遮断時の処理を組み合わせて有効にする設定単位は何か。",
+    "options": [
+      "jail（ジェイル）。",
+      "filter単体。",
+      "バックエンドのログファイル名。",
+      "action単体。"
+    ],
+    "correct": "A",
+    "feedback": "jail はログの取得先、filter、action、maxretry や findtime などの条件を結び付ける。サービス別に検知条件と一時的な遮断方針を調整できる。"
+  },
+  {
+    "key": "【212.4-02】",
+    "topic": "212",
+    "stem": "パケットを監視してルールに一致する通信の警告を出すネットワーク型IDSとして使えるものはどれか。",
+    "options": [
+      "Dovecot",
+      "rpcbind",
+      "Snort",
+      "chronyd"
+    ],
+    "correct": "C",
+    "feedback": "Snortは通信を検査して検知ルールに応じたイベントを記録できる。監視モードでの警告と、インライン配置での遮断は動作条件が異なる。"
+  },
+  {
+    "key": "【212.4-03】",
+    "topic": "212",
+    "stem": "ディストリビューターが、上流と同じバージョン番号のパッケージにセキュリティ修正をバックポートしたという。自分のサーバーが修正済みか、何と何を照合すればよいか。",
+    "options": [
+      "対象ディストリビューションのセキュリティアドバイザリーが示す修正版と、インストール済みパッケージのリリース番号を含む完全なバージョンを照合する。",
+      "上流のメジャー番号だけを比較する。",
+      "実行ファイルの更新時刻だけを比較する。",
+      "サービスのプロセス番号を比較する。"
+    ],
+    "correct": "A",
+    "feedback": "バックポートでは上流のバージョン部分を保ったまま配布元のリビジョンが更新されることがある。OSのリリースと配布系列を合わせて比較する。"
+  },
+  {
+    "key": "【212.5-01】",
+    "topic": "212",
+    "stem": "OpenVPNで2拠点の異なるIPサブネットをルーティングで接続する。Ethernetブロードキャストを拠点間に流す必要はない。dev tun と dev tap のどちらが適するか。",
+    "options": [
+      "dev lo",
+      "dev tap",
+      "dev tun",
+      "dev eth0"
+    ],
+    "correct": "C",
+    "feedback": "TUNはIPパケットを扱うレイヤー3の仮想デバイスで、拠点間ルーティングに適する。TAPはEthernetフレームを扱い、ブリッジ接続にも用いられる。"
+  },
+  {
+    "key": "【212.5-02】",
+    "topic": "212",
+    "stem": "証明書認証のOpenVPNで、退職者1人のクライアント証明書だけを無効にしたい。CAやほかの人の証明書は使い続ける。どの情報を更新し、サーバーは何を検査するか。",
+    "options": [
+      "全クライアントに同じ新しい証明書を配る。",
+      "対象証明書を失効させ、更新した証明書失効リスト（CRL）をサーバーに配置する。サーバーは crl-verify で接続時にCRLを検査する。",
+      "CAの公開証明書をサーバーから削除する。",
+      "クライアント証明書のファイル名だけを変える。"
+    ],
+    "correct": "B",
+    "feedback": "有効なCA署名があっても、失効リストに載った証明書は以後の認証で拒否できる。利用者ごとに別の証明書を発行しておくと個別に失効させられる。"
+  },
+  {
+    "key": "journey/dns/dns-components/dns-components-recursive-role",
+    "topic": "207",
+    "stem": "recursive resolver は stub client のために何をしますか？",
+    "options": [
+      "キャッシュとほかの name server を使って、最終的な DNS 結果を取得する。",
+      "名前が返るたびにクライアントの IP アドレスを更新する。",
+      "パケット経路上の全ネットワークルーターを置き換える。",
+      "キャッシュした全レコードの authoritative server になる。"
+    ],
+    "correct": "A",
+    "feedback": "クライアントは複数段階の検索作業を recursive service に委ねます。"
+  },
+  {
+    "key": "journey/dns/dns-components/dns-components-authoritative-role",
+    "topic": "207",
+    "stem": "サーバーがある zone に対して authoritative になる条件は何ですか？",
+    "options": [
+      "一度の ping に最速で応答したこと。",
+      "関連する委任と設定の下で、その zone データを提供すること。",
+      "一度だけ公開 resolver 経由でその zone を問い合わせたこと。",
+      "そのドメイン名と同じホスト名が /etc/hosts にあること。"
+    ],
+    "correct": "B",
+    "feedback": "権威は DNS の委任とサーバーに読み込まれた zone から生じ、キャッシュコピーの所有からは生じません。"
+  },
+  {
+    "key": "journey/dns/dns-components/dns-components-zone-meaning",
+    "topic": "207",
+    "stem": "DNS zone とは何ですか？",
+    "options": [
+      "一つのネットワークインターフェースに付けられた VLAN の番号。",
+      "VLAN で識別される Ethernet ブロードキャストドメイン。",
+      "すべてのクライアントに必須の単一テキストファイル。",
+      "管理上サービスを提供する名前空間の一部分。"
+    ],
+    "correct": "D",
+    "feedback": "保存先の実装にかかわらず、レコードと委任を含められます。"
+  },
+  {
+    "key": "journey/dns/dns-components/dns-components-mx-type",
+    "topic": "207",
+    "stem": "mail exchanger の優先度とホスト名を公開するレコード型はどれですか？",
+    "options": [
+      "NS",
+      "MX",
+      "A",
+      "CAA"
+    ],
+    "correct": "B",
+    "feedback": "MX の RDATA には優先度と mail exchanger 名が含まれます。"
+  },
+  {
+    "key": "journey/dns/dns-components/dns-components-lower-ttl-timing",
+    "topic": "207",
+    "stem": "計画したアドレス変更より十分前に DNS TTL を下げるのはなぜですか？",
+    "options": [
+      "変更後のアドレスを使う TCP 接続の寿命も TTL で決まるから。",
+      "TTL がサーバーの Ethernet MTU を変更するから。",
+      "低い TTL によって新しいアプリケーションの正常性が保証されるから。",
+      "古い長い TTL で学習したレコードが、既存キャッシュから期限切れになる時間が必要だから。"
+    ],
+    "correct": "D",
+    "feedback": "権威データを変更しても、すでにキャッシュされたレコードの残り時間を遡って短縮することはできません。"
+  },
+  {
+    "key": "journey/dns/dns-process/dns-process-cache-first",
+    "topic": "207",
+    "stem": "recursive resolver が問い合わせ時に authoritative server へ一切接続しない場合があるのはなぜですか？",
+    "options": [
+      "authoritative server がクライアントからの Ethernet フレームしか受け付けないから。",
+      "まだ有効な回答をキャッシュしているから。",
+      "問い合わせ先の UDP ポート番号から IP アドレスを算出できるから。",
+      "DNS では、すべての問い合わせがまずローカルで失敗する必要があるから。"
+    ],
+    "correct": "B",
+    "feedback": "キャッシュにより、レコードの有効期間が切れるまで階層探索を繰り返さずに済みます。"
+  },
+  {
+    "key": "journey/dns/dns-process/dns-process-root-response",
+    "topic": "207",
+    "stem": "キャッシュにない www.example.com の検索に、root server は通常何を返しますか？",
+    "options": [
+      "対象 Web サーバーの TLS 証明書を返す。",
+      "www.example.com でホストされる Web ページ。",
+      "com top-level-domain server への referral。",
+      "宛先の Ethernet MAC アドレス。"
+    ],
+    "correct": "C",
+    "feedback": "root に全ホストの最終レコードを保存せず、階層に沿って責任を委任します。"
+  },
+  {
+    "key": "journey/dns/dns-process/dns-process-glue-purpose",
+    "topic": "207",
+    "stem": "DNS glue はどの問題の解決に役立ちますか？",
+    "options": [
+      "最速の Ethernet スイッチポートを選ぶこと。",
+      "循環的な名前解決をせず、bailiwick 内のサーバーへ到達すること。",
+      "名前解決に使う UDP のポート番号を再帰的に決めること。",
+      "DNS 解決後に HTTP ペイロードを暗号化すること。"
+    ],
+    "correct": "B",
+    "feedback": "親側が、子 zone 内に名前を持つサーバーへ接続するために必要なアドレスデータを提供します。"
+  },
+  {
+    "key": "journey/dns/dns-process/dns-process-nxdomain-meaning",
+    "topic": "207",
+    "stem": "NXDOMAIN は何を報告しますか？",
+    "options": [
+      "その名前のサーバーで HTTP の要求が拒否されたこと。",
+      "名前は存在し、常に空の A レコードを持つ。",
+      "resolver が Ethernet フレームの最大サイズへ達した。",
+      "authoritative な結果によれば、問い合わせたドメイン名が存在しない。"
+    ],
+    "correct": "D",
+    "feedback": "名前は存在するが要求したレコード型だけがない場合とは異なります。"
+  },
+  {
+    "key": "journey/dns/dns-process/dns-process-dnssec-limit",
+    "topic": "207",
+    "stem": "DNSSEC の検証が提供しないものはどれですか？",
+    "options": [
+      "署名された存在しないデータに対する authenticated denial。",
+      "署名されたレコードが検証中に変更されていないことを確認する機能。",
+      "DNS の問い合わせと応答の機密性。",
+      "署名済み DNS データの完全性と origin authentication。"
+    ],
+    "correct": "C",
+    "feedback": "暗号化には DoT や DoH など、別の保護された DNS トランスポートが必要です。"
+  },
+  {
+    "key": "journey/dns/dns-setup/dns-setup-authoritative-role",
+    "topic": "207",
+    "stem": "自身が提供する zone の決定的なレコードを公開する役割はどれですか？",
+    "options": [
+      "Ethernet switch。",
+      "DHCP リレー。",
+      "Authoritative DNS server。",
+      "任意のクライアント問い合わせへ答える recursive resolver。"
+    ],
+    "correct": "C",
+    "feedback": "任意の名前を再帰的に探すのではなく、設定された zone の権威データから応答します。"
+  },
+  {
+    "key": "journey/dns/dns-setup/dns-setup-open-recursion",
+    "topic": "207",
+    "stem": "recursive 問い合わせを許可済みクライアントへ制限するのはなぜですか？",
+    "options": [
+      "recursive DNS はどのレコードもキャッシュできないから。",
+      "authoritative delegation により、全ユーザーが root になる必要があるから。",
+      "open recursion が増幅攻撃やリソース消費に悪用されるから。",
+      "再帰問い合わせを受けると権威ゾーンの serial が毎回増えるから。"
+    ],
+    "correct": "C",
+    "feedback": "アクセス制御によって、resolver が公開攻撃基盤として使われる危険を減らせます。"
+  },
+  {
+    "key": "journey/dns/dns-setup/dns-setup-zone-validation-limit",
+    "topic": "207",
+    "stem": "zone の構文検査に成功しても証明できないものはどれですか？",
+    "options": [
+      "委任とエンドツーエンドの authoritative answer が機能すること。",
+      "checker が zone text を解析できること。",
+      "ファイルにレコードの owner field があること。",
+      "その検査が受理したゾーンファイルの構文であること。"
+    ],
+    "correct": "A",
+    "feedback": "親側のデータ、サービスの有効化、ネットワークポリシー、実行時の読み込みは別々です。"
+  },
+  {
+    "key": "journey/dns/dns-setup/dns-setup-norecurse-test",
+    "topic": "207",
+    "stem": "authoritative server へ +norecurse で問い合わせるのはなぜですか？",
+    "options": [
+      "recursion を要求せず、authoritative answer をテストするため。",
+      "zone からすべてのレコードを削除するため。",
+      "DNS メッセージを強制的に TCP のみで送信するため。",
+      "すべての応答を HTTP 経由にするため。"
+    ],
+    "correct": "A",
+    "feedback": "zone service と recursive behavior を分離して確認できます。"
+  },
+  {
+    "key": "journey/dns/dns-setup/dns-setup-redundancy-verification",
+    "topic": "207",
+    "stem": "authoritative DNS の冗長性テストには何を含めるべきですか？",
+    "options": [
+      "同一のサーバーに対して localhost から1回だけ問い合わせる。",
+      "各サーバーへの問い合わせと、別サーバー停止時の動作テスト。",
+      "広告する全サーバーで一つのプロセスとディスクを共有すること。",
+      "全サーバーのホスト名が似ていることの確認だけ。"
+    ],
+    "correct": "B",
+    "feedback": "複数の NS レコードがあるだけでは、各独立サービスが到達可能で最新だとは証明できません。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-host-firewalls/linux-host-firewalls-match-trusted-network",
+    "topic": "212",
+    "stem": "どの新規接続が保守用のルールに一致しますか？",
+    "options": [
+      "192.0.2.44 から UDP ポート 22 への接続です。",
+      "192.0.2.44 から TCP ポート 22 への接続です。",
+      "192.0.2.44 から TCP ポート 443 への接続です。",
+      "198.51.100.8 から TCP ポート 22 への接続です。"
+    ],
+    "correct": "B",
+    "feedback": "宛先ポートと送信元の範囲がともに一致します。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-host-firewalls/linux-host-firewalls-allowed-but-failed",
+    "topic": "212",
+    "stem": "ルールではポート 443 を許可していますが、ホスト上でそのポートを待ち受けるプログラムが動いていません。何を確認しますか？",
+    "options": [
+      "クライアントが保守用 SSH を使うべきかどうかです。",
+      "公開 Web サービスが想定したポートで待ち受けているかどうかです。",
+      "対応するアクセスログを開かずにドメイン名の文字数だけを数える。",
+      "リクエストが保守ネットワークから来たかどうかです。"
+    ],
+    "correct": "B",
+    "feedback": "ファイアウォールで許可しても、サービスが待ち受けを開始するわけではありません。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-host-firewalls/linux-host-firewalls-verification-pair",
+    "topic": "212",
+    "stem": "想定した SSH の制限を確かめるには、どの二つのテストを行いますか？",
+    "options": [
+      "許可を得て、保守ネットワークの内側と外側からポート 22 を確認します。",
+      "同じ許可済みマシンから SSH 接続を 2 回試します。",
+      "保守ネットワークの内側からポート 80 と 443 のみを確認する。",
+      "ブラウザーから公開のトップページに 2 回アクセスします。"
+    ],
+    "correct": "A",
+    "feedback": "これらの接続で、許可と拒否の両方を確認できます。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-ssh-access/linux-ssh-access-unexpected-key",
+    "topic": "212",
+    "stem": "クライアントがサーバーのホスト鍵が変わったと表示しました。まず何を確認しますか？",
+    "options": [
+      "ログインできるまでいくつかのユーザー名を試します。",
+      "信頼できる情報源で、本来使われるはずの新しいホスト鍵を確認します。",
+      "保存済みのホスト鍵をすべて削除して先に進みます。",
+      "既存セッションで表示したディレクトリ一覧の順序を調べる。"
+    ],
+    "correct": "B",
+    "feedback": "その接続を信頼する前に、サーバーの識別情報を検証できます。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-ssh-access/linux-ssh-access-distinguish-keys",
+    "topic": "212",
+    "stem": "サーバーが ops のユーザー鍵を検証するとき、誰の認証を行っていますか？",
+    "options": [
+      "ホスト名を解決した DNS キャッシュです。",
+      "公開 Web ページの名前です。",
+      "ops としてログインしようとするクライアントです。",
+      "サーバーが自身の身元を証明しています。"
+    ],
+    "correct": "C",
+    "feedback": "ユーザー認証では、クライアントが使おうとしているアカウントを確認します。"
+  },
+  {
+    "key": "journey/linux-hardening/linux-ssh-access/linux-ssh-access-test-new-login",
+    "topic": "212",
+    "stem": "ポリシー変更後も既存のセッションは開いたままです。保守担当者が引き続きログインできることを、どう確認しますか？",
+    "options": [
+      "ping の応答だけを確認します。",
+      "以前のセッションが何もしていない状態で残っていることを確認します。",
+      "想定したアカウントと方法で、承認済みの新規 SSH セッションを開始します。",
+      "開いている接続上で一度 ls を実行する。"
+    ],
+    "correct": "C",
+    "feedback": "今後のログインに適用されるポリシーを直接確認できます。"
+  },
+  {
+    "key": "journey/network-basics/dhcp-overview/dhcp-relay-purpose",
+    "topic": "210",
+    "stem": "DHCP リレーによって何が可能になりますか？",
+    "options": [
+      "Ethernet スイッチが全 IP ルーターを置き換える。",
+      "別サブネットのクライアントが中央の DHCP サーバーへ到達する。",
+      "すべてのクライアントが方針なしで任意のアドレスを選ぶ。",
+      "DHCP サーバーのリースを権威 DNS サーバーの TTL と同期する。"
+    ],
+    "correct": "B",
+    "feedback": "リレーがルーティング境界を越えて DHCP 交換を転送し、クライアントネットワークを示します。"
+  },
+  {
+    "key": "journey/network-basics/dhcp-overview/dhcp-dora-order",
+    "topic": "210",
+    "stem": "最初の DHCPv4 の通常の順序はどれですか？",
+    "options": [
+      "OFFER、DISCOVER、ACK、REQUEST。",
+      "REQUEST、ACK、DISCOVER、OFFER。",
+      "DISCOVER、OFFER、REQUEST、ACK。",
+      "REQUEST、DISCOVER、ACK、OFFER。"
+    ],
+    "correct": "C",
+    "feedback": "探索、提示、選択、確定という順序です。"
+  },
+  {
+    "key": "journey/network-basics/dhcp-overview/dhcp-lease-expiration",
+    "topic": "210",
+    "stem": "正常に更新されなかった DHCP アドレスリースはどうなりますか？",
+    "options": [
+      "そのリースは何もしなくても恒久的な静的割り当てに変わる。",
+      "恒久的なハードウェア MAC アドレスになる。",
+      "最終的に期限切れになり、クライアントは有効として扱うのをやめる。",
+      "クライアントを権威 DNS ルートへ変換する。"
+    ],
+    "correct": "C",
+    "feedback": "リース方式により、サーバー方針の下でアドレスとオプションを回収・変更できます。"
+  },
+  {
+    "key": "journey/network-config/dhclient/dhclient-second-client-risk",
+    "topic": "210",
+    "stem": "すでに管理されているインターフェースで dhclient を起動すべきでないのはなぜですか？",
+    "options": [
+      "DHCP 要求を送るたびにローカルディスクが再フォーマットされるから。",
+      "二つのクライアントがアドレス、ルート、DNS、リースを巡って競合するから。",
+      "インターフェースの物理アドレスが起動ごとに同じ値になるから。",
+      "DHCP はループバックアドレスしか割り当てられないから。"
+    ],
+    "correct": "B",
+    "feedback": "通常、特定した一つの設定管理主体だけがインターフェースを整合させるべきです。"
+  },
+  {
+    "key": "journey/network-config/dhclient/dhclient-interface-operand",
+    "topic": "210",
+    "stem": "手動要求で enp1s0 を指定するのはなぜですか？",
+    "options": [
+      "リースを永続化するため。",
+      "DHCP に TCP ポート 1 を選ぶため。",
+      "目的のネットワークインターフェースだけを対象にするため。",
+      "DHCP サーバーへ通知するクライアントのタイムゾーンを指定するため。"
+    ],
+    "correct": "C",
+    "feedback": "対象を指定しないクライアント実行は、意図した以上のインターフェースを検討する場合があります。"
+  },
+  {
+    "key": "journey/network-config/dhclient/dhclient-release-effect",
+    "topic": "210",
+    "stem": "dhclient -r enp1s0 には、どのような運用上の危険がありますか？",
+    "options": [
+      "変更せず現在のリースを表示するだけ。",
+      "現在の DHCP 接続を失う可能性がある。",
+      "すべての DHCP サーバーから設定ファイルが消去される。",
+      "すべてのリースを無期限に更新する。"
+    ],
+    "correct": "B",
+    "feedback": "解放処理はリース状態を手放すため、リモートアクセスが切断される場合があります。"
+  },
+  {
+    "key": "journey/network-config/dhclient/dhclient-verify-state",
+    "topic": "210",
+    "stem": "リース取得後に検証すべきものはどれですか？",
+    "options": [
+      "アドレス、ルート、DNS、リース、アプリケーションの動作。",
+      "デスクトップの背景だけ。",
+      "アドレス文字列が表示されることだけ。",
+      "DHCP クライアント実行ファイルの更新日時だけ。"
+    ],
+    "correct": "A",
+    "feedback": "リースは相互に関連する複数の要素を設定するため、それらが連携して動く必要があります。"
+  },
+  {
+    "key": "journey/network-monitoring/network-monitoring-dns-logs/network-monitoring-dns-logs-lookup-name",
+    "topic": "207",
+    "stem": "要求された名前について IPv4 アドレスが返されたのはどの行ですか？",
+    "options": [
+      "クライアントが同じなので、両方の行です。",
+      "preview.example の問い合わせです。",
+      "site.example の問い合わせに先立つリゾルバー起動の行です。",
+      "site.example の問い合わせです。"
+    ],
+    "correct": "D",
+    "feedback": "この行の応答には IPv4 アドレスが含まれます。"
+  },
+  {
+    "key": "journey/network-monitoring/network-monitoring-dns-logs/network-monitoring-dns-logs-no-answer",
+    "topic": "207",
+    "stem": "DNS の行に NOERROR とありますが、応答にアドレスがありません。何を報告しますか？",
+    "options": [
+      "クライアントは確実に IPv4 アドレスを受け取りました。",
+      "プロトコルエラーはありませんでしたが、この行にアドレスは記録されていません。",
+      "NOERROR なので IPv4 アドレスが必ず一つ返ったと報告する。",
+      "サイトがブラウザーからの接続を確実に拒否しました。"
+    ],
+    "correct": "B",
+    "feedback": "結果と応答のフィールドは、それぞれ異なる情報を示します。"
+  },
+  {
+    "key": "journey/network-monitoring/network-monitoring-dns-logs/network-monitoring-dns-logs-dns-vs-flow",
+    "topic": "207",
+    "stem": "後でクライアントが返されたアドレスに接続したかを確認するには、どの記録が最適ですか？",
+    "options": [
+      "同じクライアントからの 2 回目の DNS 問い合わせです。",
+      "接続先が分かる、該当する接続記録またはフロー記録です。",
+      "DNS の応答だけを別の方法で表示したものです。",
+      "問い合わせ用の DNS サーバーの設定ファイルの更新日だけ。"
+    ],
+    "correct": "B",
+    "feedback": "名前解決とは別に、その後の通信を追えます。"
+  },
+  {
+    "key": "journey/network-sharing/nfs-network-file-share/nfs-showmount-limit",
+    "topic": "209",
+    "stem": "NFSv4 サーバーに対して showmount -e の結果が不完全になり得るのはなぜですか？",
+    "options": [
+      "一覧にあるすべての export を恒久的に無効化するから。",
+      "公開されていない可能性のある旧式の export 一覧プロトコルへ問い合わせるから。",
+      "NFSv4 はネットワーク上でエクスポートを一つしか扱えないから。",
+      "ローカル CPU の温度しか表示しないから。"
+    ],
+    "correct": "B",
+    "feedback": "NFSv4 は、その独立した一覧サービスを提供しなくても動作できます。"
+  },
+  {
+    "key": "journey/network-sharing/nfs-network-file-share/nfs-mount-operands",
+    "topic": "209",
+    "stem": "mount コマンド内の server.example.net:/srv/team は何ですか？",
+    "options": [
+      "インストールするクライアントパッケージ名。",
+      "サーバーと、export されたリモートパス。",
+      "リモート export を隠すローカルディレクトリ。",
+      "クライアントのローカルホームと、そのマウントオプション。"
+    ],
+    "correct": "B",
+    "feedback": "ホストとコロンに続くパスが NFS のコピー元を識別します。"
+  },
+  {
+    "key": "journey/network-sharing/nfs-network-file-share/nfs-name-versus-id",
+    "topic": "209",
+    "stem": "表示名が同じ二人のユーザーでも、NFS 権限が異なる場合があるのはなぜですか？",
+    "options": [
+      "NFS がすべてのファイルシステム権限を無視するから。",
+      "NFS 権限が数値 ID の対応付けに依存する場合があるから。",
+      "権限の判断でファイル名の文字数が使われるから。",
+      "マウントするたびにサーバーのアカウントデータベースを変更するから。"
+    ],
+    "correct": "B",
+    "feedback": "名前が一致するだけでは、クライアントとサーバーが同じ UID とグループを解決するとは限りません。"
+  },
+  {
+    "key": "journey/network-sharing/nfs-network-file-share/nfs-automount-benefit",
+    "topic": "209",
+    "stem": "NFS 共有をオンデマンドで automount する主な利点は何ですか？",
+    "options": [
+      "初期ブート時にサーバーが利用可能でなくてもよくなる。",
+      "サーバーの全ファイルシステムをローカルディスクへコピーする。",
+      "サーバー上のファイルをすべて事前に同期してオフライン共有にする。",
+      "すべてのクライアントへ export の root アクセスを与える。"
+    ],
+    "correct": "A",
+    "feedback": "起動初期を必ず止めるのではなく、アクセス時に接続が開始されます。"
+  },
+  {
+    "key": "journey/network-sharing/nfs-network-file-share/nfs-safe-unmount",
+    "topic": "209",
+    "stem": "通常の NFS アンマウント前に行うべきことはどれですか？",
+    "options": [
+      "サーバー上の export ディレクトリを削除する。",
+      "クライアントの全ネットワークインターフェースを無効にする。",
+      "使用中のプロセスを調べる前に、サーバーのエクスポート定義を書き換える。",
+      "共有を使うプロセスを調整し、重要な書き込みを終える。"
+    ],
+    "correct": "D",
+    "feedback": "利用中のファイルシステムをアプリケーションから取り除くと、I/O を中断したり作業を未完了にしたりする可能性があります。"
+  },
+  {
+    "key": "journey/network-sharing/samba/samba-two-permission-layers",
+    "topic": "209",
+    "stem": "Samba 共有を通じた書き込みを許可する必要があるものはどれですか？",
+    "options": [
+      "クライアント側の共有名の文字数だけ。",
+      "Samba のルールとファイルシステム権限の両方。",
+      "共有に表示されるコメントだけ。",
+      "クライアントのデスクトップ壁紙設定だけ。"
+    ],
+    "correct": "B",
+    "feedback": "要求はプロトコル層のルールとローカルファイルシステムの認可をどちらも通過する必要があります。"
+  },
+  {
+    "key": "journey/network-sharing/samba/samba-valid-users",
+    "topic": "209",
+    "stem": "valid users = @teamshare は何を表しますか？",
+    "options": [
+      "すべての匿名ネットワークユーザーへ書き込み権を与える。",
+      "サーバーが共有名を teamshare に変更しなければならない。",
+      "指定グループのメンバーだけが、この共有ルールで許可される。",
+      "@teamshare をパスワードとして入力した利用者だけを許可する。"
+    ],
+    "correct": "C",
+    "feedback": "Samba のユーザー一覧構文で、@ 形式はグループを指します。"
+  },
+  {
+    "key": "journey/network-sharing/samba/samba-password-database",
+    "topic": "209",
+    "stem": "スタンドアロンサーバーで smbpasswd -a alice は通常何をしますか？",
+    "options": [
+      "alice が利用する共有のパスを smb.conf に新規登録する。",
+      "Unix ユーザーのホームディレクトリを削除する。",
+      "Alice として表示可能な全 SMB 共有をマウントする。",
+      "そのアカウントの Samba 認証情報を追加または初期化する。"
+    ],
+    "correct": "D",
+    "feedback": "SMB 認証データベースは、Unix ユーザーを作るだけとは別に管理されます。"
+  },
+  {
+    "key": "journey/network-sharing/samba/samba-testparm-purpose",
+    "topic": "209",
+    "stem": "Samba の変更適用前に testparm -s を実行するのはなぜですか？",
+    "options": [
+      "すべてのクライアントへ管理者権限を与えるため。",
+      "全共有ファイルをバックアップサーバーへコピーするため。",
+      "共有にある全ファイルのアクセス権を初期設定に戻すため。",
+      "有効な Samba 設定を検証して表示するため。"
+    ],
+    "correct": "D",
+    "feedback": "パーサー出力から、サービスへ影響する前に設定エラーと解釈済み設定を確認できます。"
+  },
+  {
+    "key": "journey/network-sharing/samba/samba-command-line-password",
+    "topic": "209",
+    "stem": "mount コマンドへ password=... を直接書くべきでないのはなぜですか？",
+    "options": [
+      "そのオプションが共有を恒久的に読み取り専用にするから。",
+      "password オプションを指定すると SMB プロトコルのバージョンが変わるから。",
+      "SMB はどのようなパスワード認証にも対応しないから。",
+      "履歴やプロセス引数から秘密情報が露出する可能性があるから。"
+    ],
+    "correct": "D",
+    "feedback": "保護された認証情報源なら偶発的な漏えいを減らせますが、それ自体にも慎重な権限設定が必要です。"
+  },
+  {
+    "key": "journey/security-logs/security-event-correlation/security-event-correlation-account-evidence",
+    "topic": "212",
+    "stem": "チームの人が「Alex 本人が sudo を要求した」と言っています。今の記録だけで何が確かめられますか？",
+    "options": [
+      "二つのイベントは同じアカウントに関するものだ。",
+      "記録に同じアカウント名があれば、その操作をした人物まで特定できる。",
+      "Alex 本人が sudo を要求した。",
+      "二つの異なるアカウントに関する活動が記録されている。"
+    ],
+    "correct": "A",
+    "feedback": "どちらの記録にも alex とあります。誰が使ったかを知るには、さらに証拠が必要です。"
+  },
+  {
+    "key": "journey/security-logs/security-event-correlation/security-event-correlation-time-order",
+    "topic": "212",
+    "stem": "別の日に、ログインが 09:14Z、要求が 11:13+02:00 と記録されました。どちらが先ですか？",
+    "options": [
+      "ログインが1時間59分先。",
+      "ログインが 1 分先。",
+      "要求が 1 分先。",
+      "ログインが 2 時間近く先。"
+    ],
+    "correct": "C",
+    "feedback": "要求時刻から 2 時間引くと 09:13 UTC です。ログインは 09:14 UTC でした。"
+  },
+  {
+    "key": "journey/security-logs/security-event-correlation/security-event-correlation-host-scope",
+    "topic": "212",
+    "stem": "三つ目の記録は、最初の SSH セッションとどう関係しますか？",
+    "options": [
+      "アカウントが同じで時刻も近いので、同じセッションの記録だ。",
+      "セッション番号が同じなので、同じセッションの記録だ。",
+      "ホストが違うので、別のセッションの記録だ。",
+      "別々のホストでも同じユーザー名なら同じセッションだ。"
+    ],
+    "correct": "C",
+    "feedback": "web-02 のセッション 42 はそのホストのものです。最初のログインは web-01 で行われました。"
+  },
+  {
+    "key": "journey/security-logs/security-event-correlation/security-event-correlation-completion-evidence",
+    "topic": "212",
+    "stem": "そのコマンドが成功したかどうかを知るには、どんな記録が必要ですか？",
+    "options": [
+      "要求の許可を示すもう一つの記録。",
+      "sudo コマンドを含むパッケージのインストール日時。",
+      "同じセッションで動いた別のコマンドの結果。",
+      "その要求で指定されたコマンドの結果の記録。"
+    ],
+    "correct": "D",
+    "feedback": "該当する結果の記録から、コマンドがどう終わったかが分かります。"
+  },
+  {
+    "key": "journey/subnetting/nat-network-address-translation/nat-source-translation",
+    "topic": "212",
+    "stem": "送信元 NAT は外向きパケットの何を変更しますか？",
+    "options": [
+      "送信元アドレスと、多対一の利用では多くの場合は送信元ポート。",
+      "クライアントに恒久的に保存された DNS 名。",
+      "宛先アプリケーションのファイル権限だけ。",
+      "外向きパケットの宛先 URL のパス部分。"
+    ],
+    "correct": "A",
+    "feedback": "この対応付けにより、戻りのトラフィックを元の内部フローと関連付けられます。"
+  },
+  {
+    "key": "journey/subnetting/nat-network-address-translation/nat-port-forward",
+    "topic": "212",
+    "stem": "受信ポート転送を実装する際に一般的に使われる NAT の形式はどれですか？",
+    "options": [
+      "経路検索前の送信元 NAT だけ。",
+      "宛先 NAT。",
+      "アドレスもポートも一切変換しない。",
+      "DNS の逆引き参照。"
+    ],
+    "correct": "B",
+    "feedback": "DNAT は外部の宛先を、選択された内部サービスのエンドポイントに対応付けます。"
+  },
+  {
+    "key": "journey/subnetting/nat-network-address-translation/nat-not-firewall",
+    "topic": "212",
+    "stem": "NAT だけをセキュリティポリシーとして扱うべきでないのはなぜですか？",
+    "options": [
+      "変換ルールとトラフィックのフィルタリングルールは目的が異なるから。",
+      "NAT がすべてのペイロードを自動的に暗号化するから。",
+      "NAT によって管理者がファイアウォールルールを定義できなくなるから。",
+      "NAT を有効にするとファイアウォールのフィルタリング機能が無効化されるから。"
+    ],
+    "correct": "A",
+    "feedback": "変換があっても、到達性と認可には明示的なフィルタリングとサービスのポリシーが必要です。"
+  },
+  {
+    "key": "journey/subnetting/nat-network-address-translation/nat-trace-flow",
+    "topic": "212",
+    "stem": "共有アドレスを使うフローを内部クライアントまで追跡するには、どの証拠が必要ですか？",
+    "options": [
+      "プロトコルとポートを含み、時刻で対応付けられた変換マッピング。",
+      "共有アドレスだけを記録した直近の DNS レコード。",
+      "クライアントに表示されたホスト名だけ。",
+      "時刻やポートを伴わない外部アドレスだけ。"
+    ],
+    "correct": "A",
+    "feedback": "完全なタプルとタイムスタンプが、同時に存在する変換済みフローを区別します。"
+  },
+  {
+    "key": "journey/system-auditing/auditing-configuration-changes/auditing-configuration-changes-approve-scope",
+    "topic": "212",
+    "stem": "記載された承認内容に一致する変更はどれですか？",
+    "options": [
+      "web-01 で banner.txt のモードが 640 になりました。",
+      "別のホストから banner.txt が消えました。",
+      "web-01 で site.conf の内容が変わりました。",
+      "web-02 の banner.txt のモードを 640 にした変更。"
+    ],
+    "correct": "A",
+    "feedback": "ファイル、属性、ホスト、変更後の状態のすべてが承認記録と一致します。"
+  },
+  {
+    "key": "journey/system-auditing/auditing-configuration-changes/auditing-configuration-changes-source-comparison",
+    "topic": "212",
+    "stem": "site.conf に関する二つの観測から、どの結論を導けますか？",
+    "options": [
+      "バナーの変更が書き込みの原因です。",
+      "書き込みは保守時間帯に行われたので承認済みです。",
+      "書き込みの記録と内容の差分があるため、このファイルは詳しく確認する価値があります。",
+      "設定の差分があれば、その時刻の全変更に承認があったと判断できる。"
+    ],
+    "correct": "C",
+    "feedback": "ファイルの比較で差分が分かり、監査イベントで時刻を絞れます。"
+  },
+  {
+    "key": "journey/system-auditing/auditing-configuration-changes/auditing-configuration-changes-useful-review",
+    "topic": "212",
+    "stem": "site.conf について、引き継ぎには何を書きますか？",
+    "options": [
+      "バナーを変更した担当者の操作として記録します。",
+      "確認せずに、チケット担当者が行ったと書く。",
+      "承認済みと記し、パスは省略します。",
+      "差分を明記し、観測された書き込みを引用し、その書き込みの承認記録を確認するよう依頼します。"
+    ],
+    "correct": "D",
+    "feedback": "証拠と未解決の確認事項がメモに残ります。"
+  },
+  {
+    "key": "journey/system-auditing/auditing-configuration-changes/auditing-configuration-changes-final-application",
+    "topic": "212",
+    "stem": "チケットは 09:40 から 10:00 の web-01 上の site.conf を対象としています。09:15 に記録された書き込みについて、何が未確認ですか？",
+    "options": [
+      "チケット管理システムとは別に site.conf が存在するかどうかです。",
+      "後から発行されたチケットで、それまでの書き込みをすべて説明できるかどうかです。",
+      "同じ日の別のホストで同名のファイルが作成されたかだけを調べる。",
+      "先に行われた書き込みに別の承認があるかどうかです。"
+    ],
+    "correct": "D",
+    "feedback": "ホストとパスは一致しますが、記録された時刻は承認時間帯の外です。"
+  },
+  {
+    "key": "journey/system-auditing/file-integrity-baselines/file-integrity-baselines-report-mode",
+    "topic": "212",
+    "stem": "アクセス権限が変わったことを示すのはどの行ですか？",
+    "options": [
+      "対象期間に変更がなかったと明記されたファイルの行。",
+      "banner.txt の行です。",
+      "site.conf の行です。",
+      "site.prev の行です。"
+    ],
+    "correct": "B",
+    "feedback": "モードが 644 から 640 に変わりました。"
+  },
+  {
+    "key": "journey/system-auditing/file-integrity-baselines/file-integrity-baselines-reference-source",
+    "topic": "212",
+    "stem": "今日の設定を確認するために、最も役立つベースラインはどれですか？",
+    "options": [
+      "変更前に記録して承認されたコピーです。",
+      "比較の背景が分からない、無関係なホストの設定です。",
+      "変更理由が分からない今日のファイルから作成した基準です。",
+      "調査対象のシステムから今その場で作り直したコピー。"
+    ],
+    "correct": "A",
+    "feedback": "確認担当者が検証できる、由来の分かっている基準です。"
+  },
+  {
+    "key": "journey/system-auditing/file-integrity-baselines/file-integrity-baselines-update-timing",
+    "topic": "212",
+    "stem": "バナーのモード変更は承認済みですが、site.conf の変更は説明できていません。新しいベースラインを受け入れる前に何をしますか？",
+    "options": [
+      "1 行が想定どおりなので、すべてを承認します。",
+      "差分レポートを捨てます。",
+      "調査中の変更を含む現状で、先に基準をすべて置き換える。",
+      "理由が分からない site.conf の変更を調査します。"
+    ],
+    "correct": "D",
+    "feedback": "現状を確認したうえで、新しいベースラインを作ります。"
+  },
+  {
+    "key": "journey/system-auditing/host-file-integrity/host-file-integrity-changed-hash",
+    "topic": "212",
+    "stem": "ファイルを編集した後に SHA-256 の値が変わりました。比較から何が分かりますか？",
+    "options": [
+      "アカウントの権限が確実に変わりました。",
+      "編集は必ず無許可で行われました。",
+      "ファイルの内容が、前に測定したバイト列と異なります。",
+      "変更を行った人のユーザー ID までハッシュから分かる。"
+    ],
+    "correct": "C",
+    "feedback": "計算に使う内容が変わるとハッシュも変わります。"
+  },
+  {
+    "key": "journey/system-auditing/host-file-integrity/host-file-integrity-mode-vs-content",
+    "topic": "212",
+    "stem": "ハッシュは基準と一致し、stat は異なるモードを表示しました。確認結果によると、何が変わりましたか？",
+    "options": [
+      "ファイルは確実に削除されました。",
+      "ファイル内容が暗号化され、アクセス権が以前と同じになった。",
+      "ファイルのバイト列が変わり、モードは同じでした。",
+      "観測した内容のハッシュは同じで、権限が変わりました。"
+    ],
+    "correct": "D",
+    "feedback": "二つのツールは、それぞれ異なる属性を測定します。"
+  },
+  {
+    "key": "journey/system-auditing/host-file-integrity/host-file-integrity-repeat-check",
+    "topic": "212",
+    "stem": "後からファイル内の mode=preview が編集された場合、それを検出できるのはどの確認ですか？",
+    "options": [
+      "stat が表示するファイル名だけを確認します。",
+      "SHA-256 を再度計算し、最初の値と比較します。",
+      "ファイル名を列挙し、前回と同じ名前があることだけを確かめる。",
+      "所有者の権限を表す数値だけを確認します。"
+    ],
+    "correct": "B",
+    "feedback": "内容が変わるとハッシュも変わります。"
+  },
+  {
+    "key": "journey/system-auditing/linux-audit-logs/linux-audit-logs-group-rows",
+    "topic": "212",
+    "stem": "この例で、操作とパスをどの情報で対応付けられますか？",
+    "options": [
+      "同じホストのレコードで、監査イベントを参照する値が一致することです。",
+      "対象時間帯に同じファイル拡張子を使っていること。",
+      "両方の行が type で始まることです。",
+      "SYSCALL と PATH の二つのレコード種別だけです。"
+    ],
+    "correct": "A",
+    "feedback": "その値によってイベント 42 を記述する行をまとめられます。"
+  },
+  {
+    "key": "journey/system-auditing/linux-audit-logs/linux-audit-logs-identify-login",
+    "topic": "212",
+    "stem": "このサンプルで、監査用のログインユーザーを示すフィールドはどれですか？",
+    "options": [
+      "euid 0 です。",
+      "auid 1001 です。",
+      "監査対象ファイルの inode 番号です。",
+      "イベント番号の 42 です。"
+    ],
+    "correct": "B",
+    "feedback": "auid は監査用のログインユーザー ID で、euid は実効ユーザー ID です。"
+  },
+  {
+    "key": "journey/system-auditing/linux-audit-logs/linux-audit-logs-useful-follow-up",
+    "topic": "212",
+    "stem": "承認済みのファイルと内容が異なるかを判断するには、何が役立ちますか？",
+    "options": [
+      "承認済みの参照コピーや整合性の記録との比較です。",
+      "別の操作の成功を示す監査レコードです。",
+      "設定ファイル名をアルファベット順に並べる。",
+      "同じイベントのログインアカウント ID です。"
+    ],
+    "correct": "A",
+    "feedback": "ファイル自体にどのような変化があったかを確認できます。"
+  },
+  {
+    "key": "journey/system-auditing/system-audit-events/system-audit-events-choose-object",
+    "topic": "212",
+    "stem": "この調査のため、監査レコードでは何を特定できる必要がありますか？",
+    "options": [
+      "操作の対象となった設定ファイルです。",
+      "監査ログの表示に使ったターミナルのウィンドウ幅。",
+      "書き込みなど、操作の種類だけです。",
+      "その日の Web リクエストの件数だけです。"
+    ],
+    "correct": "A",
+    "feedback": "対象が分かれば、ほかのファイルへの書き込みと区別できます。"
+  },
+  {
+    "key": "journey/system-auditing/system-audit-events/system-audit-events-operation-result",
+    "topic": "212",
+    "stem": "レコードには、設定への書き込みと、結果が拒否だったことが記録されています。何が分かりますか？",
+    "options": [
+      "ファイルが確実に置き換えられました。",
+      "ファイルに変更が正常に保存された。",
+      "記録された書き込みの試みが拒否されました。",
+      "目的のページが HTTP 200 を返しました。"
+    ],
+    "correct": "C",
+    "feedback": "操作と結果をあわせて読むと、何が観測されたかが分かります。"
+  },
+  {
+    "key": "journey/system-auditing/system-audit-events/system-audit-events-empty-audit",
+    "topic": "212",
+    "stem": "選んだログに書き込みの記録がありません。書き込みがなかったと結論を出す前に、何を確認すると役立ちますか？",
+    "options": [
+      "同じ時間帯を別のアカウント名だけで検索します。",
+      "対象ファイルの現在の文字数だけを調べる。",
+      "監査ポリシーと、利用できる記録の時間範囲を確認します。",
+      "インストール済みのエディターの数を数えます。"
+    ],
+    "correct": "C",
+    "feedback": "監査の範囲から外れていると、実際に操作が行われても該当する記録が残らないことがあります。"
+  },
+  {
+    "key": "journey/web-security/web-access-logs/web-access-logs-log-result",
+    "topic": "208",
+    "stem": "拒否された理由を調べるために、どのリクエストを追いますか？",
+    "options": [
+      "/staff への r32 です。",
+      "/health への r31 です。",
+      "両方を同じリクエストとして扱います。",
+      "別の時刻に成功した画像取得要求だけを追跡する。"
+    ],
+    "correct": "A",
+    "feedback": "ステータスは 403 で、この抜粋で拒否されたリクエストです。"
+  },
+  {
+    "key": "journey/web-security/web-access-logs/web-access-logs-refusal-reason",
+    "topic": "208",
+    "stem": "アクセスログに 403 とあります。理由を知るために最も役立つ追加の記録はどれですか？",
+    "options": [
+      "r32 に対するアプリケーションの権限判定です。",
+      "別のサイトの成功応答です。",
+      "同じネットワーク上の別サイトの favicon のステータス。",
+      "以前のヘルスチェック用パスへのリクエストです。"
+    ],
+    "correct": "A",
+    "feedback": "対応する記録に、どのルールが適用されたかが記載されていることがあります。"
+  },
+  {
+    "key": "journey/web-security/web-access-logs/web-access-logs-safe-fields",
+    "topic": "208",
+    "stem": "認証情報をコピーせず、拒否されたリクエストを追跡するのに役立つ組み合わせはどれですか？",
+    "options": [
+      "リクエスト ID とその応答ステータスです。",
+      "認可トークンと公開パスです。",
+      "ページの背景色とロゴ画像のサイズ。",
+      "完全なセッション Cookie とアカウントのパスワードです。"
+    ],
+    "correct": "A",
+    "feedback": "セッションの値を明かさずに、関連する記録と照合できます。"
+  },
+  {
+    "key": "journey/web-security/web-access-logs/web-access-logs-final-application",
+    "topic": "208",
+    "stem": "この確認に最も適した抜粋はどれですか？",
+    "options": [
+      "機密情報を除いたパス、リクエストの時刻と ID、応答ステータスを含む抜粋です。",
+      "パスや時刻を省略し、すべての応答サイズを合算した記録。",
+      "すべての識別子を除いたステータスコードだけです。",
+      "常にリクエスト全体とすべてのヘッダーを含む抜粋です。"
+    ],
+    "correct": "A",
+    "feedback": "セッションの値を共有せず、記録の照合に必要な項目を残せます。"
+  },
+  {
+    "key": "journey/web-security/web-authentication/web-authentication-username-claim",
+    "topic": "208",
+    "stem": "ユーザーがアクセスしようとしているアカウントを示す入力はどれですか？",
+    "options": [
+      "パスワードの確認結果です。",
+      "トップページの応答形式です。",
+      "端末で最後に表示したページのタイトル。",
+      "アカウント名です。"
+    ],
+    "correct": "D",
+    "feedback": "サービスに、どのアカウントについて本人確認するかを伝えます。"
+  },
+  {
+    "key": "journey/web-security/web-authentication/web-authentication-independent-factors",
+    "topic": "208",
+    "stem": "知っている情報と持っているものを組み合わせる例はどれですか？",
+    "options": [
+      "登録パスワードと同じパスワードを再入力する組み合わせ。",
+      "パスワードと、別に覚えたパスワードです。",
+      "ユーザー名とページのタイトルです。",
+      "パスワードと登録済みのセキュリティキーです。"
+    ],
+    "correct": "D",
+    "feedback": "一方は知識を、もう一方はキーを使えることを確認します。"
+  },
+  {
+    "key": "journey/web-security/web-authentication/web-authentication-auth-limit",
+    "topic": "208",
+    "stem": "あるアカウントがログインに成功し、管理者用のページを要求しました。次に何をするべきですか？",
+    "options": [
+      "ログインに成功したアカウントには管理機能を一律に許可する。",
+      "アプリケーションで、そのリソースに対するアカウントの権限を確認します。",
+      "最初のページのタイトルでアクセスを決めます。",
+      "ログイン済みのアカウントにはすべて自動でページを返します。"
+    ],
+    "correct": "B",
+    "feedback": "本人確認とリソースへのアクセス判定では、確かめる内容が異なります。"
+  },
+  {
+    "key": "journey/web-security/web-authorization/web-authorization-read-policy",
+    "topic": "208",
+    "stem": "ログイン済みの閲覧者が下書きの編集を要求しました。表ではどうなっていますか？",
+    "options": [
+      "閲覧が許可されている下書きなら同時に編集も認められる。",
+      "Reader にはその操作が許可されていません。",
+      "編集権限を得るには HTTPS に切り替える必要があります。",
+      "ログインしているアカウントなら、どれでも操作できます。"
+    ],
+    "correct": "B",
+    "feedback": "Reader の行では、Edit draft の列が No です。"
+  },
+  {
+    "key": "journey/web-security/web-authorization/web-authorization-target-resource",
+    "topic": "208",
+    "stem": "Maya はプロジェクト A を編集できます。プロジェクト B も編集できるかを判断するには何を確認しますか？",
+    "options": [
+      "Maya がログインに成功したことです。",
+      "Maya の端末にインストールされたブラウザーの個数。",
+      "プロジェクト A のタイトルです。",
+      "Maya とプロジェクト B に適用される権限ポリシーです。"
+    ],
+    "correct": "D",
+    "feedback": "先に確認した権限は、特定のリソースを対象としていました。"
+  },
+  {
+    "key": "journey/web-security/web-authorization/web-authorization-decision-location",
+    "topic": "208",
+    "stem": "あるアプリケーションでは、閲覧者に「編集」ボタンが表示されません。アクセス制御は、ほかにどこで適用する必要がありますか？",
+    "options": [
+      "要求された操作を受け取るサービスで適用します。",
+      "ボタンの表示を決めるときにブラウザーだけで適用します。",
+      "ユーザーに表示する HTML のスタイルシートだけで適用する。",
+      "ロールを一覧表示するページだけで適用します。"
+    ],
+    "correct": "A",
+    "feedback": "サービスは、アカウント、操作、対象リソースを毎回確認できます。"
+  },
+  {
+    "key": "journey/web-security/web-certificates/web-certificates-wrong-name",
+    "topic": "208",
+    "stem": "記載された名前は site.example だけです。どの URL がこの名前に一致しますか？",
+    "options": [
+      "https://site.example.net/",
+      "https://preview.site.example/",
+      "https://other.example/",
+      "https://site.example/"
+    ],
+    "correct": "D",
+    "feedback": "証明書の DNS 名が URL のホストと一致します。"
+  },
+  {
+    "key": "journey/web-security/web-certificates/web-certificates-validity-period",
+    "topic": "208",
+    "stem": "現在時刻が notAfter を過ぎています。何を確認しますか？",
+    "options": [
+      "証明書の期限が切れ、更新が必要かどうかです。",
+      "証明書に正しい DNS 名があるかどうかです。",
+      "あるユーザーのパスワードが変わったかどうかです。",
+      "証明書の鍵長が時間の経過で短くなったかどうか。"
+    ],
+    "correct": "A",
+    "feedback": "接続先は、記載された有効期間を過ぎた証明書を提示しています。"
+  },
+  {
+    "key": "journey/web-security/web-certificates/web-certificates-trust-check",
+    "topic": "208",
+    "stem": "名前と有効期間は合っていますが、ブラウザーは署名者を信頼していません。何が足りませんか？",
+    "options": [
+      "この接続で使える、信頼された認証局につながる有効な証明書チェーンです。",
+      "Web サイトの別のユーザー名です。",
+      "証明書の有効期間の複製です。",
+      "HTTP レスポンスの Content-Length ヘッダー。"
+    ],
+    "correct": "A",
+    "feedback": "ブラウザーは、名前の一致、有効期間内であること、チェーンの信頼性を確認する必要があります。"
+  },
+  {
+    "key": "journey/web-security/web-http-requests-responses/web-http-requests-responses-request-path",
+    "topic": "208",
+    "stem": "このクライアントは、サーバーに何の取得を求めていますか？",
+    "options": [
+      "クライアントの /etc/hosts の内容です。",
+      "HTTP/1.1 というファイルです。",
+      "/site.example にあるリソースです。",
+      "/health にあるリソースです。"
+    ],
+    "correct": "D",
+    "feedback": "パスは最初の行で GET の後にあります。"
+  },
+  {
+    "key": "journey/web-security/web-http-requests-responses/web-http-requests-responses-response-parts",
+    "topic": "208",
+    "stem": "コンテンツをどう表示するかをクライアントが判断するとき、どの項目が役立ちますか？",
+    "options": [
+      "レスポンスの Content-Type ヘッダーです。",
+      "パスだけです。",
+      "元のリクエストのホスト名です。",
+      "リクエストの Host ヘッダーだけです。"
+    ],
+    "correct": "A",
+    "feedback": "レスポンス本文の種類を示します。"
+  },
+  {
+    "key": "journey/web-security/web-http-requests-responses/web-http-requests-responses-health-scope",
+    "topic": "208",
+    "stem": "/health へのリクエストが 200 を返しました。/welcome について何が分かりますか？",
+    "options": [
+      "/welcome も 200 を返しました。",
+      "ホストに接続できませんでした。",
+      "/welcome の結果は、そのパスにリクエストを送って確かめる必要があります。",
+      "同じホストなので /welcome も必ず 200 を返す。"
+    ],
+    "correct": "C",
+    "feedback": "二つのパスで動作が異なる場合があります。"
+  },
+  {
+    "key": "journey/web-security/web-https/web-https-protected-hop",
+    "topic": "208",
+    "stem": "この単純な構成で HTTPS が保護するのは何ですか？",
+    "options": [
+      "保護された接続を通る HTTP メッセージです。",
+      "Web サイトが保管しているすべてのバックアップです。",
+      "ブラウザーが表示した後のページです。",
+      "暗号化された通信が終端した後のサーバーの全保存データ。"
+    ],
+    "correct": "A",
+    "feedback": "TLS は、接続の両端の間で転送中のメッセージを保護します。"
+  },
+  {
+    "key": "journey/web-security/web-https/web-https-inner-hop",
+    "topic": "208",
+    "stem": "TLS で保護するために別途変更が必要なのは、どの区間ですか？",
+    "options": [
+      "そのサイトにリクエストを送らないブラウザーのタブです。",
+      "プロキシから内部サーバーまでです。",
+      "すでに TLS が確立しているクライアントと公開プロキシの区間だけ。",
+      "ブラウザーからプロキシまでです。"
+    ],
+    "correct": "B",
+    "feedback": "図の内側の区間は、暗号化されていない HTTP です。"
+  },
+  {
+    "key": "journey/web-security/web-https/web-https-access-vs-transport",
+    "topic": "208",
+    "stem": "非公開のアカウントページを返す前に、サービスは何を確認しますか？",
+    "options": [
+      "証明書がリクエスト先のホスト名を対象にしているかどうかだけです。",
+      "TLS を使っているかどうかだけです。",
+      "認証済みのアカウントに、そのページの閲覧権限があるかどうかです。",
+      "ユーザーのブラウザーが最新の CSS を表示できるかどうか。"
+    ],
+    "correct": "C",
+    "feedback": "アカウントがアクセスできる範囲は、アプリケーションの認可で決まります。"
+  }
+]

@@ -1,0 +1,8 @@
+{% if question.source %}
+<aside class="source-credit" aria-label="教材の出典">
+  <p>出典　<a href="{{ question.source_url }}">{{ question.source.title }} · 原文を読む</a></p>
+  <p>{{ question.source.credit }} · <a href="{{ question.source.homepage }}">教材サイト</a> · <a rel="license" href="{{ question.source.license_url }}">{{ question.source.license_name }}</a></p>
+  <p>{{ question.source.usage_note }}</p>
+  {% if question.source.slug == 'lpi' %}<p><a href="https://learning.lpi.org/pdfstore/LPI-Learning-Material-{{ question.exam.code }}-500-ja.pdf">書誌情報・利用条件を掲載した公式PDF</a></p>{% endif %}
+</aside>
+{% endif %}

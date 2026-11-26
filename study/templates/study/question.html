@@ -1,0 +1,26 @@
+{% extends "study/base.html" %}
+{% block title %}試験 {{ exam.code }}・{{ question.topic.name }} | LPIC Lab{% endblock %}
+{% block content %}
+<div class="container study-page reading-page">
+  <nav class="study-crumbs" aria-label="パンくずリスト"><a href="{% url 'study:home' %}">問題集</a><span aria-hidden="true">/</span><a href="{% url 'study:exam' exam.pk %}">試験 {{ exam.code }}</a><span aria-hidden="true">/</span><span>{{ question.topic.name }}</span></nav>
+  <div class="practice-heading"><div><p class="study-kicker">LPIC LEVEL {{ exam.level.number }} · 試験 {{ exam.code }}</p><h1>{% if by_topic %}{{ question.topic.name }}{% else %}問題演習{% endif %}</h1></div><span class="practice-counter">{% if by_topic %}分野内{% else %}試験内{% endif %} 第 <strong>{{ position }}</strong> 問 / {{ total }} 問</span></div>
+  <div class="study-progress practice-progress" aria-hidden="true"><span style="width: {% widthratio position total 100 %}%"></span></div>
+  <article class="study-paper">
+    <div class="paper-topline"><span class="paper-no">Q{{ position|stringformat:"02d" }}</span><span class="study-objective">{% if objective %}出題項目 {{ objective }}{% else %}主題 {{ question.topic.code }}{% endif %}</span><span class="paper-type">四択</span></div>
+    {% include "study/quiz_prompt.html" %}
+    <form method="post" class="answer-form">
+      {% csrf_token %}<input type="hidden" name="attempt_token" value="{{ attempt_token }}">
+      {% if error %}<p class="study-error" id="response-error" role="alert">{{ error }}</p>{% endif %}
+      <fieldset class="choice-group"><legend>答えを1つ選んでください</legend>
+        {% for key, text in choices.items %}
+        <label class="choice-line"><input type="radio" name="response" value="{{ key }}"{% if response == key %} checked{% endif %} required{% if error %} aria-describedby="response-error"{% endif %}><span class="choice-letter">{{ key }}</span><span>{{ text }}</span></label>
+        {% endfor %}
+      </fieldset>
+      <div class="submit-line"><button class="btn btn-primary" type="submit">答え合わせをする</button><button class="btn btn-secondary" type="submit" name="action" value="reveal" formnovalidate>わからない（不正解として解説を見る）</button></div>
+    </form>
+    {% if question.source.slug == 'lpi' %}<details class="lesson-context source-exercise"><summary>関連するLPI公式教材の演習を読む</summary>{% include "study/lesson_prompt.html" with prompt=question.content %}</details>{% endif %}
+    {% include "study/source_credit.html" %}
+  </article>
+  <nav class="practice-navigation" aria-label="問題の移動"><a href="{% url 'study:exam' exam.pk %}">分野選択へ戻る</a><span>{% if previous_id %}<a href="{% url 'study:question' previous_id %}{{ scope_query }}">前の問題</a>{% endif %}{% if next_id %}<a href="{% url 'study:question' next_id %}{{ scope_query }}">次の問題</a>{% endif %}</span></nav>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% load lesson_format %}
+{% if question.source_layout.prompt %}
+  {% if question.source_layout.intro %}<div class="lesson-excerpt lesson-intro">{{ question.source_layout.intro|excerpt }}</div>{% endif %}
+  <div class="lesson-excerpt exercise-stem" aria-label="問題文">{{ question.source_layout.prompt|excerpt }}</div>
+{% else %}
+  <h2 class="prompt-copy">{{ prompt }}</h2>
+  {% if question.source_layout.context %}<details class="lesson-context"><summary>教材の前提・例を読む</summary><pre>{{ question.source_layout.context }}</pre></details>{% endif %}
+{% endif %}

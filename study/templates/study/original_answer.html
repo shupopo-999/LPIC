@@ -1,0 +1,3 @@
+{% load lesson_format %}
+<section class="response-box model-response"><h3>模範解答</h3>{% if question.source_layout.answer %}<div class="lesson-excerpt">{{ question.source_layout.answer|excerpt }}</div>{% else %}<p>{{ question.model_answer }}</p>{% endif %}</section>
+{% if question.explanation %}<section class="explanation-block"><h3>解説</h3><p>{{ question.explanation }}</p></section>{% endif %}

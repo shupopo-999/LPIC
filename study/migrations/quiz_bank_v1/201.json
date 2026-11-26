@@ -1,0 +1,3057 @@
+[
+  {
+    "key": "【200.1-01】",
+    "topic": "200",
+    "stem": "4論理CPUのサーバーで vmstat 1 を実行した。2行目以降は r が12前後、us が94%、id が1%、wa が0%で推移している。まずどの資源の競合を疑い、どのコマンドで負荷元を調べるか。",
+    "options": [
+      "スワップ不足を断定し swapon の一覧だけを見る。",
+      "空きinodeの枯渇を疑い df -i を調べる。",
+      "CPUの競合を疑い、top または ps でCPU使用率の高いプロセスを調べる。",
+      "ネットワーク帯域の飽和を疑い ip link を見る。"
+    ],
+    "correct": "C",
+    "feedback": "r は実行中または実行可能なプロセス数を表す。CPU数を上回る状態が続き、ほぼ全時間をユーザー空間で使っているため、まず演算負荷の偏りを確認する。"
+  },
+  {
+    "key": "【200.1-02】",
+    "topic": "200",
+    "stem": "free -h の出力で free は180 MiB、available は5.1 GiBだった。vmstat 1 の区間統計で si と so は継続して0である。「空きが180 MiBだから今すぐ増設する」という判断をどう評価するか。",
+    "options": [
+      "この観測だけでは増設を決められない。available の推移や負荷のピーク時のスワップ入出力を確認する。",
+      "free と available を加えると物理メモリー総量になる。",
+      "free が小さいため即時に物理メモリーを倍増する。",
+      "available はスワップ領域そのものと判断する。"
+    ],
+    "correct": "A",
+    "feedback": "Linuxは空きメモリをページキャッシュなどに使う。available は新たな処理に使える量の目安であり、si と so は実際のスワップ入出力を示す。"
+  },
+  {
+    "key": "【200.1-03】",
+    "topic": "200",
+    "stem": "夜間処理でディスクの await が平常時の3 msから55 msに上がった。iostat -x のこの値が示す待ち時間の範囲と、I/Oを発生させているプロセスを追うツールを選べ。",
+    "options": [
+      "await は転送済みバイト数で、調査には df を使う。",
+      "await はI/O要求が完了するまでの平均時間で、キュー待ちと処理時間を含む。プロセス別の調査には iotop を使う。",
+      "await はCPUの使用率で、調査には uptime を使う。",
+      "await はキューに並ぶ前だけの時間で、調査には lsblk を使う。"
+    ],
+    "correct": "B",
+    "feedback": "iostat はデバイス単位の遅延を捉える。遅延が増えた時間帯に iotop で読み書きの多い処理を突き合わせると、負荷元を絞り込める。"
+  },
+  {
+    "key": "【200.1-04】",
+    "topic": "200",
+    "stem": "10:20に通信量が増えたという連絡を14:00に受けた。sysstat がネットワーク統計を当日ずっと収集していた。インターフェース単位の受信・送信量を当日の10:00～11:00の記録から表示するコマンド例は何か。",
+    "options": [
+      "sar -n DEV -s 10:00:00 -e 11:00:00",
+      "sar -u -s 10:00:00 -e 11:00:00",
+      "sar -r -s 10:00:00 -e 11:00:00",
+      "ip -s link show"
+    ],
+    "correct": "A",
+    "feedback": "-n DEV はネットワークインターフェースの統計を選ぶ。-s と -e で過去の収集記録を時間帯指定し、rxkB/s や txkB/s の増えた区間を探せる。"
+  },
+  {
+    "key": "【200.1-05】",
+    "topic": "200",
+    "stem": "df で /var の使用量が高いのに、同じファイルシステムを du で集計しても小さい。直前に大きなログを削除した。リンク数が0になってもプロセスが保持し続けているファイルを一覧するには何を使うか。",
+    "options": [
+      "lsof +L1 を使い、/var の対象ファイルと保持しているプロセスを確認する。",
+      "du -sh /var だけで削除済みの名前を復元する。",
+      "lsblk -f で開いているファイル記述子を調べる。",
+      "df -i でファイルを保持するPIDを確認する。"
+    ],
+    "correct": "A",
+    "feedback": "ファイル名を削除しても、開いている記述子が残る間はブロックが解放されない。du はディレクトリからたどれる名前を集計するため、この領域を数えられない。"
+  },
+  {
+    "key": "【200.1-06】",
+    "topic": "200",
+    "stem": "監視画面に load average 14 と出ているが、CPUには余裕がある。ps で D 状態の処理が多数見つかった。両者が矛盾しない理由は何か。",
+    "options": [
+      "Linuxのロードアベレージには、実行可能なタスクに加えて、割り込み不能な待ち状態のタスクも含まれるため。",
+      "DはCPU上で実行中の状態だけを示す。",
+      "ロードアベレージはCPU使用率の百分率である。",
+      "load average にはログイン中の利用者数だけが含まれる。"
+    ],
+    "correct": "A",
+    "feedback": "D はディスクなどのI/O完了を待つ際に見られる状態である。CPU使用率とロードアベレージを見比べたうえで、ストレージなど待ちの発生源を調べる。"
+  },
+  {
+    "key": "【200.2-01】",
+    "topic": "200",
+    "stem": "保存領域の空きは420 GiBで、週ごとの純増分は平均35 GiBである。空きが140 GiBに達した時点で増設を完了したい。増加が一定なら、何週間後が目安か。",
+    "options": [
+      "16週間後。",
+      "8週間後。",
+      "4週間後。",
+      "12週間後。"
+    ],
+    "correct": "B",
+    "feedback": "消費できる余裕は420 − 140 = 280 GiBである。これを週35 GiBで割ると8週間となる。発注から設置までの期間はこの期限から逆算する。"
+  },
+  {
+    "key": "【200.2-02】",
+    "topic": "200",
+    "stem": "平日のCPU使用率平均は35%だが、月末集計の完了期限が近づいている。来四半期の増強判断に最も役立つ測定方法を選べ。",
+    "options": [
+      "直近の休日の平均値を3倍する",
+      "起動してからの総CPU時間だけを比べる",
+      "空きディスク容量だけを記録する",
+      "月末ごとの入力件数、処理時間、ピーク時の資源使用量を同じ時間幅で記録する"
+    ],
+    "correct": "D",
+    "feedback": "終日平均では短時間の混雑が薄まる。実際の処理量と所要時間を記録すると、増加傾向から締切に届かなくなる時期を見積もれる。"
+  },
+  {
+    "key": "【201.1-01】",
+    "topic": "201",
+    "stem": "x86向けLinuxソースのビルド後、arch/x86/boot/bzImage が生成された。これは何を格納したものか。また、名前だけを根拠に bzip2 圧縮だと判断してよいか。",
+    "options": [
+      "ロード可能な全モジュールの索引。",
+      "カーネルの設定だけを収めたアーカイブ。",
+      "実ルートのファイルをすべて収めたディスクイメージ。",
+      "起動用のコードと圧縮されたカーネルを格納したブートイメージである。名前から圧縮形式は決められない。"
+    ],
+    "correct": "D",
+    "feedback": "bzImage の bz は big zImage に由来する。使われる圧縮方式はカーネルのビルド設定によって決まる。"
+  },
+  {
+    "key": "【201.1-02】",
+    "topic": "201",
+    "stem": "あるカーネルの設定記録で CONFIG_EXT4_FS=y、CONFIG_XFS_FS=m を見つけた。どちらのドライバーが起動イメージ本体に含まれ、どちらが別ファイルになるか。",
+    "options": [
+      "両方とも常に組み込み。",
+      "ext4は無効、XFSは組み込み。",
+      "ext4はモジュール、XFSは組み込み。",
+      "ext4のドライバーはカーネル本体に組み込まれ、XFSのドライバーはロード可能なモジュールとして生成される。"
+    ],
+    "correct": "D",
+    "feedback": "y は組み込み、m はモジュールを指す。組み込み済みの機能は、利用できる場合でもロード済みモジュール一覧には現れない。"
+  },
+  {
+    "key": "【201.2-01】",
+    "topic": "201",
+    "stem": "新しいカーネルソースに、以前使っていた .config をコピーした。既存の設定を引き継ぎ、新しく追加された項目だけ対話的に選ぶ make ターゲットは何か。",
+    "options": [
+      "make clean",
+      "make defconfig",
+      "make oldconfig",
+      "make modules_install"
+    ],
+    "correct": "C",
+    "feedback": "oldconfig は既存の設定ファイルを読み込み、新しい設定項目について値を尋ねる。新項目を自動で既定値にする olddefconfig と操作が異なる。"
+  },
+  {
+    "key": "【201.2-02】",
+    "topic": "201",
+    "stem": "ソースツリーでカーネルとモジュールのビルドを終えた。標準のインストール先を使い、ビルドしたモジュールを配置する make ターゲットと、配置先のディレクトリを選べ。",
+    "options": [
+      "make modules_install。配置先は /lib/modules/<ビルドしたカーネルのリリース>/ 配下。",
+      "make headers_install で /usr/include に置く。",
+      "make menuconfig で /boot に置く。",
+      "make dep で /etc/modules に置く。"
+    ],
+    "correct": "A",
+    "feedback": "配置先に使うリリースは、そのソースツリーで make kernelrelease を実行すると確認できる。現在実行中のカーネルのリリースと異なる場合がある。"
+  },
+  {
+    "key": "【201.2-03】",
+    "topic": "201",
+    "stem": "カーネルを更新するたびに、別途導入したデバイスドライバーを新カーネル用に再ビルドする必要がある。ドライバー側が対応している場合、この作業をパッケージ更新と連携させられる仕組みは何か。",
+    "options": [
+      "DKMS（Dynamic Kernel Module Support）。",
+      "GRUB。",
+      "ldconfig。",
+      "udevadm。"
+    ],
+    "correct": "A",
+    "feedback": "DKMSは登録された外部モジュールのソースから対象カーネルに合うモジュールをビルドする。対象カーネルのヘッダーとビルド環境も必要になる。"
+  },
+  {
+    "key": "【201.3-01】",
+    "topic": "201",
+    "stem": "USB機器を挿した直後に、カーネルのデバイスイベントと、udevがルール処理を終えたイベントの両方を観察したい。挿入前に実行しておくコマンドは何か。",
+    "options": [
+      "journalctl --list-boots",
+      "udevadm monitor --kernel --udev",
+      "lsmod",
+      "udevadm info --export-db"
+    ],
+    "correct": "B",
+    "feedback": "KERNEL と UDEV の各行を比較すると、カーネルによる機器検出とユーザー空間でのイベント処理を切り分けられる。"
+  },
+  {
+    "key": "【201.3-02】",
+    "topic": "201",
+    "stem": "モジュールをロードする前に、手元にある e1000e モジュールが受け付けるパラメーターと説明だけを表示したい。何を実行するか。",
+    "options": [
+      "lsmod e1000e",
+      "modinfo -n e1000e",
+      "modprobe -r e1000e",
+      "modinfo -p e1000e"
+    ],
+    "correct": "D",
+    "feedback": "modinfo はモジュールファイルのメタデータを読む。-p を付けると設定可能なパラメーターに表示を絞れる。"
+  },
+  {
+    "key": "【201.3-03】",
+    "topic": "201",
+    "stem": "管理者が現在のカーネル用のモジュールを /lib/modules/ 以下に追加した。依存関係の索引を更新してから、モジュール foo とその依存先をロードする2つのコマンドを順に選べ。",
+    "options": [
+      "modprobe -r foo の後に lsmod。",
+      "lsmod の後に modinfo foo。",
+      "depmod -a を実行し、続けて modprobe foo を実行する。",
+      "ldconfig の後に insmod foo。"
+    ],
+    "correct": "C",
+    "feedback": "depmod はモジュールの依存関係などの索引を構築する。modprobe はその情報を使い、必要な依存モジュールもロードする。"
+  },
+  {
+    "key": "【201.3-04】",
+    "topic": "201",
+    "stem": "systemd-sysctl を使用するホストで、kernel.pid_max の現在の値を問い合わせたい。また、運用で決めた値を次回起動時にも適用するには、管理者用のどこにどの形式で記述するか。",
+    "options": [
+      "uname -r で照会し /etc/fstab に保存する。",
+      "ulimit -u で照会し /etc/profile に保存する。",
+      "照会は sysctl kernel.pid_max。たとえば /etc/sysctl.d/90-local.conf に kernel.pid_max = 131072 のように記述する。",
+      "lsmod で照会し /etc/modprobe.d に保存する。"
+    ],
+    "correct": "C",
+    "feedback": "sysctl は実行中のカーネルパラメーターにアクセスする。sysctl.d の設定ファイルを起動時に読み込むことで、カーネルを再ビルドせずに指定値を再適用できる。"
+  },
+  {
+    "key": "【202.1-01】",
+    "topic": "202",
+    "stem": "systemd のサービスが、起動時に cache.service も起動対象に含め、cache の起動処理を先に進めてから自分を開始したい。cache の起動失敗を理由に自分を必ず停止させる必要はない。[Unit] に書く2つの設定は何か。",
+    "options": [
+      "Conflicts=cache.service と Before=cache.service。",
+      "After=cache.service だけ。",
+      "Wants=cache.service と After=cache.service。",
+      "Before=cache.service だけ。"
+    ],
+    "correct": "C",
+    "feedback": "Wants は相手を同じ起動処理に引き込む弱い依存関係を指定する。After は両方が起動対象になった場合の順序を定める。"
+  },
+  {
+    "key": "【202.1-02】",
+    "topic": "202",
+    "stem": "[Install] に WantedBy=multi-user.target を持つ report.service を作成した。今すぐ起動し、次回以降もそのターゲットから起動させる systemctl のコマンドは何か。",
+    "options": [
+      "systemctl daemon-reload",
+      "systemctl start report.service",
+      "systemctl enable --now report.service",
+      "systemctl enable report.service"
+    ],
+    "correct": "C",
+    "feedback": "enable はターゲットからサービスへのリンクを作る。--now を加えると、ブート時に有効化するのと同時に現在のセッションでも起動する。"
+  },
+  {
+    "key": "【202.1-03】",
+    "topic": "202",
+    "stem": "従来型のSysV initの環境で、ランレベル3のディレクトリに S20network と S80report の起動リンクがある。数値順に起動リンクを処理する実装では、どちらが先に起動処理へ進むか。",
+    "options": [
+      "更新時刻が新しいリンクが常に先。",
+      "S20network が先。",
+      "S80reportが先。",
+      "リンク名の数値は停止時にだけ使う。"
+    ],
+    "correct": "B",
+    "feedback": "S から始まるリンクは開始用で、数値は開始順の目安となる。この例では20が80より先なので、ネットワーク側の起動スクリプトが先に呼び出される。"
+  },
+  {
+    "key": "【202.2-01】",
+    "topic": "202",
+    "stem": "systemdホストで起動障害を調査する。次の1回だけ、GRUBの編集画面から、通常のサービスを極力起動しない emergency.target に入る。カーネルコマンドラインに加える指定は何か。",
+    "options": [
+      "systemd.unit=default.target",
+      "systemd.unit=emergency.target",
+      "systemd.unit=graphical.target",
+      "systemd.unit=multi-user.target"
+    ],
+    "correct": "B",
+    "feedback": "GRUBでカーネルをロードする行にこの値を加えて起動すると、systemdの初期ターゲットを一時的に変更できる。メニュー上での一時編集は次回の既定値を書き換えない。"
+  },
+  {
+    "key": "【202.2-02】",
+    "topic": "202",
+    "stem": "新しいカーネルが起動し、initramfsのシェルまで到達したが、ルートボリューム用のストレージドライバーが含まれていなかった。旧カーネルで起動できた場合、再試行前にどのイメージをどの条件で作り直すか。",
+    "options": [
+      "既定のログインシェルだけを変更する。",
+      "新しいカーネルのリリースを明示して、そのドライバーを含む initramfs を再生成し、ブートエントリがそれを参照することを確認する。",
+      "旧カーネルのモジュールをそのまま新カーネルへリンクする。",
+      "fstabのマウントポイント名だけを変更する。"
+    ],
+    "correct": "B",
+    "feedback": "初期ユーザー空間は、本来のルートをマウントする前にストレージを認識する必要がある。旧カーネルで作業するときは、実行中のリリースを既定値にするツールに注意する。"
+  },
+  {
+    "key": "【202.2-03】",
+    "topic": "202",
+    "stem": "UEFIで起動した保守環境から、ファームウェアのブート順と各エントリが参照するEFIファイルのパスを、変更せずに確認したい。何を実行するか。",
+    "options": [
+      "efibootmgr -v",
+      "efibootmgr -n 0001",
+      "lsmod",
+      "grub-editenv list"
+    ],
+    "correct": "A",
+    "feedback": "EFI変数にアクセスできる環境では、BootOrder と各 Boot エントリが表示される。-v はデバイスパスやEFI実行ファイルの詳細も示す。"
+  },
+  {
+    "key": "【202.2-04】",
+    "topic": "202",
+    "stem": "別パーティションの ext4 に対して整合性検査と必要な修復を行う。保守環境で findmnt を実行すると、このパーティションはまだ読み書き可能でマウントされている。e2fsck の実行前に満たすべき条件は何か。",
+    "options": [
+      "マウントしたまま通常の修復を開始する。",
+      "利用中のプロセスを終了させ、対象をアンマウントし、マウントされていないことを確認する。",
+      "ファイルシステムをbindマウントしてから修復する。",
+      "空き領域を調べるだけでアンマウントを省略する。"
+    ],
+    "correct": "B",
+    "feedback": "カーネルが更新中のファイルシステムを修復すると、検査結果が無効になったり、修復側とカーネルの変更が競合したりする。"
+  },
+  {
+    "key": "【202.3-01】",
+    "topic": "202",
+    "stem": "BIOS PXEクライアントにSYSLINUX系のネットワークブートローダーを配る。最初に渡すファイルを選べ。",
+    "options": [
+      "vmlinuz",
+      "pxelinux.0",
+      "systemd-bootx64.efi",
+      "isolinux.bin"
+    ],
+    "correct": "B",
+    "feedback": "PXELINUXは従来のBIOS PXE向けに用いられる。ISOLINUXはISOイメージ用であり、EFIアプリケーションにはUEFIファームウェアが必要になる。"
+  },
+  {
+    "key": "【202.3-02】",
+    "topic": "202",
+    "stem": "UEFI専用PCで systemd-boot を採用する。ESPに格納するローダーはどの形式のプログラムか。また、ファームウェアをレガシーBIOS専用モードに変えたとき、そのローダーを直接起動できるか。",
+    "options": [
+      "initramfs内のSysV起動スクリプトである。",
+      "EFIアプリケーションである。レガシーBIOS専用モードでは直接起動できない。",
+      "MBRに置くテキストスクリプトである。",
+      "ELF共有ライブラリでBIOSが直接ロードする。"
+    ],
+    "correct": "B",
+    "feedback": "systemd-boot はUEFIのサービスを用いるブートマネージャーである。BIOS向けのブートセクターを実行する方式とは起動インターフェースが異なる。"
+  },
+  {
+    "key": "【203.1-01】",
+    "topic": "203",
+    "stem": "blkid で外付けディスクの ext4 を調べると UUID=\"9b60f7ad-b151-42ac-915e-e528e58d400c\" だった。接続順が変わっても /archive にマウントできる /etc/fstab の1行を選べ。オプションは defaults、dump は無効、第6欄の fs_passno は2とする。",
+    "options": [
+      "UUID=9b60f7ad-b151-42ac-915e-e528e58d400c /archive ext4 defaults 0 2",
+      "LABEL=/archive / ext4 defaults 0 1",
+      "UUID=9b60f7ad-b151-42ac-915e-e528e58d400c /archive swap defaults 0 0",
+      "/archive UUID=9b60f7ad-b151-42ac-915e-e528e58d400c ext4 defaults 0 2"
+    ],
+    "correct": "A",
+    "feedback": "UUIDはファイルシステムの識別子なので、デバイス名が変わっても参照できる。第5欄はdump用、第6欄はfsck用で、0なら起動時の検査対象から外れる。systemdはルートを先に検査し、ほかの正数間の細かな順序は使わない。"
+  },
+  {
+    "key": "【203.1-02】",
+    "topic": "203",
+    "stem": "mkswap による初期化まで済んだ /swapfile を、再起動せずに利用し始めたい。有効化するコマンドと、有効なスワップ領域一覧を確認するコマンドを選べ。",
+    "options": [
+      "mkswap /swapfile と blkid",
+      "swapon /swapfile を実行し、swapon --show で一覧を確認する。",
+      "mount /swapfile と findmnt",
+      "swapoff /swapfile と free"
+    ],
+    "correct": "B",
+    "feedback": "mkswap は領域の形式を準備し、swapon がその領域をカーネルに登録する。再起動後も使うには /etc/fstab などに設定を残す。"
+  },
+  {
+    "key": "【203.1-03】",
+    "topic": "203",
+    "stem": "systemd のネイティブなマウントユニットに Where=/srv/team、What=/dev/mapper/vg-team と書いた。このユニットのファイル名は何にするか。",
+    "options": [
+      "srv-team.mount",
+      "team.mount",
+      "srv.team.service",
+      "dev-mapper-vg\\x2dteam.mount"
+    ],
+    "correct": "A",
+    "feedback": "マウントユニット名には、デバイス名ではなくマウント先の絶対パスをエスケープしたものを使う。/srv/team なら先頭の / を除き、区切りを - にした srv-team になる。"
+  },
+  {
+    "key": "【203.1-04】",
+    "topic": "203",
+    "stem": "/srv/docs に既にマウントされているファイルシステムを、保守中だけ読み取り専用に変えたい。書き込み中のプロセスがないと確認した後、同じマウント先に対して発行するコマンドは何か。",
+    "options": [
+      "mount --make-private /srv/docs",
+      "mount -o remount,rw /srv/docs",
+      "mount -o remount,ro /srv/docs",
+      "mount --make-shared /srv/docs"
+    ],
+    "correct": "C",
+    "feedback": "remount は現在のマウントを使ってオプションを変更する。変更結果は findmnt /srv/docs などでオプションに ro が含まれるかを見て確認できる。"
+  },
+  {
+    "key": "【203.2-01】",
+    "topic": "203",
+    "stem": "Btrfs の /data/projects は独立したサブボリュームである。同じBtrfs上の既存ディレクトリ /data/snaps に、名前が monday の読み取り専用スナップショットを作るコマンドは何か。",
+    "options": [
+      "btrfs subvolume create /data/snaps/mon",
+      "btrfs subvolume list /data/projects",
+      "btrfs subvolume snapshot -r /data/projects /data/snaps/monday",
+      "btrfs subvolume snapshot /data/projects /data/snaps/mon"
+    ],
+    "correct": "C",
+    "feedback": "-r を指定すると作成したスナップショットは読み取り専用になる。元と同じストレージを共有するので、ディスク故障に備えるには別媒体にも複製する。"
+  },
+  {
+    "key": "【203.2-02】",
+    "topic": "203",
+    "stem": "/images のXFSが載っている論理ボリュームを拡張した。マウントは読み書き可能で、ファイルシステムにも新しい容量を使わせたい。マウントポイントを指定して実行するコマンドは何か。",
+    "options": [
+      "xfs_repair /images",
+      "resize2fs /images",
+      "lvdisplay /images",
+      "xfs_growfs /images"
+    ],
+    "correct": "D",
+    "feedback": "XFSの拡張はマウント中に行う。データ領域のサイズを明示しなければ、利用可能な下位デバイスの大きさまで拡張できる。"
+  },
+  {
+    "key": "【203.2-03】",
+    "topic": "203",
+    "stem": "/dev/sda のSATAドライブで再配置済みセクター数の傾向を追いたい。smartmontools のどのコマンドでSMART属性を読み取り、どのように判断するか。",
+    "options": [
+      "hdparm -I だけでセクターの再配置履歴を読む。",
+      "lsblk -f で再配置済みセクター数を読む。",
+      "smartctl -A /dev/sda で属性を表示し、Reallocated_Sector_Ct などの値を過去の記録と比較する。",
+      "df -h で物理セクターの劣化を追跡する。"
+    ],
+    "correct": "C",
+    "feedback": "対応ドライブでは属性に生の値や正規化値が載る。解釈は機種に依存するため、単発の数値に加え、増加傾向やセルフテストの結果も用いる。"
+  },
+  {
+    "key": "【203.3-01】",
+    "topic": "203",
+    "stem": "間接マップを使うautofsのマスターマップに「/netlab /etc/auto.netlab」、そのマップに「manuals -fstype=nfs,ro files.example:/exports/doc」がある。利用者はどのパスにアクセスすれば manuals のマウントを起動できるか。",
+    "options": [
+      "/etc/auto.netlab/manuals",
+      "/manuals/netlab",
+      "/netlab/manuals",
+      "/etc/netlab/manuals"
+    ],
+    "correct": "C",
+    "feedback": "間接マップでは、マスターマップの基点とマップ内のキーを連結した場所が入口となる。アクセスを受けたautofsが、指定されたNFSエクスポートを読み取り専用でマウントする。"
+  },
+  {
+    "key": "【203.3-02】",
+    "topic": "203",
+    "stem": "調査用PCに配布されたISO9660形式の rescue.iso を、光学メディアに焼かず、既存の /mnt/rescue から読み取りたい。ループデバイスを使ってマウントするコマンドを示せ。",
+    "options": [
+      "mount -t iso9660 -o loop,ro rescue.iso /mnt/rescue",
+      "losetup -l /mnt/rescue",
+      "tar -xf rescue.iso -C /mnt/rescue",
+      "mount -t ext4 rescue.iso /mnt/rescue"
+    ],
+    "correct": "A",
+    "feedback": "loop で通常ファイルをブロックデバイスとして扱う。ファイルシステム形式を iso9660、用途を読み取り専用として指定できる。"
+  },
+  {
+    "key": "【204.1-01】",
+    "topic": "204",
+    "stem": "/proc/mdstat のRAID1行に「[2/1] [U_]」と表示された。構成予定台数、現在稼働するメンバー数、冗長性の状態を選べ。",
+    "options": [
+      "予定2台で全メンバー停止。",
+      "予定2台、稼働2台で正常。",
+      "予定1台、稼働2台。",
+      "予定は2台、稼働は1台。ミラーの片側を欠いた縮退状態。"
+    ],
+    "correct": "D",
+    "feedback": "U は稼働しているスロット、_ は使えていないスロットを表す。読み書きできても、この状態で唯一の稼働メンバーを失うとアレイを維持できない。"
+  },
+  {
+    "key": "【204.1-02】",
+    "topic": "204",
+    "stem": "同じ容量4 TBのディスク4台を全てアクティブにしたRAID5がある。フォーマットや管理領域を無視して、概算の利用可能容量と、データを保ったまま耐えられる同時故障台数を選べ。",
+    "options": [
+      "約12 TB、同時故障は1台まで。",
+      "約12 TB、同時故障2台。",
+      "約16 TB、同時故障2台。",
+      "約8 TB、同時故障2台。"
+    ],
+    "correct": "A",
+    "feedback": "RAID5は1台分に相当する分散パリティを持つ。4台なら利用できるデータは3台分で、失った1台の内容を残りのデータとパリティから再計算できる。"
+  },
+  {
+    "key": "【204.1-03】",
+    "topic": "204",
+    "stem": "運用中のLinuxソフトウェアRAID /dev/md0 について、各メンバーのデバイス名、役割、状態まで一覧したい。アレイを変更しない mdadm のコマンドは何か。",
+    "options": [
+      "mdadm --examine --scan",
+      "mdadm --detail /dev/md0",
+      "lsblk -f",
+      "cat /etc/fstab"
+    ],
+    "correct": "B",
+    "feedback": "--detail は稼働中のアレイを対象にレベルや状態、メンバーの情報を示す。個々の構成デバイスに記録されたメタデータの調査には --examine を使う。"
+  },
+  {
+    "key": "【204.2-01】",
+    "topic": "204",
+    "stem": "SSD上のマウント先 /data で、多数のファイルを整理した。ストレージの全層がdiscardに対応する場合、未使用ブロックをSSDへ一括通知するコマンドは何か。",
+    "options": [
+      "fsck /data",
+      "df -i /data",
+      "blkid /data",
+      "fstrim /data"
+    ],
+    "correct": "D",
+    "feedback": "ファイルシステムが空きと認識している範囲を、下位デバイスにdiscardとして渡す。通知の対象は未使用領域であり、全ドライブの消去操作ではない。"
+  },
+  {
+    "key": "【204.2-02】",
+    "topic": "204",
+    "stem": "Linuxホストが別筐体の装置からiSCSIでLUNを提供され、ローカルのブロックデバイスのように使っている。接続を開始するLinux側と、LUNを公開する装置側の名称をそれぞれ選べ。",
+    "options": [
+      "Linux側がイニシエーター、公開する装置側がターゲット。",
+      "両側ともイニシエーター。",
+      "両側ともターゲット。",
+      "Linux側がターゲット、装置側がイニシエーター。"
+    ],
+    "correct": "A",
+    "feedback": "iSCSIはSCSIコマンドをIPネットワーク越しに運ぶ。ターゲットが論理ユニットを提供し、イニシエーターが接続して利用する。"
+  },
+  {
+    "key": "【204.3-01】",
+    "topic": "204",
+    "stem": "/dev/sdb1 には既に pvcreate を実行してある。既存のVG vgwork の空き容量に、この未所属のPVを加えたい。どのコマンドを使うか。",
+    "options": [
+      "vgdisplay vgwork",
+      "vgextend vgwork /dev/sdb1",
+      "pvdisplay /dev/sdb1",
+      "lvextend vgwork /dev/sdb1"
+    ],
+    "correct": "B",
+    "feedback": "vgextend は既存のボリュームグループに物理ボリュームを加える。これでVGに空きエクステントが増え、各LVへ必要な分を割り当てられる。"
+  },
+  {
+    "key": "【204.3-02】",
+    "topic": "204",
+    "stem": "/dev/vgwork/docs はext4で、LVとファイルシステムをそれぞれ現在より10 GiB大きくしたい。VGに十分な空きがあり、オンライン拡張できる場合の lvextend のコマンド例は何か。",
+    "options": [
+      "lvextend -r -L +10G /dev/vgwork/docs",
+      "resize2fs /dev/vgwork/docs だけを実行する。",
+      "lvextend -L 10G /dev/vgwork/docs",
+      "lvextend -L +10G /dev/vgwork/docs のみ"
+    ],
+    "correct": "A",
+    "feedback": "+10G は最終サイズではなく追加量を指定する。-r を付けると、LVのサイズ変更に合わせて対応するファイルシステムの拡張も行う。"
+  },
+  {
+    "key": "【204.3-03】",
+    "topic": "204",
+    "stem": "従来型LVMスナップショットを作り、元LVの更新を続けながらバックアップしている。lvs でスナップショットの Data% が98%になった。これが表す値と、満杯になる前にできる対処は何か。",
+    "options": [
+      "圧縮率でありバックアップを再圧縮する。",
+      "元LVの空きinode率であり inode 数を増やす。",
+      "変更前のデータなどを保持するスナップショット領域の使用率である。VGに空きがあればスナップショットLVを拡張する。",
+      "ネットワーク転送の進捗であり回線を増やす。"
+    ],
+    "correct": "C",
+    "feedback": "従来型スナップショットは元LVで上書きされる領域の旧内容を退避する。退避先が尽きるとスナップショットが無効になり、その時点像からのバックアップを継続できなくなる。"
+  },
+  {
+    "key": "【205.1-01】",
+    "topic": "205",
+    "stem": "有効な有線インターフェース enp1s0 に、一時的にIPv6アドレス 2001:db8:18::25/64 を追加したい。既存のアドレスを残す ip コマンドは何か。",
+    "options": [
+      "ip -6 addr add 2001:db8:18::25/64 dev enp1s0",
+      "ip link set enp1s0 up",
+      "ip -6 route add 2001:db8:18::25/64 dev enp1s0",
+      "ip -6 address show dev enp1s0"
+    ],
+    "correct": "A",
+    "feedback": "addr add は指定したインターフェースにアドレスを追加する。ip コマンドの実行時設定を再起動後も使うには、ネットワーク管理ツール側にも保存する。"
+  },
+  {
+    "key": "【205.1-02】",
+    "topic": "205",
+    "stem": "追加経路のないホストのIPv4アドレスが 192.0.2.70/26 である。通常のイーサネットで、ルーターを経由せず直接送信できる宛先を1つ選べ。",
+    "options": [
+      "192.0.2.62",
+      "192.0.2.129",
+      "192.0.3.70",
+      "192.0.2.126"
+    ],
+    "correct": "D",
+    "feedback": "/26 は64アドレス刻みである。このホストのサブネットは 192.0.2.64/26、通常のホストアドレスの範囲は 192.0.2.65～192.0.2.126 である。"
+  },
+  {
+    "key": "【205.1-03】",
+    "topic": "205",
+    "stem": "無線インターフェース wlan0 は起動しているが、目的のアクセスポイントに接続しているか確認したい。現在接続しているSSIDや信号強度を表示する iw コマンドは何か。",
+    "options": [
+      "nmcli radio wifi",
+      "iw dev wlan0 scan で見える全APを接続中と判断する。",
+      "ip route show",
+      "iw dev wlan0 link"
+    ],
+    "correct": "D",
+    "feedback": "link は現在の接続先、SSID、信号強度などを返す。未接続時はその旨が表示されるので、IPアドレス設定より手前の無線接続を切り分けられる。"
+  },
+  {
+    "key": "【205.2-01】",
+    "topic": "205",
+    "stem": "管理LANと業務LANを持つホストで、198.51.100.20 へ送る場合にカーネルが選ぶ出力インターフェースと送信元アドレスを知りたい。パケットを相手に送信せず経路選択の結果を表示するコマンドは何か。",
+    "options": [
+      "ss -ltn",
+      "ip neigh show 198.51.100.20",
+      "ip route get 198.51.100.20",
+      "ip addr show"
+    ],
+    "correct": "C",
+    "feedback": "route get は指定した宛先について経路検索を行い、dev や src などの選択結果を返す。複数の候補が載る経路一覧から人手で推定する必要がなくなる。"
+  },
+  {
+    "key": "【205.2-02】",
+    "topic": "205",
+    "stem": "同一のIPv4経路表に「default via 192.0.2.1 dev eth0 metric 10」と「198.51.100.0/24 via 192.0.2.9 dev eth0 metric 200」がある。追加のルールがない場合、198.51.100.81 への次ホップはどちらか。",
+    "options": [
+      "192.0.2.9。",
+      "192.0.2.1。",
+      "127.0.0.1。",
+      "255.255.255.255。"
+    ],
+    "correct": "A",
+    "feedback": "宛先に一致するプレフィックスのうち長い方が優先される。/24 の経路が既定経路の /0 より具体的なので、この比較では既定経路の小さいメトリックは選択理由にならない。"
+  },
+  {
+    "key": "【205.2-03】",
+    "topic": "205",
+    "stem": "2回線を持つLinux機で、送信元が 192.0.2.50 のIPv4通信だけを、経路を設定済みのテーブル100で引きたい。この振り分けを担当する仕組みと、未使用の優先度100を用いる設定例を選べ。",
+    "options": [
+      "ポリシールーティングを使う。例は ip rule add priority 100 from 192.0.2.50/32 table 100。",
+      "/etc/hosts に送信元とテーブル番号を書く。",
+      "ip link でインターフェース名を100にする。",
+      "ip neigh を使って送信元でARPテーブルを選ぶ。"
+    ],
+    "correct": "A",
+    "feedback": "ip rule は送信元などの条件によって参照する経路表を選べる。対象トラフィックを扱うルールを通常の main テーブルより先に評価することで回線を振り分ける。"
+  },
+  {
+    "key": "【205.2-04】",
+    "topic": "205",
+    "stem": "社内アプリケーションが起動した直後、自ホストのどのTCPアドレスとポートで待ち受けているか、プロセス名とともに調べたい。十分な権限で使う ss のオプションを含めて選べ。",
+    "options": [
+      "ss -ltnp",
+      "ss -lunp",
+      "ss -s",
+      "ip route show"
+    ],
+    "correct": "A",
+    "feedback": "-l は待ち受け状態、-t はTCP、-n は数値表示、-p はプロセス情報を指定する。ローカルアドレスがループバックだけか外部向けのアドレスも含むかも判別できる。"
+  },
+  {
+    "key": "【205.3-01】",
+    "topic": "205",
+    "stem": "dig +short A api.example.test は新しいIPv4アドレスを返すが、getent ahostsv4 api.example.test は古いIPv4アドレスを返す。hosts の検索順序が「files dns」のとき、まずどのファイルのどんな記述を確認するか。",
+    "options": [
+      "/etc/protocols のTCP番号を調べる。",
+      "/etc/hosts に api.example.test と旧IPの対応が残っていないか確認する。",
+      "/etc/hostname の短い名前だけを調べる。",
+      "/etc/services のポート番号を確認する。"
+    ],
+    "correct": "B",
+    "feedback": "getent はシステムの名前解決順序に従う。files が dns より前にあり、ローカルの対応が見つかれば、DNSへの直接問い合わせと異なる結果になり得る。"
+  },
+  {
+    "key": "【205.3-02】",
+    "topic": "205",
+    "stem": "NetworkManagerが管理する回線で、ip addr add した固定アドレスが、接続プロファイルを再び有効化すると消えた。次の再接続にも設定を残すには何を変更するか。",
+    "options": [
+      "対象のNetworkManager接続プロファイルに固定アドレスと適切なIPv4設定方式を保存し、プロファイルを適用する。",
+      "ip addr add を実行すれば自動的にプロファイルへ保存される。",
+      "/etc/hosts にアドレスを保存する。",
+      "ip neigh add でアドレスを恒久化する。"
+    ],
+    "correct": "A",
+    "feedback": "ip で変更したのはカーネルの現在の状態である。NetworkManagerは接続時に保存済みのプロファイルからアドレスなどを再構成する。"
+  },
+  {
+    "key": "【205.3-03】",
+    "topic": "205",
+    "stem": "有線LANで通信が時々遅くなる。1分おきに ip -s link show dev enp2s0 を実行すると、RX の errors が 12 から 280 に増え、TX の errors は 0 のままだった。この出力から分かることと、原因を絞るために次に確認するものを1つ選べ。",
+    "options": [
+      "このインターフェースの受信エラーの累積件数が、観測期間内に268件増えた。次に ethtool -S enp2s0 でドライバー別統計を調べる、または対向スイッチポートのエラー統計を確認する。",
+      "毎秒268件のエラーと断定できる。",
+      "送信側のCPUエラーが268件増えた。",
+      "受信した総パケット数が268件増えただけである。"
+    ],
+    "correct": "A",
+    "feedback": "累積値の差を取ると、現在もエラーが発生していると分かる。集約した errors だけでは、ケーブルの不良や特定の機器の故障までは断定できない。"
+  },
+  {
+    "key": "【205.3-04】",
+    "topic": "205",
+    "stem": "有線ポートの ip link 表示には UP があるが NO-CARRIER とも表示される。静的IPと経路は正しい。最初の確認事項と、2つの表示の違いを正しく説明したものはどれか。",
+    "options": [
+      "LANケーブル、対向スイッチポートの状態など物理リンクを確認する。UP は管理上の有効状態、NO-CARRIER は現在キャリアを検出できていない状態。",
+      "DNSのTTLを変更する。",
+      "デフォルトルートを先に削除する。",
+      "アプリケーションのポート番号を変更する。"
+    ],
+    "correct": "A",
+    "feedback": "管理者がインターフェースを有効にしていても、物理接続が成立するとは限らない。リンクが上がらない状態では上位の経路設定を修正しても通信は回復しない。"
+  },
+  {
+    "key": "【206.1-01】",
+    "topic": "206",
+    "stem": "Autoconfを使うツールをソースからビルドする。配布物が tool-2.tar.xz で、展開先は tool-2/、インストール先の接頭辞は /opt/tool とする。展開からコンパイルまでのコマンドを順に選べ。",
+    "options": [
+      "ビルド前に make install だけを実行する。",
+      "configure の代わりに ldconfig でインストール先を決める。",
+      "展開前に make install を実行する。",
+      "tar -xJf tool-2.tar.xz、cd tool-2、./configure --prefix=/opt/tool、make の順。"
+    ],
+    "correct": "D",
+    "feedback": "GNU tar の -J はxz圧縮を扱う。configure が環境と接頭辞に合わせてMakefileなどを準備し、make がビルドする。ファイルを本番位置へコピーする段階は make install である。"
+  },
+  {
+    "key": "【206.1-02】",
+    "topic": "206",
+    "stem": "ソースのルートでパッチを適用する。差分中のパスは a/src/main.c と b/src/main.c、実際のファイルは src/main.c である。fix.patch を読み込み、適用できるかだけを確かめるGNU patchのコマンドは何か。",
+    "options": [
+      "patch --dry-run -p2 < fix.patch",
+      "patch --dry-run -p1 < fix.patch",
+      "diff -u fix.patch src/main.c",
+      "patch --dry-run -p0 < fix.patch"
+    ],
+    "correct": "B",
+    "feedback": "-p1 は各パスから先頭の a/ または b/ に相当する1階層を取り除く。--dry-run は書き換えを行わずに、対象ファイルや変更箇所が一致するかを試す。"
+  },
+  {
+    "key": "【206.2-01】",
+    "topic": "206",
+    "stem": "日曜にフルバックアップを作り、月曜から毎晩「直前に成功したバックアップ以降の変更」だけを保存している。水曜夜の状態を空のディスクへ復元したい。どの世代をどの順番で用いるか。",
+    "options": [
+      "増分を水曜から月曜へ逆順に適用する。",
+      "日曜と水曜の増分だけを戻す。",
+      "水曜の増分だけを戻す。",
+      "日曜のフルを戻し、月曜、火曜、水曜の各増分を時系列順に適用する。"
+    ],
+    "correct": "D",
+    "feedback": "増分の基準は毎回直前のバックアップである。途中の世代にしか記録されていない変更もあるため、水曜分だけでは必要な状態を再構成できない。"
+  },
+  {
+    "key": "【206.2-02】",
+    "topic": "206",
+    "stem": "GNU tar で作った config.tar.gz に、相対名 etc/app/main.conf が格納されている。既存の空ディレクトリ /tmp/review の下に、このファイルだけを取り出して復旧テストしたい。コマンドを示せ。",
+    "options": [
+      "tar -czf config.tar.gz -C /tmp/review etc/app/main.conf",
+      "tar -xzf config.tar.gz -C /tmp/review etc/app/main.conf",
+      "tar -tzf config.tar.gz etc/app/main.conf",
+      "tar -xf /tmp/review/etc/app/main.conf"
+    ],
+    "correct": "B",
+    "feedback": "-C は展開先となる作業ディレクトリを切り替える。保存済みのメンバー名を指定すると、対象だけが /tmp/review/etc/app/main.conf として復元される。"
+  },
+  {
+    "key": "【206.2-03】",
+    "topic": "206",
+    "stem": "同じテープに複数のバックアップデータセットを順に書く。機器ファイルを閉じるたびにテープが先頭に戻ることを避けたい。Linuxの /dev/st0 と /dev/nst0 のどちらを選ぶか。",
+    "options": [
+      "/dev/nst0。",
+      "/dev/sr0。",
+      "/dev/loop0。",
+      "/dev/st0。"
+    ],
+    "correct": "A",
+    "feedback": "nst はクローズ時に巻き戻さないテープデバイスである。続けて別のデータセットを書けるよう現在位置を保ち、必要な位置移動には mt を使う。"
+  },
+  {
+    "key": "【206.3-01】",
+    "topic": "206",
+    "stem": "保守前に、すでにログインしている利用者の端末へ短い作業予告を送りたい。また、作業中にログインする利用者にも告知を表示したい。前者に使うコマンドと、後者に使う一般的なログイン後の告知ファイルを選べ。",
+    "options": [
+      "現在の端末には wall を使う。ログイン後の告知には /etc/motd を使う。",
+      "現在の全員には mesg、ログイン時には /etc/fstab。",
+      "現在の全員には logger、ログイン時には /etc/hosts。",
+      "現在の全員には who、ログイン時には /etc/issue.net だけ。"
+    ],
+    "correct": "A",
+    "feedback": "wall は書き込み可能なログイン端末へメッセージを送る。MOTD表示が有効なログインでは /etc/motd の案内を読めるので、新しく入る利用者にも保守を知らせられる。"
+  },
+  {
+    "key": "journey/filesystem/filesystem-repair/filesystem-repair-first-response",
+    "topic": "203",
+    "stem": "ハードウェア障害の可能性がある場合、書き込みを伴うファイルシステム修復より先に何を行うべきですか？",
+    "options": [
+      "回収可能なデータまたはイメージを保全し、デバイスの健全性を調査する。",
+      "ただちにデバイス上へ新しいパーティションテーブルを作成する。",
+      "直ちに破損の疑いがあるボリュームを再フォーマットする。",
+      "いずれかが終了コード 0 になるまで、すべての修復ツールを繰り返し実行する。"
+    ],
+    "correct": "A",
+    "feedback": "修復はメタデータを変更し、故障中のメディアはアクセスを繰り返す間にも悪化する可能性があります。"
+  },
+  {
+    "key": "journey/filesystem/filesystem-repair/filesystem-repair-target-layer",
+    "topic": "203",
+    "stem": "ext4 が /dev/sda1 に格納されている場合、通常、その ext4 チェッカーにはどの層を渡しますか？",
+    "options": [
+      "安全にオフラインにした後の /dev/sda1。",
+      "パーティションテーブルにかかわらず /dev/sda。",
+      "ディスク内の各パーティションを含む /dev/sda 全体。",
+      "アプリケーションが書き込みを続けている /mnt/data。"
+    ],
+    "correct": "A",
+    "feedback": "チェッカーは、そのファイルシステムを直接格納するブロックデバイスを対象にします。"
+  },
+  {
+    "key": "journey/filesystem/filesystem-repair/filesystem-repair-mounted-risk",
+    "topic": "203",
+    "stem": "修復チェッカーが書き込む前に、通常はファイルシステムをアンマウントすべきなのはなぜですか？",
+    "options": [
+      "ファイルシステムツールはディレクトリだけを読めて、ブロックデバイスを読めないから。",
+      "チェッカーはアンマウント時だけカーネルのキャッシュ容量を増やせるから。",
+      "カーネルとチェッカーの更新が同時に行われると競合し、メタデータを破損させる可能性があるから。",
+      "アンマウントすると、損傷した全ファイルがバックアップから自動復元されるから。"
+    ],
+    "correct": "C",
+    "feedback": "オフラインの表示なら、修復操作の最中にファイルシステムが変化しません。"
+  },
+  {
+    "key": "journey/filesystem/filesystem-repair/filesystem-repair-fsck-role",
+    "topic": "203",
+    "stem": "Linux の fsck が一般に担う役割は何ですか？",
+    "options": [
+      "指定ディスクの全ファイルから最新版のバックアップを作成する。",
+      "データ損失がないと保証しながら、故障したハードウェアセクタを修復すること。",
+      "ファイルシステムの種類に適したヘルパーへチェックを振り分けること。",
+      "チェック前に、すべてのファイルシステムを ext4 へ変換すること。"
+    ],
+    "correct": "C",
+    "feedback": "実際の検証と修復ロジックは、形式固有のツールと手順に属します。"
+  },
+  {
+    "key": "journey/filesystem/filesystem-repair/filesystem-repair-mountable-proof",
+    "topic": "203",
+    "stem": "修復後に正常にマウントできれば、すべてのアプリケーションデータが正しいと証明できますか？",
+    "options": [
+      "はい。マウント時に、すべてのファイルをバックアップと暗号学的に照合します。",
+      "はい、マウント処理で全ファイルの内容をバックアップと照合する。",
+      "いいえ。整合性の修復とアプリケーション層のデータ検証は別です。",
+      "はい。修復ツールが不明な内容をすべて自動的に再作成します。"
+    ],
+    "correct": "C",
+    "feedback": "ファイルシステムが構造上マウント可能でも、ファイルやトランザクションが失われたり損傷したりしている場合があります。"
+  },
+  {
+    "key": "journey/filesystem/mounting-and-unmounting-filesystems/mount-umount-nonempty-target",
+    "topic": "203",
+    "stem": "別のファイルシステムをディレクトリへマウントすると、その中にあったファイルはどうなりますか？",
+    "options": [
+      "マウントを切断するまで隠れます。",
+      "新しいファイルシステムの直下に自動で複製される。",
+      "カーネルによって完全に消去されます。",
+      "新しいファイルシステムへ自動的にコピーされます。"
+    ],
+    "correct": "A",
+    "feedback": "元のディレクトリは残りますが、パス探索はマウントされたファイルシステムへ移ります。"
+  },
+  {
+    "key": "journey/filesystem/mounting-and-unmounting-filesystems/mount-umount-mount-role",
+    "topic": "203",
+    "stem": "この手順で mount コマンドが行うことは何ですか？",
+    "options": [
+      "新しいファイルシステムを作成し、ソースを消去する。",
+      "ディスクのパーティション境界を変更する。",
+      "デバイスのパーティションテーブルをマウント先に合わせて変更する。",
+      "ファイルシステムのソースを、マウント名前空間内のディレクトリへ接続する。"
+    ],
+    "correct": "D",
+    "feedback": "その後、対象より下のパス探索は接続されたファイルシステムへ入ります。"
+  },
+  {
+    "key": "journey/filesystem/mounting-and-unmounting-filesystems/mount-umount-uuid-benefit",
+    "topic": "203",
+    "stem": "永続的な設定で、/dev/sdX よりファイルシステム UUID が適していることが多いのはなぜですか？",
+    "options": [
+      "現在の列挙順ではなく、ファイルシステムの識別情報に結び付いているから。",
+      "あらゆるストレージデバイスの障害を防ぐから。",
+      "複製したファイルシステムの識別子が必ず異なると保証するから。",
+      "UUID は接続ポートの番号から起動ごとに再計算されるから。"
+    ],
+    "correct": "A",
+    "feedback": "ブロックデバイスのパスが変わっても、ファイルシステムのメタデータには UUID が残ります。"
+  },
+  {
+    "key": "journey/filesystem/mounting-and-unmounting-filesystems/mount-umount-command-name",
+    "topic": "203",
+    "stem": "/mnt/mydrive を切断するコマンドはどれですか？",
+    "options": [
+      "umount /mnt/mydrive",
+      "mount --move /mnt/mydrive /mnt/archive",
+      "unmount /mnt/mydrive",
+      "mkfs /mnt/mydrive"
+    ],
+    "correct": "A",
+    "feedback": "umount は、指定した対象にマウントされているファイルシステムを切断します。"
+  },
+  {
+    "key": "journey/filesystem/mounting-and-unmounting-filesystems/mount-umount-busy-cause",
+    "topic": "203",
+    "stem": "umount がファイルシステムを使用中だと報告する原因になり得るものはどれですか？",
+    "options": [
+      "プロセスの現在の作業ディレクトリがマウント内にある。",
+      "ファイルシステム UUID がデバイス名より長い。",
+      "同じホスト上の別のディスクでファイルを開いているだけ。",
+      "マウントポイントのディレクトリ名に小文字が含まれている。"
+    ],
+    "correct": "A",
+    "feedback": "プロセスがマウントされたファイルシステム内への参照を保持しているため、通常の切断が妨げられます。"
+  },
+  {
+    "key": "journey/getting-started/choosing-a-linux-distribution/identify-hardware-manager",
+    "topic": "201",
+    "stem": "Linux システムの主要部分のうち、ハードウェアを管理するものはどれですか？",
+    "options": [
+      "ユーザー空間",
+      "ログインシェル",
+      "Linux カーネル",
+      "物理ハードウェア"
+    ],
+    "correct": "C",
+    "feedback": "Linux カーネルはハードウェアリソースと、ハードウェア・ソフトウェア間の通信を管理します。ディストリビューションの中核です。"
+  },
+  {
+    "key": "journey/getting-started/linux-history/recognize-kernel-role",
+    "topic": "201",
+    "stem": "オペレーティングシステムのカーネルが担う役割はどれですか？",
+    "options": [
+      "シェルへ入力されるすべてのコマンドを書く。",
+      "インストール済みの全アプリケーションのライセンスを選ぶ。",
+      "デスクトップ環境のテーマを選択してユーザー設定に保存する。",
+      "CPU、メモリ、接続されたデバイスを管理する。"
+    ],
+    "correct": "D",
+    "feedback": "カーネルはハードウェアリソースを管理し、ソフトウェアが利用できるようにします。CPU 時間、メモリ、デバイスが代表例です。"
+  },
+  {
+    "key": "journey/init/systemd-goals/systemd-goals-install-section",
+    "topic": "202",
+    "stem": "WantedBy= など、[Install] のディレクティブが持つ主な目的は何ですか？",
+    "options": [
+      "ユニットの有効化時に作成するリンクまたは関係を記述する。",
+      "サービスのプロセスがすでに実行中であることを保証する。",
+      "すべてのコマンドをユーザーの対話型シェルで実行する。",
+      "サービスが受け取る環境変数を列挙する。"
+    ],
+    "correct": "A",
+    "feedback": "インストール用メタデータは有効化操作によって解釈され、現在のプロセス状態とは別です。"
+  },
+  {
+    "key": "journey/init/systemd-goals/systemd-goals-list-units-versus-files",
+    "topic": "202",
+    "stem": "list-unit-files が主に表示し、list-units は主には表示しないものは何ですか？",
+    "options": [
+      "CPU を最も多く消費しているプロセスだけ。",
+      "インストール済みユニットファイルの有効化状態。",
+      "ジャーナルへ過去に書かれたすべての行。",
+      "実行中の各サービスが使用するメモリ量。"
+    ],
+    "correct": "B",
+    "feedback": "ユニットファイルが enabled、disabled、static、masked かといったインストール状態を報告します。"
+  },
+  {
+    "key": "journey/init/systemd-goals/systemd-goals-daemon-reload",
+    "topic": "202",
+    "stem": "systemctl daemon-reload は何をしますか？",
+    "options": [
+      "すべてのデーモンへ、アプリケーション設定の再読み込みを強制する。",
+      "実行中の全サービスの設定ファイルを書き換える。",
+      "新しいリリースのカーネルで再起動する。",
+      "systemd のユニット定義と依存関係情報を再読み込みする。"
+    ],
+    "correct": "D",
+    "feedback": "サービス自体を再起動することなく、マネージャーが持つ設定のビューを更新します。"
+  },
+  {
+    "key": "journey/init/systemd-goals/systemd-goals-start-peanut",
+    "topic": "202",
+    "stem": "peanut.service を今すぐ開始し、それ自体では将来の有効化を変えないコマンドはどれですか？",
+    "options": [
+      "systemctl status peanut.service",
+      "sudo systemctl enable peanut.service",
+      "sudo systemctl start peanut.service",
+      "sudo systemctl daemon-reload peanut.service"
+    ],
+    "correct": "C",
+    "feedback": "start は現在の実行時有効化を要求し、永続的な有効化とは別です。"
+  },
+  {
+    "key": "journey/init/systemd-goals/systemd-goals-disable-runtime",
+    "topic": "202",
+    "stem": "実行中のサービスに、--now を付けず systemctl disable UNIT を実行するとどうなりますか？",
+    "options": [
+      "そのサービスは現在の起動中だけ一時的にマスクされる。",
+      "通常は実行を続け、将来の有効化リンクだけが削除される。",
+      "実行ファイルがファイルシステムから削除される。",
+      "すぐに SIGKILL で終了される。"
+    ],
+    "correct": "B",
+    "feedback": "実行時の状態とインストール状態は別々の軸です。"
+  },
+  {
+    "key": "journey/init/systemd-overview/systemd-overview-detection",
+    "topic": "202",
+    "stem": "systemd がシステムの init マネージャーであることを最も直接的に示すものはどれですか？",
+    "options": [
+      "/etc/fstab に UUID のエントリーがあること。",
+      "/usr/lib/systemd というディレクトリが存在すること。",
+      "ホストの PID 1 が systemd であること。",
+      "あるユーザーが systemctl というコマンドを1回実行したこと。"
+    ],
+    "correct": "C",
+    "feedback": "実行中の最初のプロセスは、インストール済みファイルやパッケージ名より強い証拠です。"
+  },
+  {
+    "key": "journey/init/systemd-overview/systemd-overview-group-unit",
+    "topic": "202",
+    "stem": "ほかのユニットをまとめ、同期点を提供するためによく使うユニットタイプはどれですか？",
+    "options": [
+      ".mount",
+      ".target",
+      ".socket",
+      ".timer"
+    ],
+    "correct": "B",
+    "feedback": "ターゲットユニットは依存関係を集め、起動や運用上の到達点を表します。"
+  },
+  {
+    "key": "journey/init/systemd-overview/systemd-overview-local-override",
+    "topic": "202",
+    "stem": "永続的なローカルのシステムユニット上書きは、通常どこに置くべきですか？",
+    "options": [
+      "ディスクの MBR にあるブートコードのバイト内。",
+      "/etc/systemd/user.conf.d/ の下。",
+      "/etc/systemd/system/ の下。",
+      "/proc/systemd/ の中。"
+    ],
+    "correct": "C",
+    "feedback": "管理者設定の層は、パッケージ化されたベンダーユニットより優先されます。"
+  },
+  {
+    "key": "journey/init/systemd-overview/systemd-overview-after-semantics",
+    "topic": "202",
+    "stem": "After=other.service だけでは何を指定しますか？",
+    "options": [
+      "将来のすべての起動時に両ユニットを自動的に有効化すること。",
+      "other.service の終了を検知するたびに自ユニットを停止する。",
+      "相手サービスのアプリケーションエンドポイントが正常であることの保証。",
+      "両方のユニットがトランザクションに含まれる場合の順序。"
+    ],
+    "correct": "D",
+    "feedback": "相手ユニットを取り込むには、Wants や Requires など別の要件が必要です。"
+  },
+  {
+    "key": "journey/init/systemd-overview/systemd-overview-default-target",
+    "topic": "202",
+    "stem": "default.target は通常何を選択しますか？",
+    "options": [
+      "mkfs が消去すべき既定のブロックデバイス。",
+      "通常のシステム起動に使うターゲットのトランザクション。",
+      "常に唯一アクティブになれるターゲット。",
+      "新規ユーザーに割り当てる標準シェル。"
+    ],
+    "correct": "B",
+    "feedback": "通常は、管理者が選んだマルチユーザーまたはグラフィカル起動ターゲットへの別名です。"
+  },
+  {
+    "key": "journey/init/sysv-services/sysv-services-wrapper-purpose",
+    "topic": "202",
+    "stem": "service コマンドは通常何をラップしますか？",
+    "options": [
+      "名前を指定した init スクリプトと、そのスクリプトが対応する操作。",
+      "シェルのログイン時に環境変数を設定するプロファイル。",
+      "スクリプトによって動的に追加されるカーネルシステムコール。",
+      "すべてのサービスファイル上で動くディスクパーティションエディター。"
+    ],
+    "correct": "A",
+    "feedback": "ラッパーは古いサービススクリプトを見つけ、正規化した環境で呼び出します。"
+  },
+  {
+    "key": "journey/init/sysv-services/sysv-services-stop-peanut",
+    "topic": "202",
+    "stem": "SysV サービス peanut の停止を要求するコマンドはどれですか？",
+    "options": [
+      "service peanut status",
+      "sudo stop --partition peanut",
+      "sudo service peanut stop",
+      "sudo service stop peanut"
+    ],
+    "correct": "C",
+    "feedback": "ラッパーにはサービス名、その後に要求する停止操作を渡します。"
+  },
+  {
+    "key": "journey/init/sysv-services/sysv-services-reload-versus-restart",
+    "topic": "202",
+    "stem": "reload が restart と同じだと思い込んではいけないのはなぜですか？",
+    "options": [
+      "reload はサービス固有で、プロセスを停止せず設定を読み直せる場合があるから。",
+      "restart は設定を表示するだけで、プロセスの状態を決して変更しないから。",
+      "reload は起動時の自動有効化だけを変更するから。",
+      "reload は必ずオペレーティングシステム全体を停止するから。"
+    ],
+    "correct": "A",
+    "feedback": "対応状況と意味は init スクリプトとデーモン次第ですが、restart では通常ライフサイクルが中断します。"
+  },
+  {
+    "key": "journey/init/sysv-services/sysv-services-start-versus-enable",
+    "topic": "202",
+    "stem": "service SERVICE start を実行すると、将来の起動時にも必ずそのサービスが有効になりますか？",
+    "options": [
+      "はい。start 操作は常にすべてのランレベルリンクを作成します。",
+      "はい。実行中の PID がブートセクターへ永久保存されます。",
+      "はい、実行中のプロセスをもとに次回の起動順が保存される。",
+      "いいえ。実行時の状態とランレベルでの有効化は別です。"
+    ],
+    "correct": "D",
+    "feedback": "起動リンクやマネージャーの方針が、現在プロセスを開始することとは別に将来の有効化を決めます。"
+  },
+  {
+    "key": "journey/kernel/kernel-installation/kernel-installation-uname-release",
+    "topic": "201",
+    "stem": "uname -r は何を表示しますか？",
+    "options": [
+      "ディストリビューションのコードネーム。",
+      "接続済み全 device の firmware version。",
+      "現在動作中カーネルの release string。",
+      "全 repository にあるすべての kernel package。"
+    ],
+    "correct": "C",
+    "feedback": "disk 上の最新 image だけではなく、live kernel state を報告します。"
+  },
+  {
+    "key": "journey/kernel/kernel-installation/kernel-installation-meta-package",
+    "topic": "201",
+    "stem": "対応済み kernel meta-package が役立つのはなぜですか？",
+    "options": [
+      "現在のカーネルに合わせてファームウェアのバージョンを固定するから。",
+      "ディストリビューションが意図する kernel update の系列を追跡するから。",
+      "すべての out-of-tree driver を built-in code へ変換するから。",
+      "再起動が一切不要だと保証するから。"
+    ],
+    "correct": "B",
+    "feedback": "update の公開に応じ、dependency が system を新しい対応済み image・module package へ移します。"
+  },
+  {
+    "key": "journey/kernel/kernel-installation/kernel-installation-initramfs-error",
+    "topic": "201",
+    "stem": "initramfs 生成 error があると、成功したと判断してはいけないのはなぜですか？",
+    "options": [
+      "initramfs 生成がユーザーの shell password を変更するから。",
+      "initramfs がないとユーザーのパスワードがすべて初期化されるから。",
+      "現在動作中カーネルがすでに停止したことを証明するから。",
+      "新カーネルに root storage へ到達する初期 module や tool が不足する可能性があるから。"
+    ],
+    "correct": "D",
+    "feedback": "image が installed でも、必要な early user-space artifact がない、または古い場合があります。"
+  },
+  {
+    "key": "journey/kernel/kernel-installation/kernel-installation-activation",
+    "topic": "201",
+    "stem": "通常の新しい kernel package が動作中カーネルになるのはいつですか？",
+    "options": [
+      "パッケージ一覧に新しいバージョンが載った時点。",
+      "uname -r を入力した直後。",
+      "package archive を download し、install する前。",
+      "その kernel image をマシンが boot した後。"
+    ],
+    "correct": "D",
+    "feedback": "file のインストールだけでは、memory 内ですでに実行中のカーネルを置き換えません。"
+  },
+  {
+    "key": "journey/kernel/kernel-installation/kernel-installation-old-kernel-removal",
+    "topic": "201",
+    "stem": "新カーネルの初期検証中に残すべき kernel はどれですか？",
+    "options": [
+      "boot loader から選択できる既知の正常な fallback。",
+      "未テストの新カーネルだけ。",
+      "当該マシンで起動できない別アーキテクチャ用カーネル。",
+      "boot path 下には kernel file を一つも残さない。"
+    ],
+    "correct": "A",
+    "feedback": "新カーネルが hardware または workload で失敗したとき、fallback が復旧経路になります。"
+  },
+  {
+    "key": "journey/kernel/kernel-location/kernel-location-vmlinuz",
+    "topic": "201",
+    "stem": "version 付き vmlinuz-* ファイルには通常何が含まれますか？",
+    "options": [
+      "boot 可能な Linux kernel image。",
+      "カーネルモジュールの依存関係を記録したテキスト。",
+      "インストール済み全カーネルのすべての loadable module。",
+      "前回 boot のユーザー shell history。"
+    ],
+    "correct": "A",
+    "feedback": "boot loader または firmware が、この architecture 固有 kernel artifact を読み込みます。"
+  },
+  {
+    "key": "journey/kernel/kernel-location/kernel-location-initramfs-match",
+    "topic": "201",
+    "stem": "initramfs が特定の kernel release と system configuration に結び付くのはなぜですか？",
+    "options": [
+      "全 mounted filesystem の恒久的な内容を保存するから。",
+      "boot のたびにユーザーへ新しい UID を割り当てるから。",
+      "initramfs には常に当該システムのホームディレクトリ全体が入るから。",
+      "その boot path に必要な early module と tool を含むから。"
+    ],
+    "correct": "D",
+    "feedback": "module ABI と必要な storage assembly component が、選択 kernel と一致する必要があります。"
+  },
+  {
+    "key": "journey/kernel/kernel-location/kernel-location-module-tree",
+    "topic": "201",
+    "stem": "動作中 kernel release の module を慣例的に格納する directory はどれですか？",
+    "options": [
+      "/proc/modules/files/",
+      "/etc/modules-load.d/$(uname -r)/",
+      "/lib/modules/$(uname -r)/",
+      "/home/modules/current/"
+    ],
+    "correct": "C",
+    "feedback": "release component が、インストール済み kernel ごとの module ABI と dependency data を分離します。"
+  },
+  {
+    "key": "journey/kernel/kernel-location/kernel-location-uki",
+    "topic": "201",
+    "stem": "Unified Kernel Image が一つにまとめられるものはどれですか？",
+    "options": [
+      "EFI executable 内の kernel、initrd、command line、metadata。",
+      "インストール済み全 package を一つにした shell script。",
+      "GPT header 内の全ユーザー home directory。",
+      "EFI システムパーティションとルートパーティションの全内容。"
+    ],
+    "correct": "A",
+    "feedback": "統合 artifact は、署名済み UEFI boot workflow に参加できます。"
+  },
+  {
+    "key": "journey/kernel/kernel-modules/kernel-modules-lsmod-purpose",
+    "topic": "201",
+    "stem": "lsmod は何を表示しますか？",
+    "options": [
+      "kernel image へ直接 compile された driver だけ。",
+      "remote repository で利用可能な全 module package。",
+      "次回の起動時にだけ読み込まれるモジュールの一覧。",
+      "動作中カーネルに現在 load されている module。"
+    ],
+    "correct": "D",
+    "feedback": "一覧は live module state と dependency/use information を反映します。"
+  },
+  {
+    "key": "journey/kernel/kernel-modules/kernel-modules-modprobe-dependencies",
+    "topic": "201",
+    "stem": "通常、直接の insmod より modprobe が推奨されるのはなぜですか？",
+    "options": [
+      "module の alias、dependency、configuration を解決するから。",
+      "ロードする前にドライバーの全ソースを毎回再コンパイルするから。",
+      "すべての third-party module が署名済みで安全だと保証するから。",
+      "module 全体を非特権ユーザー空間で実行するから。"
+    ],
+    "correct": "A",
+    "feedback": "modprobe は正確な動作中 release の indexed module tree を使います。"
+  },
+  {
+    "key": "journey/kernel/kernel-modules/kernel-modules-options-versus-load",
+    "topic": "201",
+    "stem": "/etc/modprobe.d/ の options 行は何をしますか？",
+    "options": [
+      "インストール済み全 kernel release 向けに module を compile する。",
+      "指定 module が load されるときに使う parameter を設定する。",
+      "その行だけで module が毎 boot 必ず load されるようにする。",
+      "そのモジュールを起動時に必ずロードする。"
+    ],
+    "correct": "B",
+    "feedback": "modprobe が insert 時に設定済み key-value argument を適用します。"
+  },
+  {
+    "key": "journey/kernel/kernel-modules/kernel-modules-blacklist-effect",
+    "topic": "201",
+    "stem": "基本的な modprobe の blacklist 行が主に抑止するものは何ですか？",
+    "options": [
+      "image に compile 済みのすべての kernel code。",
+      "module alias を通じた自動 load。",
+      "カーネルに組み込まれたドライバーの初期化を一律に禁止する。",
+      "似た名前を持つ全 user-space program の実行。"
+    ],
+    "correct": "B",
+    "feedback": "この directive は、code がすでに load 済み、または load される全経路を普遍的に禁止するものではありません。"
+  },
+  {
+    "key": "journey/kernel/kernel-modules/kernel-modules-remove-command",
+    "topic": "201",
+    "stem": "名前を指定し、dependency を考慮して module の削除を要求するコマンドはどれですか？",
+    "options": [
+      "uname -r MODULE_NAME",
+      "lsmod -r MODULE_NAME",
+      "modprobe -r MODULE_NAME",
+      "modinfo -p MODULE_NAME"
+    ],
+    "correct": "C",
+    "feedback": "remove mode は要求 module 周辺の indexed dependency relationship を考慮します。"
+  },
+  {
+    "key": "journey/kernel/kernel-overview/kernel-overview-hardware-manager",
+    "topic": "201",
+    "stem": "Linux で device driver と hardware interrupt を通常調整する層はどれですか？",
+    "options": [
+      "各ユーザーの shell history file。",
+      "package repository index。",
+      "対話型シェルのジョブ制御。",
+      "カーネル。"
+    ],
+    "correct": "D",
+    "feedback": "特権カーネルコードが hardware event と driver operation を、管理された system interface へ接続します。"
+  },
+  {
+    "key": "journey/kernel/kernel-overview/kernel-overview-scheduler-role",
+    "topic": "201",
+    "stem": "カーネル scheduler は何を管理しますか？",
+    "options": [
+      "管理者がどの repository signing key を信頼すべきか。",
+      "どの実行可能 thread に CPU 実行時間を与えるか。",
+      "各ユーザーのディスクブロック使用量を割り当てる。",
+      "ユーザーが次に読む documentation page。"
+    ],
+    "correct": "B",
+    "feedback": "scheduler は policy、priority、affinity、CPU availability に従って実行 context を選びます。"
+  },
+  {
+    "key": "journey/kernel/kernel-overview/kernel-overview-root-user-mode",
+    "topic": "201",
+    "stem": "通常の root 所有アプリケーションは、すべての instruction を kernel mode で実行しますか？",
+    "options": [
+      "はい。UID 0 が全 instruction を恒久的に ring 0 へ変えるからです。",
+      "いいえ。通常は user mode で動き、管理された interface を通じて kernel へ入ります。",
+      "はい、実効 UID が 0 の間だけ全命令が特権モードになる。",
+      "はい。root application は自動的に loadable kernel module になるからです。"
+    ],
+    "correct": "B",
+    "feedback": "root credential は認可に影響し、processor mode は kernel entry と execution の間だけ変化します。"
+  },
+  {
+    "key": "journey/kernel/kernel-overview/kernel-overview-system-call-boundary",
+    "topic": "201",
+    "stem": "system call とは何ですか？",
+    "options": [
+      "ライブラリ同士で行う通常の関数のインライン展開。",
+      "ユーザー空間から kernel service への管理された要求。",
+      "device driver を含む package archive。",
+      "すべての access-control check を迂回する直接 command。"
+    ],
+    "correct": "B",
+    "feedback": "processor が定義済み interface から kernel mode へ入り、カーネルが検証して操作を実行します。"
+  },
+  {
+    "key": "journey/kernel/kernel-privilege-levels/kernel-privilege-user-mode-memory",
+    "topic": "201",
+    "stem": "user-mode process が通常直接アクセスできる memory はどれですか？",
+    "options": [
+      "すべての physical RAM address と kernel memory。",
+      "自身の virtual address space 内で許可された mapping。",
+      "process 起動時に選ばれた一つの固定 byte だけ。",
+      "同一 UID の別プロセスに割り当てられた任意の仮想アドレス。"
+    ],
+    "correct": "B",
+    "feedback": "hardware page protection により、適切な access で確立された mapping だけに制限されます。"
+  },
+  {
+    "key": "journey/kernel/kernel-privilege-levels/kernel-privilege-x86-kernel-ring",
+    "topic": "201",
+    "stem": "Linux カーネルを通常実行する x86 protection ring はどれですか？",
+    "options": [
+      "Ring 0。",
+      "Ring 7。",
+      "Ring 3。",
+      "リアルモードでリングを使わない。"
+    ],
+    "correct": "A",
+    "feedback": "カーネルは従来の x86 で最も privilege の高い ring を使います。"
+  },
+  {
+    "key": "journey/kernel/kernel-privilege-levels/kernel-privilege-system-call-transition",
+    "topic": "201",
+    "stem": "system-call transition 中に何が起きますか？",
+    "options": [
+      "application の user code が制限なしの ring 0 execution を得る。",
+      "要求を検証する定義済み kernel handler へ control が入る。",
+      "呼び出し元の実効 UID が処理にかかわらず 0 になる。",
+      "process の UID が恒久的に 0 へ変わる。"
+    ],
+    "correct": "B",
+    "feedback": "processor は設定済み entry path から mode を変え、return 用の user context を保持します。"
+  },
+  {
+    "key": "journey/kernel/kernel-privilege-levels/kernel-privilege-root-distinction",
+    "topic": "201",
+    "stem": "root identity と kernel mode の比較として正しいものはどれですか？",
+    "options": [
+      "root 所有の全 instruction は loadable kernel code として動く。",
+      "root はプロセッサの実行モードを表す命令の名前である。",
+      "kernel mode は /etc/passwd に保存される別の username。",
+      "root は user-space credential、kernel mode は processor execution privilege。"
+    ],
+    "correct": "D",
+    "feedback": "root process は user mode から許可済み要求を行い、信頼された kernel code が privileged execution を行います。"
+  },
+  {
+    "key": "journey/kernel/kernel-privilege-levels/kernel-privilege-boundary-limit",
+    "topic": "201",
+    "stem": "user/kernel mode の分離はシステム全体のセキュリティを保証しますか？",
+    "options": [
+      "はい。kernel vulnerability が user process へ影響することはないからです。",
+      "はい。hardware mode によって access-control policy は不要だからです。",
+      "いいえ。privileged-code flaw と side channel が意図した境界を越える場合があります。",
+      "はい、分離しておけば特権コードの誤りもユーザー空間に影響しない。"
+    ],
+    "correct": "C",
+    "feedback": "mode split は attack surface を減らしますが、正しい kernel code と追加 mitigation の組み合わせが必要です。"
+  },
+  {
+    "key": "journey/kernel/system-calls/system-calls-library-wrapper",
+    "topic": "201",
+    "stem": "一般的な libc の system-call wrapper は何をしますか？",
+    "options": [
+      "ABI argument を準備し、カーネルへ入り、結果を変換する。",
+      "function が呼ばれるたびにカーネルを再 compile する。",
+      "application に kernel memory への無制限アクセスを与える。",
+      "カーネルのアドレス空間を一般ライブラリに常時公開する。"
+    ],
+    "correct": "A",
+    "feedback": "wrapper は architecture 固有の calling convention を通常の library interface の背後へ隠します。"
+  },
+  {
+    "key": "journey/kernel/system-calls/system-calls-entry-result",
+    "topic": "201",
+    "stem": "system call の argument と authorization を検証するのは誰ですか？",
+    "options": [
+      "リンク時にだけ動く静的リンカー。",
+      "要求された service の kernel implementation。",
+      "process 起動前の shell prompt。",
+      "disk partition table。"
+    ],
+    "correct": "B",
+    "feedback": "privileged handler が pointer、object state、credential、policy を確認してから処理します。"
+  },
+  {
+    "key": "journey/kernel/system-calls/system-calls-number-portability",
+    "topic": "201",
+    "stem": "別 architecture の syscall number を application が hard-code すべきでないのはなぜですか？",
+    "options": [
+      "システムコール番号がマシンの再起動ごとに変わるから。",
+      "system call の名前が現在の作業ディレクトリから決まるから。",
+      "number と calling convention が ABI 固有だから。",
+      "全 process が起動時に無作為な syscall table を受け取るから。"
+    ],
+    "correct": "C",
+    "feedback": "一つの architecture で意味のある番号が、別の operation を示したり、別環境には存在しなかったりします。"
+  },
+  {
+    "key": "journey/kernel/system-calls/system-calls-strace-purpose",
+    "topic": "201",
+    "stem": "strace が主に観測するものは何ですか？",
+    "options": [
+      "ユーザー空間で行われるすべての算術命令。",
+      "user-kernel boundary の system call と signal。",
+      "各 CPU core の物理電圧。",
+      "application 内で実行された source-code line だけ。"
+    ],
+    "correct": "B",
+    "feedback": "trace 対象 process の要求、argument、結果、signal event を報告します。"
+  },
+  {
+    "key": "journey/kernel/system-calls/system-calls-strace-failure",
+    "topic": "201",
+    "stem": "trace 内で一つの syscall が失敗したら、必ず application が壊れているという意味ですか？",
+    "options": [
+      "はい。0 以外の return はすべて Linux を直ちに終了するからです。",
+      "はい、失敗した呼び出しが1件でもあるとプロセスは必ず強制終了する。",
+      "はい。カーネルが想定済み error を返すことはないからです。",
+      "いいえ。program は代替手段を probe し、想定済み error を処理することがあります。"
+    ],
+    "correct": "D",
+    "feedback": "return を単独で見ず、control flow と application context の中で解釈します。"
+  },
+  {
+    "key": "journey/network-config/arp-command/arp-command-modern-view",
+    "topic": "205",
+    "stem": "現代の Linux で近隣テーブルの状態を表示するコマンドはどれですか？",
+    "options": [
+      "ip route show table main",
+      "pwd neighbor",
+      "route --passwords",
+      "ip neighbor show"
+    ],
+    "correct": "D",
+    "feedback": "IPv4 の ARP 由来エントリと IPv6 の Neighbor Discovery エントリをどちらも表示します。"
+  },
+  {
+    "key": "journey/network-config/arp-command/arp-command-remote-target",
+    "topic": "205",
+    "stem": "リンク外の宛先へ送るとき、ホストが解決する IPv4 近隣はどれですか？",
+    "options": [
+      "選択された同一リンク上のゲートウェイ。",
+      "遠隔ネットワーク側のブロードキャストアドレス。",
+      "すべてのルーターの先にある最終リモートサーバー。",
+      "リゾルバー設定に列挙された全 DNS サーバー。"
+    ],
+    "correct": "A",
+    "feedback": "ローカルの Ethernet フレームは、IP パケットを転送するルーター宛てになります。"
+  },
+  {
+    "key": "journey/network-config/arp-command/arp-command-stale-state",
+    "topic": "205",
+    "stem": "STALE は、その近隣へ到達不能だと判明したことを意味しますか？",
+    "options": [
+      "はい、そのアドレスは以後ルーティング不能になる。",
+      "はい。DNS レコードの期限が切れたからです。",
+      "はい。そのエントリは二度と使えません。",
+      "いいえ。最近の確認がなく、使用時にプローブできる状態です。"
+    ],
+    "correct": "D",
+    "feedback": "この状態は FAILED と同じではありません。"
+  },
+  {
+    "key": "journey/network-config/arp-command/arp-command-flush-first",
+    "topic": "205",
+    "stem": "最初の診断手順として近隣テーブル全体を消去すべきでないのはなぜですか？",
+    "options": [
+      "消去すると DNS ゾーン上の A レコードも同時に削除されるから。",
+      "証拠を変え、正常に動作していた次ホップを中断する可能性があるから。",
+      "消去するとインターフェースのハードウェアが恒久的に削除されるから。",
+      "近隣エントリが DNS ルートサーバーにしか保存されないから。"
+    ],
+    "correct": "B",
+    "feedback": "読み取り専用の調査と対象を絞ったテストなら、原因診断に必要な状態を保持できます。"
+  },
+  {
+    "key": "journey/network-config/network-interfaces/interfaces-name-assumption",
+    "topic": "205",
+    "stem": "スクリプトで eth0 を決め打ちせず、検出すべきなのはなぜですか？",
+    "options": [
+      "すべてのインターフェースは lo という名前でなければならないから。",
+      "インターフェース名は常にリモート接続用パスワードだから。",
+      "インターフェース名が現在の IP アドレスと常に同じだから。",
+      "Linux システムでは複数の命名方式が使われるから。"
+    ],
+    "correct": "D",
+    "feedback": "ハードウェア由来名、仮想デバイス名、カスタム名があるため、固定した eth0 という想定は信頼できません。"
+  },
+  {
+    "key": "journey/network-config/network-interfaces/interfaces-up-limit",
+    "topic": "205",
+    "stem": "管理状態が UP でも証明できないことはどれですか？",
+    "options": [
+      "そのデバイスの管理状態が有効に設定されていること。",
+      "エンドツーエンドの接続が機能すること。",
+      "管理者がインターフェースを有効にしたこと。",
+      "インターフェースのカーネルオブジェクトが存在すること。"
+    ],
+    "correct": "B",
+    "feedback": "下位層、アドレス、ルーティング、フィルタリング、名前解決、サービスの障害は残り得ます。"
+  },
+  {
+    "key": "journey/network-config/network-interfaces/interfaces-ip-address-add-persistence",
+    "topic": "205",
+    "stem": "ip address add だけで、再起動後も設定が残ると保証できますか？",
+    "options": [
+      "はい、変更はカーネルから /etc/network/interfaces に自動反映される。",
+      "いいえ。稼働中の設定システムにもその設定を保存する必要があります。",
+      "はい。カーネルの変更は常に全管理プロファイルを編集するからです。",
+      "プライベート IPv4 アドレスの場合だけ残ります。"
+    ],
+    "correct": "B",
+    "feedback": "NetworkManager、systemd-networkd、ifupdown など、管理主体が永続ポリシーを適用します。"
+  },
+  {
+    "key": "journey/network-config/network-interfaces/interfaces-config-owner",
+    "topic": "205",
+    "stem": "インターフェースの永続設定を変更する前に、何をすべきですか？",
+    "options": [
+      "どのネットワークマネージャーがインターフェースを管理しているか特定する。",
+      "確認前に現在の全ルートを削除する。",
+      "考えられるすべてのネットワーク設定ファイルを編集する。",
+      "まずルーターの DNS ゾーンにインターフェース名を登録する。"
+    ],
+    "correct": "A",
+    "feedback": "正しい設定元と適用方法は、その管理主体によって決まります。"
+  },
+  {
+    "key": "journey/network-config/network-interfaces/interfaces-change-verification",
+    "topic": "205",
+    "stem": "ip address に新しいアドレスが表示されることより、強い証拠になるのはどれですか？",
+    "options": [
+      "新しいアドレスを設定ファイルのコメントに書いたこと。",
+      "インターフェース名に数字が含まれていること。",
+      "ルート、リゾルバー状態、目的のアプリケーションも機能すること。",
+      "シェルプロンプトの色が変わっていないこと。"
+    ],
+    "correct": "C",
+    "feedback": "利用可能な設定には、経路全体とサービスの動作が必要です。"
+  },
+  {
+    "key": "journey/network-config/route/route-get-before-change",
+    "topic": "205",
+    "stem": "ルート変更前に ip route get DESTINATION を実行するのはなぜですか？",
+    "options": [
+      "すべてのポリシールーティングルールを無効にするため。",
+      "すべてのルーター上で宛先を恒久的に予約するため。",
+      "比較とロールバックに使う現在のローカル判断を記録するため。",
+      "ゲートウェイより先のすべての機器の経路表を取得するため。"
+    ],
+    "correct": "C",
+    "feedback": "選択されるインターフェース、次ホップ、送信元は、意図する変更内容を定義する助けになります。"
+  },
+  {
+    "key": "journey/network-config/route/route-add-existing",
+    "topic": "205",
+    "stem": "既存ルートを対象に ip route add を実行すると、通常どうなりますか？",
+    "options": [
+      "古い宛先プレフィックスを暗黙に削除する。",
+      "選択されたゲートウェイを再起動する。",
+      "既存ルートと新ルートのメトリックが自動で平均される。",
+      "既存ルートを置換せずに失敗する。"
+    ],
+    "correct": "D",
+    "feedback": "どのエントリが変わるか確認した上で、意図的に replace を使ってください。"
+  },
+  {
+    "key": "journey/network-config/route/route-delete-precision",
+    "topic": "205",
+    "stem": "ルート削除時に次ホップとデバイスも指定するのはなぜですか？",
+    "options": [
+      "宛先の DNS ゾーンを消去するため。",
+      "目的のエントリをより正確に特定するため。",
+      "そのルートを利用している全リモートホストにも変更を配るため。",
+      "物理ネットワークアダプターも削除するため。"
+    ],
+    "correct": "B",
+    "feedback": "属性を明示すると、同じプレフィックスを持つ別ルートを削除する危険を減らせます。"
+  },
+  {
+    "key": "journey/network-config/route/route-runtime-persistence",
+    "topic": "205",
+    "stem": "ネットワークマネージャーを再読み込みした後、手動追加したルートはどうなる可能性がありますか？",
+    "options": [
+      "永続ポリシーに含まれていなければ消える。",
+      "サブネット内の全ホストに自動追加される。",
+      "永久に不変のカーネル機能になる。",
+      "手動追加した時点で永続設定に取り込まれるので必ず残る。"
+    ],
+    "correct": "A",
+    "feedback": "マネージャーは、設定済みプロファイルに基づいてカーネル状態を整合させます。"
+  },
+  {
+    "key": "journey/network-monitoring/network-monitoring-alerts/network-monitoring-alerts-alert-scope",
+    "topic": "205",
+    "stem": "アラートが直接観測したことは何ですか？",
+    "options": [
+      "12 台の異なるクライアントがありました。",
+      "指定時間中、すべての端末で DNS リゾルバーが停止した。",
+      "データが失われたことが確認されました。",
+      "記録されたクライアントで、その時間帯に名前解決が 12 件失敗しました。"
+    ],
+    "correct": "D",
+    "feedback": "これがアラートに記載された件数と対象範囲です。"
+  },
+  {
+    "key": "journey/network-monitoring/network-monitoring-alerts/network-monitoring-alerts-evidence-choice",
+    "topic": "205",
+    "stem": "あるサービスが名前解決を再試行していたかを調べるには、どの記録が役立ちますか？",
+    "options": [
+      "活動時刻がないインストール済みアプリケーションの一覧です。",
+      "アラートの時間帯に、該当する名前解決の失敗が記録されたサービスログです。",
+      "別のホストで後から行われた公開ページの閲覧記録です。",
+      "同じ組織の別サービスに対する翌日の HTTP アクセス数。"
+    ],
+    "correct": "B",
+    "feedback": "問い合わせのパターンとそのプログラムを結び付けられる可能性があります。"
+  },
+  {
+    "key": "journey/network-monitoring/network-monitoring-alerts/network-monitoring-alerts-uncertainty",
+    "topic": "205",
+    "stem": "DNS アラートはありますが、対応するホストの記録がありません。何を報告しますか？",
+    "options": [
+      "このアラートからは何も分かりません。",
+      "どのプログラムが実行したか特定しました。",
+      "再試行を行ったプロセスの PID まで特定できたと報告する。",
+      "問い合わせのパターンは確認できましたが、実行元のプログラムは不明です。"
+    ],
+    "correct": "D",
+    "feedback": "観測できたことと、まだ分からないことの両方が残ります。"
+  },
+  {
+    "key": "journey/network-monitoring/network-monitoring-alerts/network-monitoring-alerts-final-application",
+    "topic": "205",
+    "stem": "予定されたジョブが原因だという説明を最も強く裏付けるのはどれですか？",
+    "options": [
+      "ジョブのログに、同じホスト名とアラートの時間帯の再試行が記録されています。",
+      "ジョブがインストールされているというパッケージ一覧だけ。",
+      "アラートが、ほかにも定期ジョブを実行するホストから出ました。",
+      "ジョブはその日のうちのどこかで実行される予定でした。"
+    ],
+    "correct": "A",
+    "feedback": "名前と時刻が一致するため、観測したパターンを既知のジョブと結び付ける根拠になります。"
+  },
+  {
+    "key": "journey/network-monitoring/network-monitoring-flows/network-monitoring-flows-endpoint-direction",
+    "topic": "205",
+    "stem": "最初の行で、記録された通信を受け取るアドレスとポートはどれですか？",
+    "options": [
+      "192.0.2.10:51600 です。",
+      "記載された両方のアドレスとポートが宛先です。",
+      "192.0.2.20:53 です。",
+      "192.0.2.20:443 です。"
+    ],
+    "correct": "D",
+    "feedback": "宛先フィールドに、通信が送られた先が示されています。"
+  },
+  {
+    "key": "journey/network-monitoring/network-monitoring-flows/network-monitoring-flows-byte-count",
+    "topic": "205",
+    "stem": "2 行目の 8,200 バイトは何を表しますか？",
+    "options": [
+      "応答メッセージの正確な本文です。",
+      "その接続に割り当てられた TCP 受信バッファー容量。",
+      "その方向で記録された通信量です。",
+      "ページが正常に読み込まれたことの保証です。"
+    ],
+    "correct": "C",
+    "feedback": "バイト数は通信量を表し、送信元と宛先が通信の方向を示します。"
+  },
+  {
+    "key": "journey/network-monitoring/network-monitoring-flows/network-monitoring-flows-next-source",
+    "topic": "205",
+    "stem": "Web リクエストの HTTP ステータスを知りたいときは、どの情報を追加で調べるとよいですか？",
+    "options": [
+      "同じ通信相手の組み合わせについての、別のフロー集計です。",
+      "対応する Web アクセスログの記録です。",
+      "フローのバイト数を 100 バイト単位に丸めた値です。",
+      "クライアントのネットマスクの設定値。"
+    ],
+    "correct": "B",
+    "feedback": "サーバーのアクセスログには HTTP の結果が記録されることがあります。"
+  },
+  {
+    "key": "journey/network-monitoring/network-monitoring-records/network-monitoring-records-choose-dns",
+    "topic": "205",
+    "stem": "リゾルバーが site.example にどのように応答したかを知りたい場合、最適な情報源はどれですか？",
+    "options": [
+      "その端末が起動してからのインターフェース別送信バイト総数。",
+      "そのリゾルバーの DNS ログです。",
+      "通信量だけを示すフロー集計です。",
+      "稼働中の Web ワーカーの数です。"
+    ],
+    "correct": "B",
+    "feedback": "リゾルバーは、処理した問い合わせと応答を記録できます。"
+  },
+  {
+    "key": "journey/network-monitoring/network-monitoring-records/network-monitoring-records-capture-scope",
+    "topic": "205",
+    "stem": "別のコンピューターで取得したキャプチャには、対象のリクエストが見つかりませんでした。結論を出す前に何を確認しますか？",
+    "options": [
+      "先にキャプチャファイルの拡張子だけを変更したかどうか。",
+      "取得に使ったインターフェースで、該当する時刻に対象の経路を観測できたかです。",
+      "無関係なパケットがキャプチャに含まれているかです。",
+      "同じ時刻に別のホストがキャプチャを取得していたかです。"
+    ],
+    "correct": "B",
+    "feedback": "パケットが見つからないのは、その観測地点から見えなかったためかもしれません。"
+  },
+  {
+    "key": "journey/network-monitoring/network-monitoring-records/network-monitoring-records-choosing-evidence",
+    "topic": "205",
+    "stem": "DNS 応答の見分け方を学ぶのに最適なサンプルはどれですか？",
+    "options": [
+      "無関係な従業員の通信を長時間記録したキャプチャです。",
+      "名前解決を示すフィールドがない集計です。",
+      "練習用の問い合わせと応答を収めた、小さなキャプチャです。",
+      "DNS サービスの起動順だけを書いたタイムライン。"
+    ],
+    "correct": "C",
+    "feedback": "問いに答えるために必要なやり取りが入っています。"
+  },
+  {
+    "key": "journey/network-monitoring/network-traffic-baselines/network-traffic-baselines-baseline-fit",
+    "topic": "205",
+    "stem": "今日の 09:00 の時間帯と比べるには、どの行が適切なベースラインになりますか？",
+    "options": [
+      "今日観測された 230 件だけです。",
+      "通常の夜間の 02:00 です。",
+      "通常の平日の 09:00 です。",
+      "同じ時刻でもメンテナンス中で全利用者が接続できなかった日。"
+    ],
+    "correct": "C",
+    "feedback": "確認対象の時刻とサービスが一致しています。"
+  },
+  {
+    "key": "journey/network-monitoring/network-traffic-baselines/network-traffic-baselines-baseline-explain",
+    "topic": "205",
+    "stem": "事前に告知した公開の後にトラフィックが倍になりました。何を確認しますか？",
+    "options": [
+      "この差を、アカウントが侵害された証拠とみなします。",
+      "公開があれば急増は必ず説明できるので、変化は無視します。",
+      "実際の時刻とアクセス先を、公開で見込まれた時刻やアクセス先と比較します。",
+      "前週と総バイト数が違うという理由だけで障害と確定する。"
+    ],
+    "correct": "C",
+    "feedback": "関連する観測結果から、考えられる説明を検証できます。"
+  },
+  {
+    "key": "journey/network-monitoring/network-traffic-baselines/network-traffic-baselines-changed-coverage",
+    "topic": "205",
+    "stem": "収集ツールが 2 番目のサイトも記録するようになりました。次の比較を有効にするにはどうしますか？",
+    "options": [
+      "収集を追加した時点で、過去の単一サイトの件数を一律に2倍する。",
+      "集計時間を長くし、新しい合計を昨日の合計と比較します。",
+      "同じサイトと同じ収集範囲の件数を比較します。",
+      "対象範囲を確認せずに、二つの合計件数を比較します。"
+    ],
+    "correct": "C",
+    "feedback": "範囲をそろえると、トラフィックの変化と収集範囲の変更を区別しやすくなります。"
+  },
+  {
+    "key": "journey/network-monitoring/wireshark-display-filters/wireshark-display-filters-display-effect",
+    "topic": "205",
+    "stem": "フィルターをかけると、元の表示より 2 行減りました。表示されなくなったパケットはどうなりましたか？",
+    "options": [
+      "元ファイル内で該当パケットのヘッダーが消去された。",
+      "ファイルに残っていますが、このフィルターには一致しませんでした。",
+      "ネットワーク上に再送信されました。",
+      "キャプチャファイルから削除されました。"
+    ],
+    "correct": "B",
+    "feedback": "フィルターを解除すると、絞り込み前の表示に戻ります。"
+  },
+  {
+    "key": "journey/network-monitoring/wireshark-display-filters/wireshark-display-filters-address-scope",
+    "topic": "205",
+    "stem": "別のアドレスから 192.0.2.10 宛てにパケットが送られました。このフィルターに一致しますか？",
+    "options": [
+      "はい。通信のどちらの端でも条件に合えば一致します。",
+      "いいえ、ip.addr は常に宛先アドレスを無視する。",
+      "いいえ。この条件で確認するのは送信元だけです。",
+      "パケットに DNS が含まれる場合に限ります。"
+    ],
+    "correct": "A",
+    "feedback": "ip.addr は送信元と宛先のどちらにも一致します。"
+  },
+  {
+    "key": "journey/network-monitoring/wireshark-display-filters/wireshark-display-filters-empty-capture-view",
+    "topic": "205",
+    "stem": "保存済みのキャプチャに dns を適用しても 1 行も表示されません。何を報告できますか？",
+    "options": [
+      "このキャプチャにこのフィルターを適用したところ、DNS パケットは表示されませんでした。",
+      "Wireshark が DNS の証拠を消去しました。",
+      "ネットワークのどこでも、誰も DNS を使いませんでした。",
+      "このネットワーク上には DNS を使う機器が一台もない。"
+    ],
+    "correct": "A",
+    "feedback": "実際に調べた証拠の範囲に収まる報告です。"
+  },
+  {
+    "key": "journey/network-sharing/rsync/rsync-source-trailing-slash",
+    "topic": "206",
+    "stem": "rsync -a source/ destination/ のコピー元にある末尾スラッシュは、何を意味しますか？",
+    "options": [
+      "コピー先をリモート Windows 共有として解釈する。",
+      "末尾のスラッシュはコピー先ファイルを読み取り専用にする。",
+      "転送成功後にコピー元を削除する。",
+      "source の内容をコピー先へコピーする。"
+    ],
+    "correct": "D",
+    "feedback": "コピー元のスラッシュを外すと、コピー先の最上位レイアウトが変わります。"
+  },
+  {
+    "key": "journey/network-sharing/rsync/rsync-archive-limit",
+    "topic": "206",
+    "stem": "-a だけでは保持されないメタデータはどれですか？",
+    "options": [
+      "更新時刻。",
+      "ファイルのモードビット。",
+      "ハードリンクの関係。",
+      "ディレクトリの再帰処理。"
+    ],
+    "correct": "C",
+    "feedback": "ハードリンクの保持には、別途 -H オプションが必要です。"
+  },
+  {
+    "key": "journey/network-sharing/rsync/rsync-dry-run-purpose",
+    "topic": "206",
+    "stem": "--dry-run --itemize-changes から何が得られますか？",
+    "options": [
+      "別デバイスに保持される永続スナップショット。",
+      "rsync が現時点で予定している変更のプレビュー。",
+      "コピー元を削除した場合の空き容量だけを計算する。",
+      "コピー元ファイルが後で変化しないという保証。"
+    ],
+    "correct": "B",
+    "feedback": "項目別の dry-run 出力から、変更前にパスとメタデータの判断を確認できます。"
+  },
+  {
+    "key": "journey/network-sharing/rsync/rsync-pull-direction",
+    "topic": "206",
+    "stem": "リモートデータをローカルディレクトリへ取得するオペランド順はどれですか？",
+    "options": [
+      "rsync -a local-a/ local-b/",
+      "rsync -a local/ host:/data/",
+      "rsync --delete host local",
+      "rsync -a host:/data/ local/"
+    ],
+    "correct": "D",
+    "feedback": "リモートツリーがコピー元、ローカルツリーがコピー先です。"
+  },
+  {
+    "key": "journey/network-sharing/rsync/rsync-delete-effect",
+    "topic": "206",
+    "stem": "同期中に --delete が行う可能性のある操作はどれですか？",
+    "options": [
+      "選択したコピー元範囲にないコピー先エントリを削除する。",
+      "コピー先ファイルシステムへの全変更を防止する。",
+      "SSH ホスト鍵で全転送ファイルを暗号化する。",
+      "コピー元のうち、コピー先にまだないファイルを消す。"
+    ],
+    "correct": "A",
+    "feedback": "コピー先の構成をコピー元へ合わせるオプションなので、確認済みプレビューと復旧計画が必要です。"
+  },
+  {
+    "key": "journey/packages/compile-source-code/compile-source-code-build-privilege",
+    "topic": "206",
+    "stem": "通常、コンパイル処理を sudo なしで実行すべきなのはなぜですか？",
+    "options": [
+      "コンパイラーは root ユーザー向けの機械語生成を拒否するから。",
+      "ビルドロジックは任意のコマンドを実行でき、通常はシステム権限を必要としないから。",
+      "sudo が生成したすべてのオブジェクトファイルを自動削除するから。",
+      "root でビルドすると、CPU が生成する命令セットが変更されるから。"
+    ],
+    "correct": "B",
+    "feedback": "非特権でビルドすれば、誤りや悪意あるビルド手順による被害を限定できます。"
+  },
+  {
+    "key": "journey/packages/compile-source-code/compile-source-code-build-essential-scope",
+    "topic": "206",
+    "stem": "Debian 系システムの build-essential は何を提供しますか？",
+    "options": [
+      "ダウンロードしたソースが信頼できるという保証。",
+      "一般的なコンパイルとビルドツールの基本セット。",
+      "あらゆるソースプロジェクトの全依存関係。",
+      "全アップストリームプロジェクトの依存ライブラリの完全な集合。"
+    ],
+    "correct": "B",
+    "feedback": "基礎ツールを提供しますが、プロジェクト固有のライブラリや生成器をすべて予測することはできません。"
+  },
+  {
+    "key": "journey/packages/compile-source-code/compile-source-code-make-role",
+    "topic": "206",
+    "stem": "従来のワークフローで make は何をしますか？",
+    "options": [
+      "認証済みソースリリースを自動的にダウンロードする。",
+      "ビルド記述にある該当規則を実行する。",
+      "すべての出力をディストリビューションのパッケージデータベースへ登録する。",
+      "依存関係を無視して、毎回ソースツリー全体を初期化する。"
+    ],
+    "correct": "B",
+    "feedback": "Make は依存関係を評価し、選択したターゲットを最新状態にするために必要なコマンドを実行します。"
+  },
+  {
+    "key": "journey/packages/compile-source-code/compile-source-code-test-failure",
+    "topic": "206",
+    "stem": "文書化されたテストスイートが失敗した場合はどうすべきですか？",
+    "options": [
+      "同じインストールを直ちに root として実行する。",
+      "make install の完了をもってテスト結果を自動的に成功へ変更する。",
+      "ビルドをインストールする前に失敗原因を調査する。",
+      "競合を避けるためパッケージマネージャーのデータベースを削除する。"
+    ],
+    "correct": "C",
+    "feedback": "テスト失敗は、互換性のない依存関係、ビルド上の欠陥、環境上の前提を示す場合があります。"
+  },
+  {
+    "key": "journey/packages/compile-source-code/compile-source-code-destdir-purpose",
+    "topic": "206",
+    "stem": "対応する DESTDIR ステージングインストールの目的は何ですか？",
+    "options": [
+      "コンパイラーをリモートパッケージリポジトリへ変更する。",
+      "予定されたインストールファイルを、検査またはパッケージ化のため一時ルート以下へ配置する。",
+      "最終的な実行時のルートディレクトリをカーネルに固定する。",
+      "コンパイルを省略し、出所不明のバイナリを代わりにダウンロードする。"
+    ],
+    "correct": "B",
+    "feedback": "ステージングにより、ファイル収集を稼働中のシステムプレフィックスへの即時書き込みから分離できます。"
+  },
+  {
+    "key": "journey/process-utilization/continuous-monitoring/sar-installation-verification",
+    "topic": "200",
+    "stem": "sysstat のインストール後に何を確認すべきですか？",
+    "options": [
+      "収集が有効で、活動ファイルが更新されていること。",
+      "すべての履歴ファイルが誰でも書き込み可能であること。",
+      "sar の実行ファイル名がホスト名と同じこと。",
+      "すべてのプロセスを手動で再起動したこと。"
+    ],
+    "correct": "A",
+    "feedback": "パッケージのインストールと、定期収集が実際に動いていることは別の条件です。"
+  },
+  {
+    "key": "journey/process-utilization/continuous-monitoring/sar-one-second-count",
+    "topic": "200",
+    "stem": "sar -u 1 3 は何を要求しますか？",
+    "options": [
+      "保存された CPU ファイルを3個削除すること。",
+      "1秒間隔の CPU レポートを3回。",
+      "ちょうど3日間を対象とするレポートを1回。",
+      "3秒間隔のネットワークレポートを1回。"
+    ],
+    "correct": "B",
+    "feedback": "最初の数値は間隔の秒数、2番目はレポート回数です。"
+  },
+  {
+    "key": "journey/process-utilization/continuous-monitoring/sar-historical-file-option",
+    "topic": "200",
+    "stem": "指定した活動ファイルを sar に読み込ませるオプションはどれですか？",
+    "options": [
+      "-f",
+      "-q",
+      "-P",
+      "-b"
+    ],
+    "correct": "A",
+    "feedback": "ファイルオプションは、読み取る保存済み活動データを指定します。"
+  },
+  {
+    "key": "journey/process-utilization/continuous-monitoring/sar-incident-method",
+    "topic": "200",
+    "stem": "インシデントレビューでは、sar の履歴データをどう使うべきですか？",
+    "options": [
+      "単一のカウンターの最大値を、証明済みの根本原因として扱う。",
+      "現在の一回分の値だけで過去の全時間帯を推定する。",
+      "確認済みの同じ時間帯について複数の指標を比較する。",
+      "インストール後の収集は保証されるため、欠落を無視する。"
+    ],
+    "correct": "C",
+    "feedback": "時間をそろえたシグナルは、仮説の切り分けと、システムの挙動をインシデントへ結び付けるのに役立ちます。"
+  },
+  {
+    "key": "journey/process-utilization/cpu-monitoring/cpu-uptime-windows",
+    "topic": "200",
+    "stem": "uptime は負荷平均の時間窓をどの順で表示しますか？",
+    "options": [
+      "1分、5分、15分。",
+      "15秒、5秒、1秒。",
+      "現在、最小、最大の CPU 使用率。",
+      "1秒、5秒、15秒。"
+    ],
+    "correct": "A",
+    "feedback": "最も短い直近の時間窓が最初で、最も長いものが最後です。"
+  },
+  {
+    "key": "journey/process-utilization/cpu-monitoring/cpu-load-not-percentage",
+    "topic": "200",
+    "stem": "負荷平均が CPU 使用率ではないのはなぜですか？",
+    "options": [
+      "全プロセスのCPU時間をユーザー数で割った値だから。",
+      "実行可能タスクと割り込み不能スリープ中のタスクを含むから。",
+      "空き物理メモリだけを測定するから。",
+      "CPU のクロック周波数だけを報告するから。"
+    ],
+    "correct": "B",
+    "feedback": "負荷は経過 CPU 時間の割合ではなく、タスク需要と待機状態に基づきます。"
+  },
+  {
+    "key": "journey/process-utilization/cpu-monitoring/cpu-high-load-next-step",
+    "topic": "200",
+    "stem": "高い負荷平均を観測した後の最善の手順はどれですか？",
+    "options": [
+      "すべての CPU が完全に使用されていると仮定する。",
+      "ほかのデータを収集せず直ちに再起動する。",
+      "CPU、タスク状態、I/O、ワークロードを繰り返し測定して比較する。",
+      "負荷平均を小数点以下で四捨五入し、CPU温度とみなす。"
+    ],
+    "correct": "C",
+    "feedback": "関連する複数のサンプルにより、負荷について競合する説明を区別できます。"
+  },
+  {
+    "key": "journey/process-utilization/cpu-monitoring/cpu-capacity-threshold",
+    "topic": "200",
+    "stem": "観測した負荷が許容範囲かどうかを決めるものは何ですか？",
+    "options": [
+      "uptime が表示するユーザー数だけ。",
+      "ワークロードのベースラインとサービス目標。",
+      "ホスト名に含まれる数字と負荷平均が一致すること。",
+      "値を常に1未満に保つという要件。"
+    ],
+    "correct": "B",
+    "feedback": "許容性は普遍的なしきい値ではなく、期待される動作とユーザーから見えるパフォーマンスに依存します。"
+  },
+  {
+    "key": "journey/process-utilization/io-monitoring/iostat-first-report",
+    "topic": "200",
+    "stem": "iostat の最初のレポートは一般に何を表しますか？",
+    "options": [
+      "最後のジョブの終了時刻だけのディスク統計。",
+      "翌日のデバイス使用率予測。",
+      "コマンドの最後の1秒だけに発生した操作。",
+      "システム起動後の活動平均。"
+    ],
+    "correct": "D",
+    "feedback": "後続レポートは通常区間ごとなので、最初のレポートは別に解釈する必要があります。"
+  },
+  {
+    "key": "journey/process-utilization/io-monitoring/iostat-iowait-meaning",
+    "topic": "200",
+    "stem": "%iowait は何を表しますか？",
+    "options": [
+      "I/O 要求が未完了である間の CPU アイドル時間。",
+      "削除待ちのファイル数。",
+      "すでに使用されているディスク容量の割合。",
+      "CPUがユーザー空間の計算命令を実行していた時間の割合。"
+    ],
+    "correct": "A",
+    "feedback": "これは CPU 時間の分類であり、それだけでデバイスを特定できません。"
+  },
+  {
+    "key": "journey/process-utilization/io-monitoring/iostat-await-purpose",
+    "topic": "200",
+    "stem": "平均 I/O 要求遅延と最も直接関連するフィールドはどれですか？",
+    "options": [
+      "kB_read/s",
+      "await",
+      "%idle",
+      "デバイス名。"
+    ],
+    "correct": "B",
+    "feedback": "Await はキュー待ちとサービス時間を含む要求の平均時間を反映します。"
+  },
+  {
+    "key": "journey/process-utilization/io-monitoring/iostat-high-util-conclusion",
+    "topic": "200",
+    "stem": "デバイスで高い %util を確認した後はどうすべきですか？",
+    "options": [
+      "マウントされたワークロードを特定する前にファイルを削除する。",
+      "一度 100% を示した時点で、原因を CPU の競合と断定する。",
+      "すべてのファイルシステムで空き容量がないと仮定する。",
+      "遅延とワークロードの動作をストレージ設計と照合する。"
+    ],
+    "correct": "D",
+    "feedback": "デバイスの並列性とワークロード目標によって、その観測が有害かどうかが決まります。"
+  },
+  {
+    "key": "journey/process-utilization/memory-monitoring/vmstat-interval-rows",
+    "topic": "200",
+    "stem": "vmstat 1 で1秒ごとの変化を観測するのに最適なのはどの行ですか？",
+    "options": [
+      "最初のレポートより後の行。",
+      "コマンド実行時に表示される列名の行。",
+      "別のホストからコピーした行だけ。",
+      "最初のデータ行より上にある見出しだけ。"
+    ],
+    "correct": "A",
+    "feedback": "後続の行は、累積期間ではなく指定した各区間を表します。"
+  },
+  {
+    "key": "journey/process-utilization/memory-monitoring/vmstat-free-memory",
+    "topic": "200",
+    "stem": "Linux で free の値が小さくても正常な場合があるのはなぜですか？",
+    "options": [
+      "カーネルが未使用メモリを再利用可能なキャッシュに使えるから。",
+      "この値は常に物理 RAM の全量を除外するから。",
+      "空きメモリが少ないことは CPU の電源が切れている証拠だから。",
+      "free はディスクキャッシュに使われた容量だけを表示するから。"
+    ],
+    "correct": "A",
+    "feedback": "キャッシュされたメモリは、アプリケーションが必要とするときに再利用できる場合があります。"
+  },
+  {
+    "key": "journey/process-utilization/memory-monitoring/vmstat-swap-pressure",
+    "topic": "200",
+    "stem": "現在のメモリ圧迫という診断をよりよく裏付ける証拠はどれですか？",
+    "options": [
+      "メモリ回収活動やワークロード遅延と相関する、継続的なページング。",
+      "ほかに観測結果がない状態での、ゼロでない swpd 値。",
+      "一度だけ記録したスワップ領域の総容量。",
+      "ログイン時に表示されたホスト名。"
+    ],
+    "correct": "A",
+    "feedback": "繰り返し得られた相関のある証拠によって、メモリの挙動と現在の影響を結び付けられます。"
+  },
+  {
+    "key": "journey/process-utilization/memory-monitoring/vmstat-r-column",
+    "topic": "200",
+    "stem": "プロセスフィールド r は何を表しますか？",
+    "options": [
+      "シェルを利用中のリモートユーザー。",
+      "カーネルが発行したディスク読み取り要求の累積数。",
+      "読み取り専用でマウントされたファイルシステム。",
+      "実行可能、または CPU を待っているタスク。"
+    ],
+    "correct": "D",
+    "feedback": "この数を CPU 容量と比較すると、CPU 需要の特定に役立ちます。"
+  },
+  {
+    "key": "journey/process-utilization/process-threads/threads-shared-resource",
+    "topic": "200",
+    "stem": "同じプロセス内のスレッドが通常共有する資源はどれですか？",
+    "options": [
+      "プロセスの仮想アドレス空間。",
+      "スレッドごとに異なるファイルシステムルート。",
+      "スレッドごとに独立したカーネルのインストール。",
+      "各スレッド固有のスタックポインターの現在値。"
+    ],
+    "correct": "A",
+    "feedback": "プログラムの同期に従い、スレッドは同じプロセスメモリへアクセスできます。"
+  },
+  {
+    "key": "journey/process-utilization/process-threads/threads-own-scheduling-state",
+    "topic": "200",
+    "stem": "各スレッドが独立して維持するものは何ですか？",
+    "options": [
+      "プロセスの完全なオープンファイルテーブル。",
+      "マシン全体のユーザーデータベース。",
+      "自身の実行状態とスタック。",
+      "同じプロセスで共有するファイル記述子テーブルの別々の完全コピー。"
+    ],
+    "correct": "C",
+    "feedback": "プロセス資源を共有していても、スレッドには固有の実行コンテキストが必要です。"
+  },
+  {
+    "key": "journey/process-utilization/process-threads/threads-ps-one-process",
+    "topic": "200",
+    "stem": "PID 1234 に属するスレッドを明示的なフィールドで一覧表示するコマンドはどれですか？",
+    "options": [
+      "ps -L -p 1234 -o pid,tid,stat,pcpu,comm",
+      "ps -p 1234 -o pid,ppid,stat,pcpu,comm",
+      "ps -e -o pid,user,stat,pcpu,comm",
+      "ps -p 1234 -o pid,etime"
+    ],
+    "correct": "A",
+    "feedback": "-L オプションは、選択したプロセスのスレッド行を要求します。"
+  },
+  {
+    "key": "journey/process-utilization/process-threads/threads-snapshot-limit",
+    "topic": "200",
+    "stem": "ps のスレッド一覧を永続的な状態として扱うべきでないのはなぜですか？",
+    "options": [
+      "ps が各行について代替スレッドを作成するから。",
+      "スレッド ID がすべての Linux ホストで同一だから。",
+      "スナップショット後にスレッドが状態を変えたり終了したりするから。",
+      "一度表示したスレッド ID はプログラムが再起動しても固定だから。"
+    ],
+    "correct": "C",
+    "feedback": "プロセス調査は、絶えず変化するシステムの一瞬を観察します。"
+  },
+  {
+    "key": "journey/process-utilization/tracking-processes-lsof-fuser/lsof-cwd-record",
+    "topic": "200",
+    "stem": "FD 列の cwd は何を示しますか？",
+    "options": [
+      "プロセスがファイルシステムデバイスを所有している。",
+      "書き込み中にファイルが閉じられた。",
+      "プロセスがそのディレクトリを現在の作業ディレクトリとして使っている。",
+      "プロセスが最後に削除したファイルを指している。"
+    ],
+    "correct": "C",
+    "feedback": "プロセスの現在ディレクトリにより、マウントされたファイルシステムがビジー状態のままになる場合があります。"
+  },
+  {
+    "key": "journey/process-utilization/tracking-processes-lsof-fuser/fuser-verbose-purpose",
+    "topic": "200",
+    "stem": "調査中に単なる fuser ではなく fuser -v を使う理由は何ですか？",
+    "options": [
+      "ユーザー、アクセス種別、コマンドなどのコンテキストを追加する。",
+      "選択したファイルシステムを自動的にアンマウントする。",
+      "プロセスがファイルを再び開くことを恒久的に防ぐ。",
+      "ファイルシステムの整合性をチェックして自動修復する。"
+    ],
+    "correct": "A",
+    "feedback": "追加列により、どのプロセスを調整または停止してよいか判断しやすくなります。"
+  },
+  {
+    "key": "journey/process-utilization/tracking-processes-lsof-fuser/fuser-k-risk",
+    "topic": "200",
+    "stem": "fuser -k /mnt/usb が最初のトラブルシューティング手順として不適切なのはなぜですか？",
+    "options": [
+      "正常な後処理なしに、複数の一致プロセスを終了させる可能性があるから。",
+      "使用中のファイルを自動的に別デバイスへ移すから。",
+      "一致するすべてのプロセスの作業ディレクトリを変更するから。",
+      "ファイルシステムの空き容量だけを表示するから。"
+    ],
+    "correct": "A",
+    "feedback": "広範なシグナル操作は書き込みやサービスを中断するため、先に調査と調整が必要です。"
+  },
+  {
+    "key": "journey/process-utilization/tracking-processes-lsof-fuser/lsof-fuser-tool-choice",
+    "topic": "200",
+    "stem": "開いているファイル記述子と所有プロセスの詳細一覧に適したツールはどれですか？",
+    "options": [
+      "free",
+      "lsblk",
+      "uptime",
+      "lsof"
+    ],
+    "correct": "D",
+    "feedback": "出力はオープンファイルレコードと、そのプロセスメタデータを中心に構成されます。"
+  },
+  {
+    "key": "journey/process-utilization/tracking-processes-top/top-load-average-periods",
+    "topic": "200",
+    "stem": "top の三つの負荷平均値は何を表しますか？",
+    "options": [
+      "1、5、15個のCPUに割り当てられたスレッド数。",
+      "メガバイト単位の空きメモリ、キャッシュ、swap。",
+      "最も忙しい三つのプロセスによる CPU 使用率。",
+      "1分、5分、15分間の平均負荷。"
+    ],
+    "correct": "D",
+    "feedback": "これらの値は、徐々に長くなる直近の時間窓を要約します。"
+  },
+  {
+    "key": "journey/process-utilization/tracking-processes-top/top-cpu-wa-meaning",
+    "topic": "200",
+    "stem": "CPU フィールド wa は何を報告しますか？",
+    "options": [
+      "通常のユーザーコードを実行した時間。",
+      "I/O 要求が未完了である間の CPU アイドル時間。",
+      "起動後に swap へ書き込まれたメモリページ数。",
+      "プロセスがスワップ領域を使った合計バイト数。"
+    ],
+    "correct": "B",
+    "feedback": "このフィールドは I/O 待ち時間であり、診断にはデバイス側の補強証拠が必要です。"
+  },
+  {
+    "key": "journey/process-utilization/tracking-processes-top/top-res-versus-virt",
+    "topic": "200",
+    "stem": "プロセスの現在の常駐物理メモリにより近いフィールドはどれですか？",
+    "options": [
+      "VIRT",
+      "RES",
+      "TIME+",
+      "PR"
+    ],
+    "correct": "B",
+    "feedback": "常駐サイズは、共有に関する注意はあるものの、現在プロセスのために常駐する物理ページを反映します。"
+  },
+  {
+    "key": "journey/process-utilization/tracking-processes-top/top-monitor-known-pid",
+    "topic": "200",
+    "stem": "表示を PID 1234 に限定する呼び出しはどれですか？",
+    "options": [
+      "top -d 1234",
+      "top -u 1234",
+      "top -n 1234",
+      "top -p 1234"
+    ],
+    "correct": "D",
+    "feedback": "-p オプションは監視する一つ以上のプロセス ID を選択します。"
+  },
+  {
+    "key": "journey/routing/path-of-a-packet/packet-path-switch-hop",
+    "topic": "205",
+    "stem": "通常の Ethernet スイッチは IP ルーティングのホップとして数えますか？",
+    "options": [
+      "いいえ。IP のホップフィールドを減らさず、ローカルフレームを転送します。",
+      "はい。すべてのスイッチが IP 宛先を書き換えます。",
+      "はい、スイッチで転送するたびに IPv4 TTL は必ず1減る。",
+      "はい。すべてのケーブルコネクターも IP ホップです。"
+    ],
+    "correct": "A",
+    "feedback": "ルーティングされたホップは、ルーターが IP パケットを処理して転送するときに発生します。"
+  },
+  {
+    "key": "journey/routing/path-of-a-packet/packet-path-gateway-mac",
+    "topic": "205",
+    "stem": "リンク外のサーバーへ送る最初の Ethernet フレームでは、誰の MAC アドレスを使いますか？",
+    "options": [
+      "選択されたローカルゲートウェイ。",
+      "すべての中継ネットワークの先にあるリモートサーバー。",
+      "サーバーの DNS 名から計算した値。",
+      "宛先サーバーが使う DNS サーバーの MAC アドレス。"
+    ],
+    "correct": "A",
+    "feedback": "IP ヘッダーは最終エンドポイントを宛先にしたまま、フレームは次ホップへ配送されます。"
+  },
+  {
+    "key": "journey/routing/path-of-a-packet/packet-path-router-change",
+    "topic": "205",
+    "stem": "通常のルーティングされた各ホップで変更される IP フィールドはどれですか？",
+    "options": [
+      "TCP の宛先ポート。",
+      "アプリケーションのユーザー名。",
+      "IPv4 の TTL または IPv6 の Hop Limit。",
+      "すべての場合のトランスポート宛先ポート。"
+    ],
+    "correct": "C",
+    "feedback": "各ルーターがこのフィールドを減らし、ルーティングループを有限にします。"
+  },
+  {
+    "key": "journey/routing/path-of-a-packet/packet-path-address-change-exception",
+    "topic": "205",
+    "stem": "経路の途中でエンドツーエンドの IP アドレスが変わる場合があるのはいつですか？",
+    "options": [
+      "DNS キャッシュエントリの期限が切れるたび。",
+      "Ethernet スイッチが送信元 MAC を学習するたび。",
+      "NAT ポリシーがパケットヘッダーを変換するとき。",
+      "Ethernet のフレームチェックシーケンスを再計算したとき。"
+    ],
+    "correct": "C",
+    "feedback": "変換は、通常のルート転送を超えたミドルボックス機能です。"
+  },
+  {
+    "key": "journey/routing/path-of-a-packet/packet-path-return-symmetry",
+    "topic": "205",
+    "stem": "応答は同じルーターを逆順に通る必要がありますか？",
+    "options": [
+      "いいえ。各方向は独立してルーティングされます。",
+      "はい。IP は全パケットに完全な往路を記録するからです。",
+      "はい。送信元と宛先が同じホスト名を持つ場合を除きます。",
+      "はい、経路表には往路と復路が常に対で登録される。"
+    ],
+    "correct": "A",
+    "feedback": "ポリシーとトポロジーにより、非対称でも有効な経路になり得ます。"
+  },
+  {
+    "key": "journey/routing/routing-table/routing-table-via-meaning",
+    "topic": "205",
+    "stem": "via 192.168.224.2 は何を示しますか？",
+    "options": [
+      "このホストのループバックアドレス。",
+      "そのルートのファイルシステムマウントポイント。",
+      "そのルートの次ホップゲートウェイ。",
+      "そのルートを使える唯一のアプリケーション。"
+    ],
+    "correct": "C",
+    "feedback": "IP 宛先は維持したまま、その同一リンク上のルーター宛てにフレームを作ります。"
+  },
+  {
+    "key": "journey/routing/routing-table/routing-table-connected-route",
+    "topic": "205",
+    "stem": "接続済みの scope link 宛先には、通常どのように到達しますか？",
+    "options": [
+      "宛先を DNS サーバーへ変換する。",
+      "デフォルトルートで指定したゲートウェイに必ず転送する。",
+      "接続済みルートが一致してもデフォルトゲートウェイを通る。",
+      "近隣解決後、指定インターフェースから直接到達する。"
+    ],
+    "correct": "D",
+    "feedback": "ホストは宛先のオンリンクアドレスを解決し、ローカルにフレームを作ります。"
+  },
+  {
+    "key": "journey/routing/routing-table/routing-table-prefix-before-default",
+    "topic": "205",
+    "stem": "192.168.224.50 に、通常より具体的に一致するルートはどれですか？",
+    "options": [
+      "192.168.224.0/24 dev eth0",
+      "192.168.225.0/24 dev eth0",
+      "default via 192.168.224.2",
+      "192.168.0.0/16 via 192.168.224.3"
+    ],
+    "correct": "A",
+    "feedback": "一覧内では、24 ビットの一致プレフィックスが最長です。"
+  },
+  {
+    "key": "journey/routing/routing-table/routing-table-policy-limit",
+    "topic": "205",
+    "stem": "ip route show だけではアプリケーションの経路を説明できない場合があるのはなぜですか？",
+    "options": [
+      "アプリケーションが IP パケットを一切送らないから。",
+      "ポリシールールや別のネットワーク名前空間が異なるルーティング状態を選ぶ場合があるから。",
+      "Linux のルーティングテーブルに宛先プレフィックスがないから。",
+      "IP ルートが必ず Ethernet のブロードキャストで決まるから。"
+    ],
+    "correct": "B",
+    "feedback": "有効な検索結果は、パケット属性とプロセスのネットワークコンテキストに依存します。"
+  },
+  {
+    "key": "journey/routing/routing-table/routing-table-route-get-limit",
+    "topic": "205",
+    "stem": "ip route get が行わないことはどれですか？",
+    "options": [
+      "宛先についてカーネルに経路を照会する。",
+      "選択されたローカルインターフェースと次ホップを表示する。",
+      "すべての下流ホップを通じた配送成功を証明する。",
+      "宛先に対する現在のローカルルートポリシーを評価する。"
+    ],
+    "correct": "C",
+    "feedback": "これはエンドツーエンドのネットワークプローブではなく、ローカル判断の問い合わせです。"
+  },
+  {
+    "key": "journey/routing/what-is-a-router/router-forwarding-role",
+    "topic": "205",
+    "stem": "パケット転送は何をしますか？",
+    "options": [
+      "ルートがないとき、全インターフェースへパケットをコピーする。",
+      "DNS ゾーンのレコードを別のゾーンへ複製する。",
+      "ルーティング情報を適用し、パケットを次ホップへ向けて送る。",
+      "すべての宛先に対して永続的なアプリケーションログインを作る。"
+    ],
+    "correct": "C",
+    "feedback": "転送は、選択されたルートとポリシーに基づいてパケットごとに行う処理です。"
+  },
+  {
+    "key": "journey/routing/what-is-a-router/router-default-route",
+    "topic": "205",
+    "stem": "デフォルトルートが選択されるのはいつですか？",
+    "options": [
+      "ローカルに /32 の一致するホストルートがあるときだけ。",
+      "一致する、より具体的な利用可能ルートがない場合。",
+      "宛先固有のプレフィックスを確認する前。",
+      "パケットが Ethernet ブロードキャストの場合だけ。"
+    ],
+    "correct": "B",
+    "feedback": "長さ 0 のプレフィックスは、最も具体性の低いルートです。"
+  },
+  {
+    "key": "journey/routing/what-is-a-router/router-same-subnet-path",
+    "topic": "205",
+    "stem": "同じリンク上の二つのホスト間通信は、必ずデフォルトルーターを通る必要がありますか？",
+    "options": [
+      "はい。両方のホストが公開アドレスを持つ場合を除きます。",
+      "はい。すべてのパケットが WAN ポートへ到達する必要があるからです。",
+      "いいえ。送信側はローカルリンク上の宛先を直接指定できます。",
+      "はい、同じサブネット内でも ARP の応答後は必ずゲートウェイ経由になる。"
+    ],
+    "correct": "C",
+    "feedback": "ルーティングテーブルが、接続済みプレフィックスをオンリンクとして識別します。"
+  },
+  {
+    "key": "journey/routing/what-is-a-router/router-hop-count-limit",
+    "topic": "205",
+    "stem": "ホップ数が少なくても保証できないものはどれですか？",
+    "options": [
+      "その測定に表示されたホップ数が少なかったという事実。",
+      "少なくとも一回のルーティングされた転送があること。",
+      "ホップ上限フィールドが有限であること。",
+      "アプリケーションにとって高速または良好な経路であること。"
+    ],
+    "correct": "D",
+    "feedback": "ルーターが少なくても、低速、混雑、またはポリシーで制限されたリンクを通る場合があります。"
+  },
+  {
+    "key": "journey/service-monitoring/service-alerts/service-alerts-condition-match",
+    "topic": "200",
+    "stem": "10 件のリクエストのうち 1 件が失敗した場合、同じルールでアラートは出ますか？",
+    "options": [
+      "いいえ。リクエストが最低件数に達していません。",
+      "はい。エラー率が 5% を超えています。",
+      "はい、失敗率を計算するルールでは最低件数の設定は無効になる。",
+      "いいえ。10 件中 1 件の失敗は 1% です。"
+    ],
+    "correct": "A",
+    "feedback": "このルールでは、率と件数がともに条件を満たす必要があります。"
+  },
+  {
+    "key": "journey/service-monitoring/service-alerts/service-alerts-alert-window",
+    "topic": "200",
+    "stem": "09:16 に届いたアラートの対象は 09:10 から 09:15 でした。対応するエラーをまずどこで探しますか？",
+    "options": [
+      "09:16 以降だけを調べます。",
+      "前の週のレポートだけを調べます。",
+      "アラート受信から24時間後の5分だけを調べる。",
+      "アラートに記録された時間帯を調べます。"
+    ],
+    "correct": "D",
+    "feedback": "ルールが失敗を集計したのはその時間帯です。"
+  },
+  {
+    "key": "journey/service-monitoring/service-alerts/service-alerts-next-check",
+    "topic": "200",
+    "stem": "トップページがまだエラーになるかを直接確認するには、まず何をしますか？",
+    "options": [
+      "キャッシュ内のコンテナイメージをすべて数えます。",
+      "影響が出ていない別のドメイン名の有効期限を調べる。",
+      "ルールを無効にし、通知が出ないようにします。",
+      "許可されたテストリクエストを、影響を受けたルートに送ります。"
+    ],
+    "correct": "D",
+    "feedback": "新しいリクエストを送ると、そのルートで問題が続いているかを確認できます。"
+  },
+  {
+    "key": "journey/service-monitoring/service-latency/service-latency-sample-median",
+    "topic": "200",
+    "stem": "並べ替えたこのサンプルで、中央のリクエストに当たる値はどれですか？",
+    "options": [
+      "60 ミリ秒です。",
+      "2,000 ミリ秒です。",
+      "600ミリ秒です。",
+      "444 ミリ秒です。"
+    ],
+    "correct": "A",
+    "feedback": "並べ替えた 5 個の値のうち、3 番目が中央値です。"
+  },
+  {
+    "key": "journey/service-monitoring/service-latency/service-latency-slow-end",
+    "topic": "200",
+    "stem": "中央値はほとんど変わりませんが、時々遅くなるという報告が届きます。何を見ると役立ちますか？",
+    "options": [
+      "ログファイルの合計サイズを見ます。",
+      "もう一度、中央値だけを見ます。",
+      "最速の1件の所要時間だけを、リクエスト数を見ずに比較する。",
+      "レイテンシの分布の遅い側を、リクエスト件数と一緒に見ます。"
+    ],
+    "correct": "D",
+    "feedback": "中央付近が同じでも、一部のリクエストが遅くなることがあります。"
+  },
+  {
+    "key": "journey/service-monitoring/service-latency/service-latency-compare-route",
+    "topic": "200",
+    "stem": "リリース後に同じトップページが遅くなったかを調べるには、どの比較が適切ですか？",
+    "options": [
+      "時間帯を考慮せずに、リリースごとに 1 件のリクエストだけを比較します。",
+      "トップページの最短値と別サービスの平均値を比較する。",
+      "今日のトップページの応答と先月のダウンロードを比較します。",
+      "リリース前後で条件の近い時間帯のトップページのレイテンシを比較します。"
+    ],
+    "correct": "D",
+    "feedback": "ルートと負荷の条件をそろえると、変化の意味を判断しやすくなります。"
+  },
+  {
+    "key": "journey/service-monitoring/service-monitoring-signals/service-monitoring-signals-slow-page",
+    "topic": "200",
+    "stem": "利用者はページを受け取れますが、数秒かかります。症状を最も直接的に表すシグナルはどれですか？",
+    "options": [
+      "ソースリポジトリのバイト数です。",
+      "サーバー上のコンテナ数です。",
+      "ページを受け取るまでの時間です。",
+      "Web サーバーが持つネットワークインターフェースの数。"
+    ],
+    "correct": "C",
+    "feedback": "レイテンシは、リクエストにかかった時間を表します。"
+  },
+  {
+    "key": "journey/service-monitoring/service-monitoring-signals/service-monitoring-signals-count-context",
+    "topic": "200",
+    "stem": "二つの時間帯でそれぞれ 5 件の失敗がありました。利用者への影響を比べるのに役立つのは何ですか？",
+    "options": [
+      "各時間帯に配布したクライアント証明書の有効期間。",
+      "サービスが一覧に並ぶ順番です。",
+      "各時間帯の総リクエスト数です。",
+      "ダッシュボードの名前です。"
+    ],
+    "correct": "C",
+    "feedback": "エラー率の比較には、両方の時間帯で分母となる総数が必要です。"
+  },
+  {
+    "key": "journey/service-monitoring/service-monitoring-signals/service-monitoring-signals-saturation-check",
+    "topic": "200",
+    "stem": "待ち行列が伸びたときに、リクエストも遅くなりました。次に何を調べるのが妥当ですか？",
+    "options": [
+      "最も空いている別サービスのログだけを読み直す。",
+      "待ち行列が根本原因だと断定します。",
+      "待っている処理を担当するリソースを調べます。",
+      "ホストに保存されたイメージを数え直します。"
+    ],
+    "correct": "C",
+    "feedback": "そのリソースを調べると、処理が追いついているかを確認できます。"
+  },
+  {
+    "key": "journey/service-monitoring/service-resource-saturation/service-resource-saturation-worker-capacity",
+    "topic": "200",
+    "stem": "4 個のワーカーが稼働し、3 件の仕事が順番を待っています。何が分かりますか？",
+    "options": [
+      "すべてのリクエストがすでに失敗しました。",
+      "ちょうど 7 個のワーカーが稼働しています。",
+      "待ち仕事の三つはすべて実行中のワーカーに割り当て済みで待ち時間はゼロ。",
+      "すべての処理枠が使用中で、一部の仕事が待っています。"
+    ],
+    "correct": "D",
+    "feedback": "ワーカー数は現在の使用状況を示し、待ち行列はすぐには処理できなかった需要を示します。"
+  },
+  {
+    "key": "journey/service-monitoring/service-resource-saturation/service-resource-saturation-sustained-pressure",
+    "topic": "200",
+    "stem": "負荷が続いていることを最も強く示すのはどれですか？",
+    "options": [
+      "09:10 に 2 個のワーカーが稼働しています。",
+      "すべてのワーカーが稼働したまま、待ち行列が伸びています。",
+      "負荷のない時間帯に一度だけ、待ち行列が空だった。",
+      "待ち行列が空のまま、1 件の応答だけ遅くなりました。"
+    ],
+    "correct": "B",
+    "feedback": "処理枠が埋まったまま、待機中の仕事がたまっています。"
+  },
+  {
+    "key": "journey/service-monitoring/service-resource-saturation/service-resource-saturation-next-observation",
+    "topic": "200",
+    "stem": "リクエスト量は変わらず、処理に時間がかかるようになりました。待ち行列が伸びた理由を調べるには何が役立ちますか？",
+    "options": [
+      "処理内容にかかわらずジョブの名前の文字数を数える。",
+      "仕事の所要時間と依存先の応答時間をあわせて確認します。",
+      "リポジトリ内のロールを数えます。",
+      "これ以上の証拠を集める前に処理能力を変更します。"
+    ],
+    "correct": "B",
+    "feedback": "仕事が処理枠を長く占有する原因を絞り込むのに役立ちます。"
+  },
+  {
+    "key": "journey/service-monitoring/service-troubleshooting/service-troubleshooting-stopped-case",
+    "topic": "200",
+    "stem": "停止したプロセスの状況を説明する手掛かりとして、最も有力なものはどれですか？",
+    "options": [
+      "同じイメージを使う別の稼働中のコンテナのログを確認します。",
+      "サービスと関係のない別ホストの初回起動時刻を読む。",
+      "同じトップページに再度リクエストを送り、最新の状態を確認します。",
+      "コンテナに残っている最後のログを読みます。"
+    ],
+    "correct": "D",
+    "feedback": "起動時や終了時のメッセージで、プログラムがどこで止まったか分かることがあります。"
+  },
+  {
+    "key": "journey/service-monitoring/service-troubleshooting/service-troubleshooting-dependency-case",
+    "topic": "200",
+    "stem": "r17 について、次にどの証拠を探しますか？",
+    "options": [
+      "昨日行った、別のトップページのチェックの成功結果です。",
+      "そのリクエストと時刻に対応するカタログの記録です。",
+      "別の日の別のリクエスト ID のカタログ記録を優先する。",
+      "保存された Docker イメージのサイズです。"
+    ],
+    "correct": "B",
+    "feedback": "依存先への呼び出しで何が起きたかを確認できます。"
+  },
+  {
+    "key": "journey/service-monitoring/service-troubleshooting/service-troubleshooting-slow-case",
+    "topic": "200",
+    "stem": "この例で、変更の効果を確認するには何を比較するのが最適ですか？",
+    "options": [
+      "キャッシュのサイズとデプロイ済みのブランチ数です。",
+      "変更前後のソースリポジトリのスクリーンショットです。",
+      "変更前後の同程度の条件での利用者のリクエスト時間と、ワーカーの待ち行列です。",
+      "リリース前の最速の1件とリリース後の最遅の1件だけを比較する。"
+    ],
+    "correct": "C",
+    "feedback": "発端となった症状と、原因と考えられる処理能力の制約の両方を確認できます。"
+  },
+  {
+    "key": "journey/service-monitoring/service-troubleshooting/service-troubleshooting-final-application",
+    "topic": "200",
+    "stem": "影響を受けた利用者について追加調査を行うとき、どの結果を手掛かりにしますか？",
+    "options": [
+      "ホスト上だけで確認した結果です。",
+      "利用者とは異なる経路のテストが一度成功した結果だけを使う。",
+      "イメージレジストリの現在の容量です。",
+      "利用者と同じ場所や経路から行ったチェックです。"
+    ],
+    "correct": "D",
+    "feedback": "報告された症状が発生したサービスの範囲を観測できます。"
+  },
+  {
+    "key": "journey/troubleshooting/icmp/icmp-code-purpose",
+    "topic": "205",
+    "stem": "ICMP のコードは何を示しますか？",
+    "options": [
+      "報告元ルーターの永続的な DNS 名。",
+      "送信プロセスが使用している TCP のポート番号。",
+      "過去に送られた全パケットの完全なペイロード。",
+      "ICMP メッセージタイプの中で、より具体的な意味。"
+    ],
+    "correct": "D",
+    "feedback": "たとえば Destination Unreachable のコードは、複数の失敗理由を区別します。"
+  },
+  {
+    "key": "journey/troubleshooting/icmp/icmpv4-echo-request-type",
+    "topic": "205",
+    "stem": "ICMPv4 の Echo Request のタイプ番号はどれですか？",
+    "options": [
+      "8",
+      "11",
+      "5",
+      "0"
+    ],
+    "correct": "A",
+    "feedback": "ping は一般に、この ICMPv4 メッセージを送って Echo 応答を要求します。"
+  },
+  {
+    "key": "journey/troubleshooting/icmp/icmp-block-all-risk",
+    "topic": "205",
+    "stem": "ICMP をすべて遮断すると、正当な通信が壊れる可能性があるのはなぜですか？",
+    "options": [
+      "すべての HTTP 応答が ICMP Echo Reply 内で運ばれるから。",
+      "ICMP が Path MTU と IPv6 に必要な制御情報を運ぶから。",
+      "ICMP の遮断が TCP ヘッダーのチェックサムを直接書き換えるから。",
+      "ICMP に全アプリケーションのパスワードが保存されるから。"
+    ],
+    "correct": "B",
+    "feedback": "これらのメッセージを抑止すると、適切なパケットサイズの決定や、近隣・ルーターの検出ができなくなる場合があります。"
+  },
+  {
+    "key": "journey/troubleshooting/icmp/icmp-silence-meaning",
+    "topic": "205",
+    "stem": "Echo Reply がないという事実だけから、何が証明できますか？",
+    "options": [
+      "宛先ホスト名が DNS から削除されている。",
+      "対象アプリケーションが確実に停止している。",
+      "相手ホストが電源断したことが確定する。",
+      "観測した Echo のやり取りで応答が得られなかったことだけ。"
+    ],
+    "correct": "D",
+    "feedback": "原因の特定には、経路、トランスポート、アプリケーション、キャプチャの追加証拠が必要です。"
+  },
+  {
+    "key": "journey/troubleshooting/netstat/netstat-ss-numeric",
+    "topic": "205",
+    "stem": "ソケットのトラブルシューティングで -n を使うのはなぜですか？",
+    "options": [
+      "TCP 接続ごとの送信バイト数をゼロに戻すため。",
+      "新しいネットワーク名前空間を作るため。",
+      "待ち受けていない全ソケットを閉じるため。",
+      "アドレス名とポート名の検索を行わないため。"
+    ],
+    "correct": "D",
+    "feedback": "数値表示なら、サービス名の対応付けを観測したプロトコルそのものと取り違えずに済みます。"
+  },
+  {
+    "key": "journey/troubleshooting/netstat/netstat-services-file-limit",
+    "topic": "205",
+    "stem": "/etc/services の https 443/tcp というエントリは何を示しますか？",
+    "options": [
+      "そのポートに対する慣例的なサービス名の対応。",
+      "ポート 443 の全通信が正しく暗号化されること。",
+      "正常な HTTPS サーバーが現在待ち受けていること。",
+      "証明書の有効期間がこのホストで検証されたこと。"
+    ],
+    "correct": "A",
+    "feedback": "ソケットの所有者と実際のプロトコル動作は、実行時の調査とテストで確認する必要があります。"
+  },
+  {
+    "key": "journey/troubleshooting/netstat/netstat-close-wait-owner",
+    "topic": "205",
+    "stem": "CLOSE-WAIT のソケットを、まだ閉じる必要があるのはどちら側ですか？",
+    "options": [
+      "TCP の接続に使用した名前解決のリゾルバー。",
+      "DNS の権威サーバー。",
+      "ローカルアプリケーション。",
+      "インターネット上のすべてのルーター。"
+    ],
+    "correct": "C",
+    "feedback": "TCP は相手の FIN を受け取り、ローカルプロセスが自分側を閉じるのを待っています。"
+  },
+  {
+    "key": "journey/troubleshooting/netstat/netstat-queue-snapshot",
+    "topic": "205",
+    "stem": "一度だけ観測した大きなソケットキューでは、診断に不十分なのはなぜですか？",
+    "options": [
+      "キュー長が常にバイト毎秒の転送速度を表すから。",
+      "影響の判断には状態、傾向、ワークロードの文脈が必要だから。",
+      "すべてのキュー値がファイルシステム権限だから。",
+      "Linux はソケットキューにデータを保存しないから。"
+    ],
+    "correct": "B",
+    "feedback": "一時的な集中と、継続するアプリケーションまたはネットワークのボトルネックは異なります。"
+  },
+  {
+    "key": "journey/troubleshooting/netstat/netstat-listener-limit",
+    "topic": "205",
+    "stem": "ポート 443 の TCP リスナーが存在しても証明できないものはどれですか？",
+    "options": [
+      "指定ポートでローカルに TCP ソケットが待ち受けていること。",
+      "リモートクライアントが有効な HTTPS 要求を完了できること。",
+      "TCP に数値のポートフィールドがあること。",
+      "ローカルソケットが bind と listen 操作を受け入れたこと。"
+    ],
+    "correct": "B",
+    "feedback": "経路ポリシー、TLS、アプリケーションの動作はまだテストされていません。"
+  },
+  {
+    "key": "journey/troubleshooting/packet-analysis/packet-analysis-interface-choice",
+    "topic": "205",
+    "stem": "キャプチャするインターフェースの選択が重要なのはなぜですか？",
+    "options": [
+      "すべてのインターフェースがインターネット全体を自動的にミラーするから。",
+      "インターフェース名によって TLS ペイロードを復号できるから。",
+      "その観測点から見えるトラフィックだけを記録できるから。",
+      "すべてのネットワークのパケットをどのインターフェースでも同数取得できるから。"
+    ],
+    "correct": "C",
+    "feedback": "名前空間、トンネル、ブリッジ、ルーティングによって、目的の通信フローが別の場所を通る場合があります。"
+  },
+  {
+    "key": "journey/troubleshooting/packet-analysis/packet-analysis-count-bound",
+    "topic": "205",
+    "stem": "-c 100 は何をしますか？",
+    "options": [
+      "パケットを100バイトごとに分割して別ファイルへ保存する。",
+      "TCP ポート 100 だけを取得する。",
+      "100 パケットを取得したら停止する。",
+      "ファイルを 100 バイトに圧縮する。"
+    ],
+    "correct": "C",
+    "feedback": "パケット数を制限すると、無人のキャプチャが際限なく増えることを防げます。"
+  },
+  {
+    "key": "journey/troubleshooting/packet-analysis/packet-analysis-read-file",
+    "topic": "205",
+    "stem": "保存済み pcap ファイルからパケットを読むオプションはどれですか？",
+    "options": [
+      "-w",
+      "-i",
+      "-s",
+      "-r"
+    ],
+    "correct": "D",
+    "feedback": "read オプションは既存のキャプチャファイルを処理します。"
+  },
+  {
+    "key": "journey/troubleshooting/packet-analysis/packet-analysis-no-packets",
+    "topic": "205",
+    "stem": "フィルター結果が空のキャプチャから、何が証明できますか？",
+    "options": [
+      "対象アプリケーションにはネットワーク障害がないこと。",
+      "リモートアプリケーションが恒久的に削除されたこと。",
+      "ネットワーク全体のトラフィックがゼロであること。",
+      "その観測点で一致するパケットが記録されなかったことだけ。"
+    ],
+    "correct": "D",
+    "feedback": "結論を出す前に、インターフェース、名前空間、フィルター、キャプチャ時の破棄、テスト通信の生成を検証します。"
+  },
+  {
+    "key": "journey/troubleshooting/packet-analysis/packet-analysis-pcap-safety",
+    "topic": "205",
+    "stem": "障害調査の pcap は、どのように扱うべきですか？",
+    "options": [
+      "元ファイルを保存せず、バイト列を直接上書き編集する。",
+      "誰でも読める公開フォルダーに原本のまま置く。",
+      "確認せず公開してよい無害なテキストとして扱う。",
+      "アクセスを制限し、来歴を記録した機密性の高い証拠として扱う。"
+    ],
+    "correct": "D",
+    "feedback": "キャプチャには機密情報が含まれ得るため、機密性だけでなく完全性も管理する必要があります。"
+  },
+  {
+    "key": "journey/troubleshooting/ping/ping-count-option",
+    "topic": "205",
+    "stem": "-c 3 は何を指定しますか？",
+    "options": [
+      "送信するパケットごとに TTL を3に設定する。",
+      "Echo Request を 3 回送り、通常終了する。",
+      "パケットのペイロードを正確に 3 メガバイトにする。",
+      "宛先への永続ルートを三つ作る。"
+    ],
+    "correct": "B",
+    "feedback": "有限の回数を指定すると、範囲が明確で再現可能な診断になります。"
+  },
+  {
+    "key": "journey/troubleshooting/ping/ping-sequence-gap",
+    "topic": "205",
+    "stem": "icmp_seq の応答が一つ欠けている場合、何が考えられますか？",
+    "options": [
+      "宛先が MAC アドレスを恒久的に変更した。",
+      "シーケンス番号に合わせて宛先 IP が毎回変わるという仕様。",
+      "要求または応答の損失、フィルタリング、待ち時間を超える遅延、レート制限。",
+      "送信元ディスクの空き inode がない。"
+    ],
+    "correct": "C",
+    "feedback": "欠落から分かるのは応答を観測できなかったことだけで、方向や正確な原因までは特定できません。"
+  },
+  {
+    "key": "journey/troubleshooting/ping/ping-rtt-meaning",
+    "topic": "205",
+    "stem": "表示された time=23.7 ms は何を測っていますか？",
+    "options": [
+      "宛先マシンの CPU がこの要求を処理した時間だけ。",
+      "往路だけの片道遅延。",
+      "その Echo の往復時間。",
+      "対象システムの稼働時間。"
+    ],
+    "correct": "C",
+    "feedback": "往路と復路、および相手側での処理が含まれます。"
+  },
+  {
+    "key": "journey/troubleshooting/ping/ping-received-ttl",
+    "topic": "205",
+    "stem": "IPv4 の Echo Reply に表示される TTL は何ですか？",
+    "options": [
+      "往復両方向にあるルーターの正確な数。",
+      "DNS レコードのキャッシュ有効期間。",
+      "送信元から応答元までに通過したルーターの正確な総数。",
+      "応答がローカルホストへ届いた時点の残り値。"
+    ],
+    "correct": "D",
+    "feedback": "復路上の各ルーターが、送信側の初期値を一つずつ減らしています。"
+  },
+  {
+    "key": "journey/troubleshooting/ping/ping-success-limit",
+    "topic": "205",
+    "stem": "ping が成功しても証明できないものはどれですか？",
+    "options": [
+      "送った Echo Request に対応する Reply が観測されたこと。",
+      "応答にシーケンス番号が含まれていたこと。",
+      "目的のアプリケーションが要求を受け入れ、最後まで処理すること。",
+      "一部の ICMP 要求・応答の経路が機能したこと。"
+    ],
+    "correct": "C",
+    "feedback": "アプリケーションとトランスポートの動作は、そのアプリケーションに適した方法で別途テストする必要があります。"
+  },
+  {
+    "key": "journey/troubleshooting/traceroute/traceroute-expiring-field",
+    "topic": "205",
+    "stem": "連続するプローブを、より先のルーターで順に期限切れにするフィールドはどれですか？",
+    "options": [
+      "Ethernet の送信元 MAC アドレス。",
+      "宛先名に対する DNS キャッシュの TTL。",
+      "送信元 TCP ポートのウィンドウサイズ。",
+      "IPv4 の TTL または IPv6 の Hop Limit。"
+    ],
+    "correct": "D",
+    "feedback": "この上限付き転送回数を増やすことで、応答するルーティング済みホップを明らかにします。"
+  },
+  {
+    "key": "journey/troubleshooting/traceroute/traceroute-default-destination-response",
+    "topic": "205",
+    "stem": "従来の Linux UDP traceroute は、一般に何を受け取ると終了しますか？",
+    "options": [
+      "全ルーターからの必須 HTTP 200 応答。",
+      "中継ルーターが発行した最初の ARP Reply。",
+      "宛先からの ICMP Port Unreachable 応答。",
+      "インターネット全体へ届く宛先からの Ethernet ブロードキャスト。"
+    ],
+    "correct": "C",
+    "feedback": "高い UDP ポートは通常未使用なので、宛先はこのエラーによって自身への到達を知らせられます。"
+  },
+  {
+    "key": "journey/troubleshooting/traceroute/traceroute-asterisk-meaning",
+    "topic": "205",
+    "stem": "あるホップの * だけから何が証明できますか？",
+    "options": [
+      "そのルーターが全通過パケットを恒久的に破棄したこと。",
+      "その中継ルーターに電力が供給されていないこと。",
+      "タイムアウトまでに一致する応答が届かなかったことだけ。",
+      "宛先に IP アドレスがないこと。"
+    ],
+    "correct": "C",
+    "feedback": "フィルタリング、レート制限、損失、復路の問題のいずれでも無応答になり得ます。"
+  },
+  {
+    "key": "journey/troubleshooting/traceroute/traceroute-hop-rtt-limit",
+    "topic": "205",
+    "stem": "隣接ホップの RTT 値を引いて正確なリンク遅延とすべきでないのはなぜですか？",
+    "options": [
+      "traceroute の時間はミリ秒ではなく、すべてバイト単位だから。",
+      "応答が異なる復路を通り、コントロールプレーン処理も異なり得るから。",
+      "表示されるすべての計測値が最初に問い合わせた DNS サーバーの RTT だから。",
+      "すべてのルーターの時計が送信元と同じだから。"
+    ],
+    "correct": "B",
+    "feedback": "各測定値は始点から各ホップまでの別々の往復時間であり、同期された片道リンク測定ではありません。"
+  },
+  {
+    "key": "journey/troubleshooting/traceroute/traceroute-service-proof",
+    "topic": "205",
+    "stem": "traceroute が完了すれば、HTTPS サービスが正常だと証明できますか？",
+    "options": [
+      "はい。各ホップがサーバー証明書を検証するためです。",
+      "いいえ。トランスポート、TLS、HTTP の動作は別々にテストする必要があります。",
+      "はい、到達ホップの表示は TLS の証明書検証まで保証する。",
+      "はい。ただし逆引き DNS 名が表示される場合だけです。"
+    ],
+    "correct": "B",
+    "feedback": "経路検出とアプリケーションの健全性は、異なる診断層です。"
+  }
+]
