@@ -47,6 +47,19 @@ LPI Learning Materials の日本語版から、101・102の演習および発展
 
 Linux Journey 日本語版の選択問題は、LPIC Lab が試験・分野別に分類し、選択肢を1つ追加して四択に編集しました。クレジットは Cindy Quach、LabEx チームおよび Linux Journey の貢献者に帰属します。掲載版にも同じライセンスを適用します。問題ごとの原文リンクは演習画面と解答画面にあります。 [Linux Journey](https://labex.io/linuxjourney) · [収録版の利用条件](https://github.com/labex-labs/linuxjourney/blob/1b3c5217a0c37ad60573f673a3f792c49a10d566/README.md#license-and-usage) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 
+## 公開環境での起動
+
+既存のLinux実行環境で `DJANGO_SETTINGS_MODULE=lpic.production` を指定します。環境変数 `DJANGO_SECRET_KEY` に本番専用のランダムな鍵を、`PGHOST`、`PGDATABASE`、`PGUSER`、`PGPASSWORD` に本番のPostgreSQL接続情報を設定します。DBサーバーの証明書を検証するため、`PGSSLROOTCERT` に信頼するCA証明書のパスを指定できます。
+
+```sh
+python -m pip install -r requirements-production.txt
+python manage.py collectstatic --noinput
+python manage.py migrate --noinput
+gunicorn lpic.wsgi:application --bind "0.0.0.0:${PORT:-8000}"
+```
+
+マイグレーションは公開用の空のデータベースに1,600問を登録します。ローカルの学習者アカウントや回答履歴の転送は不要です。公開ホスト名は `lpic.shupopo.net` です。プロキシがオリジンのホスト名を送る構成では `DJANGO_ORIGIN_HOST` にその名前を設定します。HTTPSを終端する信頼済みのプロキシが外部からの `X-Forwarded-Proto` を取り除き正しい値を設定する場合に限り、`DJANGO_TRUST_PROXY_PROTO=1` を指定します。プロキシ経由の動的ページはキャッシュせず、Cookie、クエリ文字列、フォームのPOSTをオリジンに渡します。
+
 ## PostgreSQL の操作
 
 ```powershell
